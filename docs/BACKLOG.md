@@ -5,10 +5,10 @@ Status: **later** = agreed, not scheduled · **idea** = not yet approved · **de
 
 ## Later (agreed)
 
-- **Next up (2026-11-01, owner: do next).** (1) /bosses title card: the boss-rotation button sits alone on its own
-  row on phones (card ~189 px); put it beside the title. (2) CT page: it prefetches ~20 group leaderboards from NK at
-  once; on a cold cache they're slow (first live e2e after both 1 Nov deploys timed out on /ct/<id>, reruns passed).
-  Load fewer groups up front.
+- **Game v58.0** (announced 2026-11, not out on 2026-11-28). When it lands: refresh the game export, `npm run art`
+  (new tower Bloonscrapper, new map Scrapyard Derby: add its sitemap line), rebuild paragons (check the new in-game
+  degree display against the calculator), check the new Support MKs for bank/farm income, and check the rules panel
+  with a player challenge or odyssey on a custom map (new in v58).
 
 - **Farming optimizer for boss events** (2026-10-30, P0 done: docs/farming-optimizer.md). Next, P1: the owner runs
   Mod Helper "Export Game Data" (modded game), then `build_economy.py`, the exact simulator, in-game checks and a
@@ -46,9 +46,6 @@ Status: **later** = agreed, not scheduled · **idea** = not yet approved · **de
 
 - **History: race mode/difficulty after Dec 2025**: the 2026 races came from the community list (`EVENT_LIST_BASE`
   env, never named in the repo), which has no mode/difficulty; rerun both history scripts once bloonswiki has 2026 pages.
-
-- **Drop the old workers.dev host from /stats** (after 2026-11-07, when its 30 days have rolled off; `STATS_HOSTS`
-  in src/worker/stats.ts).
 
 ## Ideas (not approved)
 
