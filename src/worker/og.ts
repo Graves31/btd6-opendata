@@ -11,6 +11,7 @@
 // Static files (/assets/*, /art/*, sw.js, fonts, images) never reach the Worker.
 
 import { MAP_LIST, MAP_NAMES } from "../../web/src/data/names.ts";
+import paragonData from "../../web/src/data/paragons.json" with { type: "json" };
 import bossSummary from "../../web/src/data/bossSummary.json" with { type: "json" };
 import defaultRounds from "../../web/src/data/rounds/default.json" with { type: "json" };
 import { fmtInt } from "../../web/src/format.ts";
@@ -214,6 +215,81 @@ function bossStatsPage(type: string): PageMeta {
   return { ...page(`BTD6 ${name} Health & Skulls: HP per Tier, Normal & Elite`, desc), pre };
 }
 
+// ─────────────────────────────── prerendered text for the core pages (crawlers that skip scripts; copy from each page's own UI text)
+
+const withPre = (m: PageMeta, pre: string): PageMeta => ({ ...m, pre });
+const li = (xs: string[]) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+const paragonNames = Object.values((paragonData as { paragons: Record<string, { name: string }> }).paragons).map((p) => p.name);
+
+const HOME_PRE =
+  `<h2>What this site is</h2><p>BTD6 Open Data is an unofficial fan site built on Ninja Kiwi's Open Data API for Bloons TD 6. It shows live boss, race, Contested Territory and odyssey leaderboards, player and team profiles, daily and player-made challenges and every official map. It also has tools made from the game's own data: a round visualizer, paragon tools and bank, hero XP and farming planners. It is not affiliated with Ninja Kiwi.</p>`;
+
+const TOOL_PRE: Record<string, string> = {
+  hub:
+    `<h2>Tools</h2><p>Calculators and visualizers for Bloons TD 6, made from the game's own data.</p>` +
+    li(["Round visualizer: every round of every round set, with the bloons, RBE and spawn timeline.", "Paragon calculator: what degree your sacrifices make, and the quickest way to reach the next boss breakpoint.", "Paragon scaling: what each paragon degree adds, charted.", "Farming resources: when a banana farm drops its bananas during a round.", "Bank and IMF Loan planner: when to collect a Monkey Bank, and how much to deposit in an IMF Loan.", "Hero XP planner: when to place a hero so it reaches a level by a round."]),
+  rounds:
+    `<h2>Round visualizer</h2><p>Shows the bloons, RBE and spawn timing of every round, from the game's own data. Pick a round set and a round to see which bloons spawn, how many, and when each one spawns on the round's timeline, along with the round's RBE and cash.</p>` +
+    `<p>Round sets include the default rounds and the sets used by events. Each round also has its own page.</p>`,
+  paragon:
+    `<h2>Paragon degree calculator</h2><p>Shows how much sacrificed cash, pops, towers and totems each paragon degree takes, from the game's own data.</p>` +
+    li(["Choose the paragon tower.", "Enter your inputs: cash spent, pops, sacrificed towers and totems.", "See the degree they give and what the next degree takes.", "Set a target degree for the quickest way to the next boss breakpoint."]) +
+    `<h2>Paragons</h2>${li(paragonNames)}`,
+  "paragon-scaling":
+    `<h2>Paragon scaling</h2><p>What every degree adds to a paragon, from degree 1 to 100, charted from the game's data.</p>` +
+    li(["Damage and pierce bonus per degree.", "Flat bonuses.", "Attack speed.", "Boss damage.", "Power needed for each degree.", "Breakpoints."]) +
+    `<h2>Paragons</h2>${li(paragonNames)}`,
+  farming:
+    `<h2>Farming resources</h2><p>Banana farm reference charts: when a 0-0-0, 1-0-0 and 2-0-0 farm drops its bananas during a round, and what they are worth.</p><p>Pick a round to see the banana spawn timing within it.</p>`,
+  "bank-planner":
+    `<h2>Bank and IMF Loan planner</h2><p>Plans when to collect a Monkey Bank so the cap never eats your cash, and how much to deposit in an IMF Loan.</p>` +
+    li(["When to collect, with the bank balance before each round.", "How much to deposit, with the deposit amounts.", "Monkey Knowledge options that change the numbers.", "Your bank: enter what you have placed."]),
+  "hero-xp":
+    `<h2>Hero XP planner</h2><p>Shows when to place a hero so it reaches a level by a round, such as a boss tier.</p>` +
+    li(["Hero: pick the hero.", "Goal: the level and the round you want it by.", "Map and Knowledge: map difficulty, Monkey Knowledge and Energizer.", "Answer and timeline: the round to place the hero, and its XP across the rounds.", "Every hero, compared."]),
+};
+
+const MAPS_PRE = ["Beginner", "Intermediate", "Advanced", "Expert"]
+  .map((t, i) => `<h2>${t} maps</h2><ul>${MAP_LIST.filter((m) => m[1] === i).map((m) => `<li><a href="/maps/${esc(m[0])}">${esc(MAP_NAMES[m[0]] ?? spaced(m[0]))}</a></li>`).join("")}</ul>`)
+  .join("");
+
+const LIST_INTRO = {
+  bosses: ["Latest boss events", "The seven bosses have stat pages with health per tier and skulls."],
+  races: ["Latest races", "Every race has a leaderboard of fastest times, its rules and its map."],
+  ct: ["Latest Contested Territory events", "Each event has the hex tile map with relics, team and player leaderboards and medal cut-offs."],
+  odyssey: ["Latest odysseys", "Each odyssey has its islands, with map, rules, modifiers and rewards."],
+} as const;
+const LIST_KIND = { bosses: "boss", races: "race", ct: "ct", odyssey: "odyssey" } as const;
+
+/** Latest events of a list page: one D1 query (index events_by_start); no list if it fails. */
+async function listPre(deps: Deps, a: string): Promise<string> {
+  if (!Object.hasOwn(LIST_INTRO, a)) return "";
+  const k = a as keyof typeof LIST_INTRO;
+  const kind = LIST_KIND[k];
+  type Row = { id: string; start_at: number; end_at: number; data: string };
+  let rows: Row[] = [];
+  try {
+    rows = (await deps.db.prepare("SELECT id, start_at, end_at, data FROM events WHERE kind = ? ORDER BY start_at DESC LIMIT 12").bind(kind).all<Row>()).results ?? [];
+  } catch (err) {
+    console.warn("og: event list failed", String(err));
+  }
+  const items = rows.map((r) => {
+    let ev: Obj = {};
+    try {
+      ev = JSON.parse(r.data) as Obj;
+    } catch {
+      /* the label falls back below */
+    }
+    const dates = dateRange(r.start_at, r.end_at).slice(2);
+    const n = /(\d+)$/.exec(str(ev.name))?.[1];
+    const type = str(ev.bossType);
+    const label = kind === "boss" ? (type ? `${cap(type)}${n ? ` #${n}` : ""}` : str(ev.name) || "Boss event") : kind === "ct" ? "Contested Territory" : str(ev.name) || cap(kind);
+    return `<li><a href="/${kind}/${esc(r.id)}">${esc(label)}</a>${dates ? ` (${esc(dates)})` : ""}</li>`;
+  });
+  const bosses = k === "bosses" ? `<ul>${[...BOSS_TYPES].map((t) => `<li><a href="/bosses/${t}">${esc(cap(t))} health and skulls</a></li>`).join("")}</ul>` : "";
+  return `<h2>${LIST_INTRO[k][0]}</h2><p>${LIST_INTRO[k][1]}</p>${items.length ? `<ul>${items.join("")}</ul>` : ""}${bosses}`;
+}
+
 /** Route-specific tags from cached data only; null/GENERIC when nothing usable is cached. */
 export async function describe(deps: Deps, pathname: string): Promise<PageMeta> {
   let seg: string[];
@@ -223,19 +299,19 @@ export async function describe(deps: Deps, pathname: string): Promise<PageMeta> 
     return GENERIC;
   }
   const [a, b, c, d] = seg;
-  if (!a) return { ...GENERIC, title: `${SITE_NAME} · Live boss, race & CT leaderboards` };
-  if (seg.length === 1 && LISTS[a]) return page(...LISTS[a]);
+  if (!a) return { ...GENERIC, title: `${SITE_NAME} · Live boss, race & CT leaderboards`, pre: HOME_PRE };
+  if (seg.length === 1 && LISTS[a]) return withPre(page(...LISTS[a]), await listPre(deps, a));
   // Tools (/tools, /tools/rounds, /tools/paragon): static pages, no lookup.
-  if (a === "tools" && b === "rounds" && !c) return page(...TOOLS);
+  if (a === "tools" && b === "rounds" && !c) return withPre(page(...TOOLS), TOOL_PRE["rounds"]!);
   if (a === "tools" && b === "rounds" && c && !d && /^[1-9]\d{0,2}$/.test(c)) return roundPage(Number(c)) ?? GENERIC;
-  if (a === "tools" && b === "paragon" && !c) return page(...PARAGON);
-  if (a === "tools" && b === "farming" && !c) return page(...FARMING);
-  if (a === "tools" && b === "paragon-scaling" && !c) return page(...PARAGON_SCALING);
-  if (a === "tools" && b === "bank-planner" && !c) return page(...BANK);
-  if (a === "tools" && b === "hero-xp" && !c) return page(...HERO_XP);
-  if (a === "tools" && !b) return page(...TOOLS_HUB);
+  if (a === "tools" && b === "paragon" && !c) return withPre(page(...PARAGON), TOOL_PRE["paragon"]!);
+  if (a === "tools" && b === "farming" && !c) return withPre(page(...FARMING), TOOL_PRE["farming"]!);
+  if (a === "tools" && b === "paragon-scaling" && !c) return withPre(page(...PARAGON_SCALING), TOOL_PRE["paragon-scaling"]!);
+  if (a === "tools" && b === "bank-planner" && !c) return withPre(page(...BANK), TOOL_PRE["bank-planner"]!);
+  if (a === "tools" && b === "hero-xp" && !c) return withPre(page(...HERO_XP), TOOL_PRE["hero-xp"]!);
+  if (a === "tools" && !b) return withPre(page(...TOOLS_HUB), TOOL_PRE["hub"]!);
   if (a === "stats" && !b) return page("Site stats", "How many people use BTD6 Open Data: visits, page views and the most-opened pages."); // old /tools?set=… links are the visualizer, but the hub text is true of both
-  if (a === "maps" && !b) return page("BTD6 Maps", "Every official Bloons TD 6 map by difficulty, searchable, with the boss events and races played on each, and your medals.");
+  if (a === "maps" && !b) return withPre(page("BTD6 Maps", "Every official Bloons TD 6 map by difficulty, searchable, with the boss events and races played on each, and your medals."), MAPS_PRE);
   const m = a === "maps" && b && !c ? MAP_LIST.find((x) => x[0] === b) : undefined;
   if (m) {
     const diff = ["Beginner", "Intermediate", "Advanced", "Expert"][m[1]];
@@ -351,7 +427,7 @@ const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** "EndOfTheRoad" → "End Of The Road". */
-const spaced = (s: string) => s.replace(/([a-z])([A-Z0-9])/g, "$1 $2");
+function spaced(s: string) { return s.replace(/([a-z])([A-Z0-9])/g, "$1 $2"); }
 const SCORING: Record<string, string> = { LeastCash: "Least Cash", LeastTiers: "Least Tiers", GameTime: "fastest time" };
 /** " on Sunset Gulch" from an event's cached metadata, or "". */
 const onMap = (meta: Obj | null) => {
@@ -370,8 +446,9 @@ function dateRange(start: number, end: number): string {
   return `, ${day(s)} – ${day(e)} ${e.getUTCFullYear()}`;
 }
 
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+function esc(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
 
 /** Set <title> and the description, drop any existing og:/twitter: tags, add ours before </head>, and the page's text into #app. */
 export function injectMeta(html: string, m: PageMeta, url: URL): string {

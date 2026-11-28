@@ -1235,6 +1235,31 @@ describe("link previews (og tags on page navigations)", () => {
     assert.equal(t.origin.calls.length, calls);
   });
 
+  it("core pages carry real prerendered text", async () => {
+    const t = makeEnv();
+    addEvent(t, "boss", BARE_BOSS, CAPTURED_AT - DAY, CAPTURED_AT + DAY, { name: "Dreadbloon37", bossType: "dreadbloon" });
+    const words = (html: string) => {
+      const pre = /<div class="pre">([\s\S]*?)<nav>/.exec(html)![1]!;
+      return pre.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
+    };
+    const counts: Record<string, number> = {};
+    for (const path of ["/", "/tools", "/tools/paragon", "/tools/paragon-scaling", "/tools/rounds", "/tools/farming", "/tools/bank-planner", "/tools/hero-xp", "/maps", "/bosses", "/races", "/ct", "/odyssey"]) {
+      const { html } = await page(t, path);
+      counts[path] = words(html);
+      assert.match(html, /<div class="pre"><h1>[^<]*<\/h1><p>[^<]*<\/p><h2>/, path);
+      assert.ok(counts[path]! > 30, `${path} ${counts[path]}`);
+    }
+    console.log("prerendered words", JSON.stringify(counts));
+    assert.ok((await page(t, "/tools/paragon")).html.includes("<li>Apex Plasma Master</li>"));
+    const maps = (await page(t, "/maps")).html;
+    for (const [id] of MAP_LIST) assert.ok(maps.includes(`href="/maps/${id}"`), id);
+    const bo = (await page(t, "/bosses")).html;
+    assert.ok(bo.includes(`<a href="/boss/${BARE_BOSS}">Dreadbloon #37</a> (`));
+    assert.ok(bo.includes('href="/bosses/lych"'));
+    t.db.fail.reads = true;
+    assert.ok(!(await page(t, "/races")).html.includes("<li><a"), "no D1: page still renders without a list");
+  });
+
   it("works for a bare boss ID", async () => {
     const t = makeEnv();
     addEvent(t, "boss", BARE_BOSS, CAPTURED_AT - DAY, CAPTURED_AT + DAY, {
