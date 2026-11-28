@@ -464,6 +464,8 @@ function CTTeams(props: {
                   ) : (
                     <A
                       href={href.ctgroup(props.id, gid)}
+                      // only the top 5 groups load up front (each is an NK request); the rest on hover / tap
+                      watch={i < 5}
                       class="small-link"
                       label={
                         g
