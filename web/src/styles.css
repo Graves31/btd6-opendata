@@ -13920,6 +13920,20 @@ a.oy-dp:focus-visible,
   right: auto;
   margin-left: auto;
 }
+/* phones: the button sits in the card's top right, beside the title, not alone on its own row */
+@media (max-width: 700px) {
+  .th:has(.bo) {
+    position: relative;
+  }
+  .th:has(.bo) .th-h1 {
+    padding-right: 52px;
+  }
+  .th-x .bo {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+  }
+}
 .bs-sec .bs-strip {
   margin-bottom: 0;
 }
