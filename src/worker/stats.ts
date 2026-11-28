@@ -12,8 +12,7 @@
 import { jsonResponse } from "./proxy.ts";
 
 export const STATS_HOST = "btd6data.com";
-// ponytail: the site moved here on 2026-10-07; drop the old host once its 30 days have rolled off (2026-11-07).
-const STATS_HOSTS = [STATS_HOST, "btd6-opendata.btd6-opendata-site.workers.dev"];
+const STATS_HOSTS = [STATS_HOST];
 export const STATS_GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
 export const STATS_TTL_MS = 15 * 60_000;
 const DAY_MS = 86_400_000;
