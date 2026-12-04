@@ -121,7 +121,7 @@ def knowledge(sim: bytes) -> dict:
         return runs[0]
 
     _emt, edu, taught = struct.unpack_from(
-        "<3f", sim, only("MonkeyEducation", ["EliteMilitaryTraining", "MonkeyEducation", "SelfTaughtHeroes"]))
+        "<3f", sim, only("SelfTaughtHeroes", ["EliteMilitaryTraining", "MonkeyEducation", "SelfTaughtHeroes"]))
     mts = struct.unpack_from("<f", sim, only("MonkeysTogetherStrong", ["MonkeysTogetherStrong"]))[0]
     amount, levels, sub = struct.unpack_from("<iiB", sim, only("EmpoweredHeroes", ["EmpoweredHeroes"]))
     if not (0 < edu < 1 and 0 < taught < 1 and 0 < mts < 1) or amount != 0 or not 1 <= levels <= 5 or sub not in (0, 1):

@@ -126,6 +126,7 @@ TOWERS = {  # API TowerId -> MonkeyIcons (tower-select portraits). Note NK's spe
     "MonkeyVillage": "MonkeyIcons/MonkeyVillageIcon",
     "EngineerMonkey": "MonkeyIcons/EngineerMonkeyicon",
     "BeastHandler": "MonkeyIcons/BeastHandlerIcon",
+    "Bloonscrapper": "MonkeyIcons/BloonscrapperIcon",
 }
 
 HEROES = {  # API HeroId -> MonkeyIcons DEFAULT skin (skins like AdoraSheRaIcon / QuincyCyberIcon deliberately unused)
@@ -531,7 +532,7 @@ def insta_icons() -> dict:
     some extras); a later block has, per such record, the display refs [prefab, portrait, insta portrait] as
     length-prefixed (0x20) Addressables guids, the last being the insta sprite ("500-DartMonkeyInsta.png"; catalog.bin
     names it). The block starts right after the model records (2 strings + 8 bytes each), one group per tower in
-    tower order. Super Monkey has two extra records (SpectreA, SpectreC), dropped here. Checked: every insta sprite
+    tower order. Super Monkey has extra records after its 4xx/5xx models (Spectre), dropped here. Checked: every insta sprite
     names its own tower and uses only tiers the set has."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import build_paragons
@@ -564,11 +565,17 @@ def insta_icons() -> dict:
     table, i = {}, 0
     for tower in towers:
         names = [n for n in run if n.split("-")[0] == tower]
-        n_rec = len(names) + (2 if tower == "SuperMonkey" else 0)
-        grp = recs[i:i + n_rec]
+        # Super Monkey: one extra (Spectre) record after each 4xx/5xx model and 2 more at the end (v58; v57 had
+        # only the ones after 400 and 500)
+        spectre = {n for n in names if tower == "SuperMonkey" and n.partition("-")[2][:1] in ("4", "5")}
+        n_rec = len(names) + (len(spectre) + 2 if spectre else 0)
+        it = iter(recs[i:i + n_rec])
         i += n_rec
-        if tower == "SuperMonkey":
-            del grp[7], grp[5]
+        grp = []
+        for n in names:
+            grp.append(next(it))
+            if n in spectre:
+                next(it)
         for n, g in zip(names, grp):
             tiers = n.partition("-")[2] or "000"
             if not re.fullmatch(r"\d{3}", tiers):
@@ -789,15 +796,16 @@ class Source:
     def __init__(self) -> None:
         self.atlas_bundle = _bundle("sprite_atlases_assets_all")
         self.ref_bundle = _bundle("asset_references_assets_all")
+        self.lib_bundle = _bundle("asset_library_assets_all")  # v58 moved some "ref/" sprites (boss buttons) here
         self.scene_bundle = _bundle("ui_scenes_all")
         self._atlas: dict | None = None
         self._ref: dict | None = None
         self._scene: dict | None = None
         self.cache = CACHE_DIR / "sprites"
 
-    def _cache_path(self, bundle: Path, name: str) -> Path:
+    def _cache_path(self, stem: str, name: str) -> Path:
         safe = re.sub(r"[^A-Za-z0-9._-]", "_", name)
-        return self.cache / f"v{PIPELINE_VERSION}-{bundle.stem}" / f"{safe}.png"
+        return self.cache / f"v{PIPELINE_VERSION}-{stem}" / f"{safe}.png"
 
     def _load_atlases(self) -> dict:
         if self._atlas is None:
@@ -825,11 +833,11 @@ class Source:
 
     def _load_refs(self) -> dict:
         if self._ref is None:
-            env = UnityPy.load(str(self.ref_bundle))
             idx: dict = {}
-            for obj in env.objects:
-                if obj.type.name == "Sprite":
-                    idx.setdefault(obj.peek_name(), []).append(obj)
+            for b in (self.ref_bundle, self.lib_bundle):
+                for obj in UnityPy.load(str(b)).objects:
+                    if obj.type.name == "Sprite":
+                        idx.setdefault(obj.peek_name(), []).append(obj)
             self._ref = idx
         return self._ref
 
@@ -850,12 +858,15 @@ class Source:
         m = re.fullmatch(r"(.+)#(\d+)x(\d+)", name)  # map names may contain '#' ("#ouch"): digits only
         if m:
             name, size = m.group(1), (int(m.group(2)), int(m.group(3)))
-        bundle = {"ref": self.ref_bundle, "scene": self.scene_bundle}.get(where, self.atlas_bundle)
-        cp = self._cache_path(bundle, where + "__" + name + (f"__{size[0]}x{size[1]}" if size else ""))
+        named = f"{self.ref_bundle.stem}+{self.lib_bundle.stem[-8:]}+{self.scene_bundle.stem[-8:]}"
+        stem = named if where in ("ref", "scene") else self.atlas_bundle.stem
+        cp = self._cache_path(stem, where + "__" + name + (f"__{size[0]}x{size[1]}" if size else ""))
         if cp.exists():
             return Image.open(cp).convert("RGBA")
         if where in ("ref", "scene"):
-            objs = (self._load_refs() if where == "ref" else self._load_scene()).get(name)
+            # NK moves named sprites between these bundles across versions (v58): look in the other one too
+            first, other = (self._load_refs, self._load_scene)[:: 1 if where == "ref" else -1]
+            objs = first().get(name) or other().get(name)
             if not objs:
                 raise KeyError(spec)
             try:
@@ -1395,7 +1406,7 @@ export interface SpriteSheet {
 }
 
 export type Family =
-  /** API tower ids: DartMonkey, BoomerangMonkey, … Skywarden, BeastHandler (see src/nk/types.ts TowerId). */
+  /** API tower ids: DartMonkey, BoomerangMonkey, … Skywarden, BeastHandler, Bloonscrapper (see src/nk/types.ts TowerId). */
   | "tower"
   /** API hero ids, default skins: Quincy, Gwendolin, StrikerJones, ObynGreenfoot, … DanDMonke. */
   | "hero"
