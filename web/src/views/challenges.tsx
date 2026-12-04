@@ -37,6 +37,8 @@ const PAGE_SIZE = 25; // NK's page size for the newest / trending feeds
 const NOW_LABEL = { standard: "Standard", advanced: "Advanced", coop: "Co-op" } as const;
 /** Each daily series' panel colour follows its card colour (standard gold, advanced red, co-op blue). */
 const SERIES_TONE = { standard: "amber", advanced: "crimson", coop: "blue" } as const;
+/** The game's own icon per daily series (v58). */
+const SERIES_ICON = { standard: "daily", advanced: "dailyAdvanced", coop: "dailyCoop" } as const;
 
 const media = (q: string) => typeof matchMedia === "function" && matchMedia(q).matches;
 const docOf = (id: string) => body<ChallengeDocument>(challengeKey(id));
@@ -315,7 +317,7 @@ function DailyLists(props: { series: Series[]; now: number } & Lists) {
             tone={SERIES_TONE[kind]}
             title={
               <>
-                <EvIcon k="daily" size={34} />
+                <EvIcon k={SERIES_ICON[kind]} size={34} />
                 {label}
               </>
             }>
@@ -443,7 +445,7 @@ function LiveDaily(props: { c: ChallengeSummary; kind: Kind }) {
         </Art>
         <span class="chl-lbody">
           <span class="chl-ser">
-            <EvIcon k="daily" size={24} />
+            <EvIcon k={SERIES_ICON[kind]} size={24} />
             {NOW_LABEL[kind]}
           </span>
           <span class="chl-lt">{dailyTitle(c.id)}</span>

@@ -2975,20 +2975,22 @@
   "eventIcon": {
    "cell": 96,
    "cols": 3,
-   "rows": 2,
-   "bytes": 20192,
+   "rows": 3,
+   "bytes": 25382,
    "keys": [
     "boss",
     "bossRush",
     "ct",
     "daily",
+    "dailyAdvanced",
+    "dailyCoop",
     "odyssey",
     "race"
    ],
    "missingOptional": []
   }
  },
- "totalSheetBytes": 1613160,
+ "totalSheetBytes": 1618350,
  "bossBar": {
   "parts": {
    "armour:diamondback:edge": {

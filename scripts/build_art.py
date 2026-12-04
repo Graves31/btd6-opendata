@@ -707,8 +707,8 @@ SEASON_BADGES = {
     "SeasonChampion": "ref/SocialSeasonsChampionMedal",
 }
 
-# Official event-type icons (the round buttons on the main-menu Events panel). No official sprite exists for
-# dailyAdvanced / dailyCoop (the game reuses DailyChallengeBtn), so those keys are intentionally absent.
+# Official event-type icons (the round buttons on the main-menu Events panel). Since v58 the daily series have
+# their own: Standard blue, Advanced the old red one, Co-op with the handshake.
 # Tools hub tile art, one image each at 2x the 96 px tile (sharp on phones): web/src/art/tools/<key>.webp,
 # imported by views/tools.tsx (Vite hashes the URL).
 TOOL_ICONS = {
@@ -758,7 +758,9 @@ EVENT_ICONS = {
     "race": "ref/EventRaceBtn",
     "ct": "ref/ContestedTerritoryEventBtn",
     "odyssey": "ref/OdysseyEventBtn",
-    "daily": "MainMenuUiAtlas/DailyChallengeBtn",
+    "daily": "MainMenuUiAtlas/StandardDailyChallengeBtn",
+    "dailyAdvanced": "MainMenuUiAtlas/DailyChallengeBtn",
+    "dailyCoop": "MainMenuUiAtlas/CoOpDailyChallengeBtn",
     "bossRush": "ref/BushRushEventBtn",  # sic: NK's sprite name
 }
 
