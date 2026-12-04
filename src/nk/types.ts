@@ -68,7 +68,7 @@ export type TowerId = Open<
   | "DartMonkey" | "BoomerangMonkey" | "BombShooter" | "TackShooter" | "IceMonkey" | "GlueGunner" | "Desperado"
   | "SniperMonkey" | "MonkeySub" | "MonkeyBuccaneer" | "MonkeyAce" | "HeliPilot" | "MortarMonkey" | "DartlingGunner"
   | "WizardMonkey" | "SuperMonkey" | "NinjaMonkey" | "Alchemist" | "Druid" | "Mermonkey" | "Skywarden"
-  | "BananaFarm" | "SpikeFactory" | "MonkeyVillage" | "EngineerMonkey" | "BeastHandler"
+  | "BananaFarm" | "SpikeFactory" | "MonkeyVillage" | "EngineerMonkey" | "BeastHandler" | "Bloonscrapper"
 >;
 export type HeroId = Open<
   | "Quincy" | "Gwendolin" | "StrikerJones" | "ObynGreenfoot" | "CaptainChurchill" | "Benjamin" | "Ezili"

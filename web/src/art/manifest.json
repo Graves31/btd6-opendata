@@ -2,20 +2,21 @@
  "generatedBy": "scripts/build_art.py",
  "pipelineVersion": 1,
  "sourceBundles": [
-  "asset_references_assets_all_9432d7a5fd8a8a2c19852f6a66cf0adb.bundle",
-  "game_data_assets_all_55041f0561f64e42ae46d201842d6f7c.bundle",
-  "sprite_atlases_assets_all_fda943e6414f6b15ed6c8480b88d3fbb.bundle"
+  "asset_references_assets_all_edf082c16629b87981ced0850672da80.bundle",
+  "game_data_assets_all_457d6064807a517f0fab4905ba3cf89c.bundle",
+  "sprite_atlases_assets_all_3b7f4826c7d10ed04f810a7c4215a819.bundle"
  ],
  "families": {
   "tower": {
    "cell": 96,
    "cols": 6,
    "rows": 5,
-   "bytes": 71090,
+   "bytes": 74238,
    "keys": [
     "Alchemist",
     "BananaFarm",
     "BeastHandler",
+    "Bloonscrapper",
     "BombShooter",
     "BoomerangMonkey",
     "DartMonkey",
@@ -656,8 +657,8 @@
   "insta": {
    "cell": 64,
    "cols": 21,
-   "rows": 20,
-   "bytes": 452078,
+   "rows": 21,
+   "bytes": 474674,
    "keys": [
     "Alchemist:000",
     "Alchemist:001",
@@ -851,6 +852,70 @@
     "BeastHandler:502",
     "BeastHandler:510",
     "BeastHandler:520",
+    "Bloonscrapper:000",
+    "Bloonscrapper:001",
+    "Bloonscrapper:002",
+    "Bloonscrapper:003",
+    "Bloonscrapper:004",
+    "Bloonscrapper:005",
+    "Bloonscrapper:010",
+    "Bloonscrapper:011",
+    "Bloonscrapper:012",
+    "Bloonscrapper:013",
+    "Bloonscrapper:014",
+    "Bloonscrapper:015",
+    "Bloonscrapper:020",
+    "Bloonscrapper:021",
+    "Bloonscrapper:022",
+    "Bloonscrapper:023",
+    "Bloonscrapper:024",
+    "Bloonscrapper:025",
+    "Bloonscrapper:030",
+    "Bloonscrapper:031",
+    "Bloonscrapper:032",
+    "Bloonscrapper:040",
+    "Bloonscrapper:041",
+    "Bloonscrapper:042",
+    "Bloonscrapper:050",
+    "Bloonscrapper:051",
+    "Bloonscrapper:052",
+    "Bloonscrapper:100",
+    "Bloonscrapper:101",
+    "Bloonscrapper:102",
+    "Bloonscrapper:103",
+    "Bloonscrapper:104",
+    "Bloonscrapper:105",
+    "Bloonscrapper:110",
+    "Bloonscrapper:120",
+    "Bloonscrapper:130",
+    "Bloonscrapper:140",
+    "Bloonscrapper:150",
+    "Bloonscrapper:200",
+    "Bloonscrapper:201",
+    "Bloonscrapper:202",
+    "Bloonscrapper:203",
+    "Bloonscrapper:204",
+    "Bloonscrapper:205",
+    "Bloonscrapper:210",
+    "Bloonscrapper:220",
+    "Bloonscrapper:230",
+    "Bloonscrapper:240",
+    "Bloonscrapper:250",
+    "Bloonscrapper:300",
+    "Bloonscrapper:301",
+    "Bloonscrapper:302",
+    "Bloonscrapper:310",
+    "Bloonscrapper:320",
+    "Bloonscrapper:400",
+    "Bloonscrapper:401",
+    "Bloonscrapper:402",
+    "Bloonscrapper:410",
+    "Bloonscrapper:420",
+    "Bloonscrapper:500",
+    "Bloonscrapper:501",
+    "Bloonscrapper:502",
+    "Bloonscrapper:510",
+    "Bloonscrapper:520",
     "BombShooter:000",
     "BombShooter:001",
     "BombShooter:002",
@@ -2923,7 +2988,7 @@
    "missingOptional": []
   }
  },
- "totalSheetBytes": 1587416,
+ "totalSheetBytes": 1613160,
  "bossBar": {
   "parts": {
    "armour:diamondback:edge": {
@@ -3583,18 +3648,18 @@
   "#ouch": {
    "source": "MapSelect#ouchButton",
    "px": 510,
-   "bytes": 28860,
-   "s96": "/art/maps/ouch.327ca51b-96.webp",
-   "s200": "/art/maps/ouch.327ca51b-200.webp",
-   "s400": "/art/maps/ouch.327ca51b-400.webp"
+   "bytes": 28804,
+   "s96": "/art/maps/ouch.582903f3-96.webp",
+   "s200": "/art/maps/ouch.582903f3-200.webp",
+   "s400": "/art/maps/ouch.582903f3-400.webp"
   },
   "AdorasTemple": {
    "source": "MapSelectAdorasTemple",
    "px": 510,
-   "bytes": 36984,
-   "s96": "/art/maps/AdorasTemple.6a045103-96.webp",
-   "s200": "/art/maps/AdorasTemple.6a045103-200.webp",
-   "s400": "/art/maps/AdorasTemple.6a045103-400.webp"
+   "bytes": 37178,
+   "s96": "/art/maps/AdorasTemple.951c9100-96.webp",
+   "s200": "/art/maps/AdorasTemple.951c9100-200.webp",
+   "s400": "/art/maps/AdorasTemple.951c9100-400.webp"
   },
   "AlpineRun": {
    "source": "MapSelectAlpineRunButton",
@@ -3615,10 +3680,10 @@
   "AnotherBrick": {
    "source": "MapSelectAnotherBrickButton",
    "px": 510,
-   "bytes": 25590,
-   "s96": "/art/maps/AnotherBrick.391cc1ae-96.webp",
-   "s200": "/art/maps/AnotherBrick.391cc1ae-200.webp",
-   "s400": "/art/maps/AnotherBrick.391cc1ae-400.webp"
+   "bytes": 25586,
+   "s96": "/art/maps/AnotherBrick.18f68907-96.webp",
+   "s200": "/art/maps/AnotherBrick.18f68907-200.webp",
+   "s400": "/art/maps/AnotherBrick.18f68907-400.webp"
   },
   "Ascent": {
    "source": "MapSelectAscentButton",
@@ -3671,34 +3736,34 @@
   "CandyFalls": {
    "source": "MapSelectCandyfallsButton",
    "px": 510,
-   "bytes": 50364,
-   "s96": "/art/maps/CandyFalls.172fdf64-96.webp",
-   "s200": "/art/maps/CandyFalls.172fdf64-200.webp",
-   "s400": "/art/maps/CandyFalls.172fdf64-400.webp"
+   "bytes": 50250,
+   "s96": "/art/maps/CandyFalls.d87958a9-96.webp",
+   "s200": "/art/maps/CandyFalls.d87958a9-200.webp",
+   "s400": "/art/maps/CandyFalls.d87958a9-400.webp"
   },
   "Cargo": {
    "source": "MapSelectCargoButton",
    "px": 510,
-   "bytes": 30612,
-   "s96": "/art/maps/Cargo.954a1ba1-96.webp",
-   "s200": "/art/maps/Cargo.954a1ba1-200.webp",
-   "s400": "/art/maps/Cargo.954a1ba1-400.webp"
+   "bytes": 30654,
+   "s96": "/art/maps/Cargo.ee56d508-96.webp",
+   "s200": "/art/maps/Cargo.ee56d508-200.webp",
+   "s400": "/art/maps/Cargo.ee56d508-400.webp"
   },
   "Carved": {
    "source": "MapSelectCarvedButton",
    "px": 510,
-   "bytes": 20724,
-   "s96": "/art/maps/Carved.2e425243-96.webp",
-   "s200": "/art/maps/Carved.2e425243-200.webp",
-   "s400": "/art/maps/Carved.2e425243-400.webp"
+   "bytes": 20700,
+   "s96": "/art/maps/Carved.c4518a2a-96.webp",
+   "s200": "/art/maps/Carved.c4518a2a-200.webp",
+   "s400": "/art/maps/Carved.c4518a2a-400.webp"
   },
   "CastleRevenge": {
    "source": "MapSelectCastleRevengeMapButton",
    "px": 510,
-   "bytes": 33840,
-   "s96": "/art/maps/CastleRevenge.86e2abcd-96.webp",
-   "s200": "/art/maps/CastleRevenge.86e2abcd-200.webp",
-   "s400": "/art/maps/CastleRevenge.86e2abcd-400.webp"
+   "bytes": 33938,
+   "s96": "/art/maps/CastleRevenge.57736635-96.webp",
+   "s200": "/art/maps/CastleRevenge.57736635-200.webp",
+   "s400": "/art/maps/CastleRevenge.57736635-400.webp"
   },
   "Chutes": {
    "source": "MapSelectChutesButton",
@@ -3727,18 +3792,18 @@
   "Cracked": {
    "source": "MapSelectCrackedButton",
    "px": 510,
-   "bytes": 36014,
-   "s96": "/art/maps/Cracked.8b0123e1-96.webp",
-   "s200": "/art/maps/Cracked.8b0123e1-200.webp",
-   "s400": "/art/maps/Cracked.8b0123e1-400.webp"
+   "bytes": 36086,
+   "s96": "/art/maps/Cracked.abe3e3e3-96.webp",
+   "s200": "/art/maps/Cracked.abe3e3e3-200.webp",
+   "s400": "/art/maps/Cracked.abe3e3e3-400.webp"
   },
   "Cubism": {
    "source": "MapSelectCubismButton",
    "px": 510,
-   "bytes": 21124,
-   "s96": "/art/maps/Cubism.0578c268-96.webp",
-   "s200": "/art/maps/Cubism.0578c268-200.webp",
-   "s400": "/art/maps/Cubism.0578c268-400.webp"
+   "bytes": 21114,
+   "s96": "/art/maps/Cubism.7dc96b17-96.webp",
+   "s200": "/art/maps/Cubism.7dc96b17-200.webp",
+   "s400": "/art/maps/Cubism.7dc96b17-400.webp"
   },
   "DarkCastle": {
    "source": "MapSelectDarkCastleButton",
@@ -3751,34 +3816,34 @@
   "DarkDungeons": {
    "source": "MapSelectDarkDungeonsButton",
    "px": 510,
-   "bytes": 20904,
-   "s96": "/art/maps/DarkDungeons.ac8eb4b4-96.webp",
-   "s200": "/art/maps/DarkDungeons.ac8eb4b4-200.webp",
-   "s400": "/art/maps/DarkDungeons.ac8eb4b4-400.webp"
+   "bytes": 21116,
+   "s96": "/art/maps/DarkDungeons.1eb7766d-96.webp",
+   "s200": "/art/maps/DarkDungeons.1eb7766d-200.webp",
+   "s400": "/art/maps/DarkDungeons.1eb7766d-400.webp"
   },
   "DarkPath": {
    "source": "MapSelectDarkPathButton",
    "px": 510,
-   "bytes": 22194,
-   "s96": "/art/maps/DarkPath.9a9020d1-96.webp",
-   "s200": "/art/maps/DarkPath.9a9020d1-200.webp",
-   "s400": "/art/maps/DarkPath.9a9020d1-400.webp"
+   "bytes": 22174,
+   "s96": "/art/maps/DarkPath.1547999f-96.webp",
+   "s200": "/art/maps/DarkPath.1547999f-200.webp",
+   "s400": "/art/maps/DarkPath.1547999f-400.webp"
   },
   "Downstream": {
    "source": "MapSelectDownstreamButton",
    "px": 510,
-   "bytes": 39836,
-   "s96": "/art/maps/Downstream.384c51ce-96.webp",
-   "s200": "/art/maps/Downstream.384c51ce-200.webp",
-   "s400": "/art/maps/Downstream.384c51ce-400.webp"
+   "bytes": 39874,
+   "s96": "/art/maps/Downstream.c9b95ffa-96.webp",
+   "s200": "/art/maps/Downstream.c9b95ffa-200.webp",
+   "s400": "/art/maps/Downstream.c9b95ffa-400.webp"
   },
   "EnchantedGlade": {
    "source": "MapSelectEnchantedGladeMapButton",
    "px": 510,
-   "bytes": 42872,
-   "s96": "/art/maps/EnchantedGlade.a126be28-96.webp",
-   "s200": "/art/maps/EnchantedGlade.a126be28-200.webp",
-   "s400": "/art/maps/EnchantedGlade.a126be28-400.webp"
+   "bytes": 42802,
+   "s96": "/art/maps/EnchantedGlade.08320b70-96.webp",
+   "s200": "/art/maps/EnchantedGlade.08320b70-200.webp",
+   "s400": "/art/maps/EnchantedGlade.08320b70-400.webp"
   },
   "Encrypted": {
    "source": "MapSelectEncryptedButton",
@@ -3799,34 +3864,34 @@
   "Erosion": {
    "source": "MapSelectErosionButton",
    "px": 510,
-   "bytes": 16240,
-   "s96": "/art/maps/Erosion.ea04495c-96.webp",
-   "s200": "/art/maps/Erosion.ea04495c-200.webp",
-   "s400": "/art/maps/Erosion.ea04495c-400.webp"
+   "bytes": 16112,
+   "s96": "/art/maps/Erosion.aeb672e2-96.webp",
+   "s200": "/art/maps/Erosion.aeb672e2-200.webp",
+   "s400": "/art/maps/Erosion.aeb672e2-400.webp"
   },
   "FiringRange": {
    "source": "MapSelectFiringRangeButton",
    "px": 510,
-   "bytes": 30154,
-   "s96": "/art/maps/FiringRange.3b38f8ee-96.webp",
-   "s200": "/art/maps/FiringRange.3b38f8ee-200.webp",
-   "s400": "/art/maps/FiringRange.3b38f8ee-400.webp"
+   "bytes": 30172,
+   "s96": "/art/maps/FiringRange.b81aa371-96.webp",
+   "s200": "/art/maps/FiringRange.b81aa371-200.webp",
+   "s400": "/art/maps/FiringRange.b81aa371-400.webp"
   },
   "FloodedValley": {
    "source": "MapSelectFloodedValleyButton",
    "px": 510,
-   "bytes": 23764,
-   "s96": "/art/maps/FloodedValley.95aafba7-96.webp",
-   "s200": "/art/maps/FloodedValley.95aafba7-200.webp",
-   "s400": "/art/maps/FloodedValley.95aafba7-400.webp"
+   "bytes": 23754,
+   "s96": "/art/maps/FloodedValley.fde09cf9-96.webp",
+   "s200": "/art/maps/FloodedValley.fde09cf9-200.webp",
+   "s400": "/art/maps/FloodedValley.fde09cf9-400.webp"
   },
   "FourCircles": {
    "source": "MapSelectFourCirclesButton",
    "px": 510,
-   "bytes": 31610,
-   "s96": "/art/maps/FourCircles.3597f923-96.webp",
-   "s200": "/art/maps/FourCircles.3597f923-200.webp",
-   "s400": "/art/maps/FourCircles.3597f923-400.webp"
+   "bytes": 31576,
+   "s96": "/art/maps/FourCircles.7b5e7033-96.webp",
+   "s200": "/art/maps/FourCircles.7b5e7033-200.webp",
+   "s400": "/art/maps/FourCircles.7b5e7033-400.webp"
   },
   "FrozenOver": {
    "source": "MapSelectFrozenOverButton",
@@ -3839,18 +3904,18 @@
   "Geared": {
    "source": "MapSelectGearedButton",
    "px": 510,
-   "bytes": 37922,
-   "s96": "/art/maps/Geared.81922288-96.webp",
-   "s200": "/art/maps/Geared.81922288-200.webp",
-   "s400": "/art/maps/Geared.81922288-400.webp"
+   "bytes": 37906,
+   "s96": "/art/maps/Geared.0202df63-96.webp",
+   "s200": "/art/maps/Geared.0202df63-200.webp",
+   "s400": "/art/maps/Geared.0202df63-400.webp"
   },
   "GlacialTrail": {
    "source": "MapSelectGlacialTrailButton",
    "px": 510,
-   "bytes": 28734,
-   "s96": "/art/maps/GlacialTrail.9f08f6bd-96.webp",
-   "s200": "/art/maps/GlacialTrail.9f08f6bd-200.webp",
-   "s400": "/art/maps/GlacialTrail.9f08f6bd-400.webp"
+   "bytes": 28896,
+   "s96": "/art/maps/GlacialTrail.8392c50f-96.webp",
+   "s200": "/art/maps/GlacialTrail.8392c50f-200.webp",
+   "s400": "/art/maps/GlacialTrail.8392c50f-400.webp"
   },
   "Haunted": {
    "source": "MapSelectHauntedButton",
@@ -3863,42 +3928,42 @@
   "Hedge": {
    "source": "MapSelectHedgeButton",
    "px": 510,
-   "bytes": 25328,
-   "s96": "/art/maps/Hedge.05ff9f50-96.webp",
-   "s200": "/art/maps/Hedge.05ff9f50-200.webp",
-   "s400": "/art/maps/Hedge.05ff9f50-400.webp"
+   "bytes": 25114,
+   "s96": "/art/maps/Hedge.1109ec0a-96.webp",
+   "s200": "/art/maps/Hedge.1109ec0a-200.webp",
+   "s400": "/art/maps/Hedge.1109ec0a-400.webp"
   },
   "HighFinance": {
    "source": "MapSelectHighFinanceButton",
    "px": 510,
-   "bytes": 41054,
-   "s96": "/art/maps/HighFinance.7b1e27bf-96.webp",
-   "s200": "/art/maps/HighFinance.7b1e27bf-200.webp",
-   "s400": "/art/maps/HighFinance.7b1e27bf-400.webp"
+   "bytes": 41124,
+   "s96": "/art/maps/HighFinance.e8544599-96.webp",
+   "s200": "/art/maps/HighFinance.e8544599-200.webp",
+   "s400": "/art/maps/HighFinance.e8544599-400.webp"
   },
   "InTheLoop": {
    "source": "MapSelectInTheLoopButton",
    "px": 510,
-   "bytes": 52752,
-   "s96": "/art/maps/InTheLoop.8cc56bb0-96.webp",
-   "s200": "/art/maps/InTheLoop.8cc56bb0-200.webp",
-   "s400": "/art/maps/InTheLoop.8cc56bb0-400.webp"
+   "bytes": 52676,
+   "s96": "/art/maps/InTheLoop.dfc6a392-96.webp",
+   "s200": "/art/maps/InTheLoop.dfc6a392-200.webp",
+   "s400": "/art/maps/InTheLoop.dfc6a392-400.webp"
   },
   "Infernal": {
    "source": "MapSelectInfernal",
    "px": 510,
-   "bytes": 38630,
-   "s96": "/art/maps/Infernal.a81c2538-96.webp",
-   "s200": "/art/maps/Infernal.a81c2538-200.webp",
-   "s400": "/art/maps/Infernal.a81c2538-400.webp"
+   "bytes": 38584,
+   "s96": "/art/maps/Infernal.b6cbb36c-96.webp",
+   "s200": "/art/maps/Infernal.b6cbb36c-200.webp",
+   "s400": "/art/maps/Infernal.b6cbb36c-400.webp"
   },
   "KartsNDarts": {
    "source": "MapSelectKartsNDarts",
    "px": 510,
-   "bytes": 42658,
-   "s96": "/art/maps/KartsNDarts.ffeea0f6-96.webp",
-   "s200": "/art/maps/KartsNDarts.ffeea0f6-200.webp",
-   "s400": "/art/maps/KartsNDarts.ffeea0f6-400.webp"
+   "bytes": 42984,
+   "s96": "/art/maps/KartsNDarts.e4606aca-96.webp",
+   "s200": "/art/maps/KartsNDarts.e4606aca-200.webp",
+   "s400": "/art/maps/KartsNDarts.e4606aca-400.webp"
   },
   "LastResort": {
    "source": "MapSelectLastResortMapButton",
@@ -3919,10 +3984,10 @@
   "LostCrevasse": {
    "source": "MapSelectLostCrevasseMapButton",
    "px": 510,
-   "bytes": 35914,
-   "s96": "/art/maps/LostCrevasse.89edb4ad-96.webp",
-   "s200": "/art/maps/LostCrevasse.89edb4ad-200.webp",
-   "s400": "/art/maps/LostCrevasse.89edb4ad-400.webp"
+   "bytes": 36002,
+   "s96": "/art/maps/LostCrevasse.c3a8d1c2-96.webp",
+   "s200": "/art/maps/LostCrevasse.c3a8d1c2-200.webp",
+   "s400": "/art/maps/LostCrevasse.c3a8d1c2-400.webp"
   },
   "LotusIsland": {
    "source": "MapSelectLotusIslandButton",
@@ -3935,10 +4000,10 @@
   "LuminousCove": {
    "source": "MapSelectLuminousCoveMapButton",
    "px": 510,
-   "bytes": 31790,
-   "s96": "/art/maps/LuminousCove.e633b845-96.webp",
-   "s200": "/art/maps/LuminousCove.e633b845-200.webp",
-   "s400": "/art/maps/LuminousCove.e633b845-400.webp"
+   "bytes": 31812,
+   "s96": "/art/maps/LuminousCove.82458035-96.webp",
+   "s200": "/art/maps/LuminousCove.82458035-200.webp",
+   "s400": "/art/maps/LuminousCove.82458035-400.webp"
   },
   "Mesa": {
    "source": "MapSelectMesaButton",
@@ -3959,10 +4024,10 @@
   "MidnightMansion": {
    "source": "MapSelectMidnightMansionMapButton",
    "px": 510,
-   "bytes": 30012,
-   "s96": "/art/maps/MidnightMansion.a8e92e4e-96.webp",
-   "s200": "/art/maps/MidnightMansion.a8e92e4e-200.webp",
-   "s400": "/art/maps/MidnightMansion.a8e92e4e-400.webp"
+   "bytes": 29950,
+   "s96": "/art/maps/MidnightMansion.50b8b51d-96.webp",
+   "s200": "/art/maps/MidnightMansion.50b8b51d-200.webp",
+   "s400": "/art/maps/MidnightMansion.50b8b51d-400.webp"
   },
   "MoonLanding": {
    "source": "MapSelectMoonLandingButton",
@@ -3992,9 +4057,9 @@
    "source": "MapSelectOffTheCoastButton",
    "px": 510,
    "bytes": 23620,
-   "s96": "/art/maps/OffTheCoast.15db48b4-96.webp",
-   "s200": "/art/maps/OffTheCoast.15db48b4-200.webp",
-   "s400": "/art/maps/OffTheCoast.15db48b4-400.webp"
+   "s96": "/art/maps/OffTheCoast.1530cb54-96.webp",
+   "s200": "/art/maps/OffTheCoast.1530cb54-200.webp",
+   "s400": "/art/maps/OffTheCoast.1530cb54-400.webp"
   },
   "OneTwoTree": {
    "source": "MapSelectOneTwoTreeButton",
@@ -4039,18 +4104,18 @@
   "Polyphemus": {
    "source": "MapSelectPolyphemusMapButton",
    "px": 510,
-   "bytes": 39226,
-   "s96": "/art/maps/Polyphemus.230b6667-96.webp",
-   "s200": "/art/maps/Polyphemus.230b6667-200.webp",
-   "s400": "/art/maps/Polyphemus.230b6667-400.webp"
+   "bytes": 39340,
+   "s96": "/art/maps/Polyphemus.5f92a108-96.webp",
+   "s200": "/art/maps/Polyphemus.5f92a108-200.webp",
+   "s400": "/art/maps/Polyphemus.5f92a108-400.webp"
   },
   "ProtectTheYacht": {
    "source": "MapSelectProtectTheYachtMapButton",
    "px": 510,
-   "bytes": 26958,
-   "s96": "/art/maps/ProtectTheYacht.26560e91-96.webp",
-   "s200": "/art/maps/ProtectTheYacht.26560e91-200.webp",
-   "s400": "/art/maps/ProtectTheYacht.26560e91-400.webp"
+   "bytes": 26984,
+   "s96": "/art/maps/ProtectTheYacht.29549bb3-96.webp",
+   "s200": "/art/maps/ProtectTheYacht.29549bb3-200.webp",
+   "s400": "/art/maps/ProtectTheYacht.29549bb3-400.webp"
   },
   "Quad": {
    "source": "MapSelectQuadButton",
@@ -4071,10 +4136,10 @@
   "QuietStreet": {
    "source": "MapSelectQuietSteetMapButton",
    "px": 510,
-   "bytes": 34672,
-   "s96": "/art/maps/QuietStreet.1d19299e-96.webp",
-   "s200": "/art/maps/QuietStreet.1d19299e-200.webp",
-   "s400": "/art/maps/QuietStreet.1d19299e-400.webp"
+   "bytes": 34694,
+   "s96": "/art/maps/QuietStreet.9f7b9b5a-96.webp",
+   "s200": "/art/maps/QuietStreet.9f7b9b5a-200.webp",
+   "s400": "/art/maps/QuietStreet.9f7b9b5a-400.webp"
   },
   "Rake": {
    "source": "MapSelectRakeButton",
@@ -4087,10 +4152,10 @@
   "Ravine": {
    "source": "MapSelectRavineButton",
    "px": 510,
-   "bytes": 30716,
-   "s96": "/art/maps/Ravine.0a7526cf-96.webp",
-   "s200": "/art/maps/Ravine.0a7526cf-200.webp",
-   "s400": "/art/maps/Ravine.0a7526cf-400.webp"
+   "bytes": 30680,
+   "s96": "/art/maps/Ravine.1190d9bb-96.webp",
+   "s200": "/art/maps/Ravine.1190d9bb-200.webp",
+   "s400": "/art/maps/Ravine.1190d9bb-400.webp"
   },
   "Resort": {
    "source": "MapSelectResortMapButton",
@@ -4103,10 +4168,10 @@
   "Sanctuary": {
    "source": "MapSelectSanctuaryMapButton",
    "px": 510,
-   "bytes": 31384,
-   "s96": "/art/maps/Sanctuary.90be4025-96.webp",
-   "s200": "/art/maps/Sanctuary.90be4025-200.webp",
-   "s400": "/art/maps/Sanctuary.90be4025-400.webp"
+   "bytes": 31376,
+   "s96": "/art/maps/Sanctuary.21d8b67e-96.webp",
+   "s200": "/art/maps/Sanctuary.21d8b67e-200.webp",
+   "s400": "/art/maps/Sanctuary.21d8b67e-400.webp"
   },
   "Scrapyard": {
    "source": "MapSelectScrapyardMapButton",
@@ -4115,6 +4180,14 @@
    "s96": "/art/maps/Scrapyard.b3af2f08-96.webp",
    "s200": "/art/maps/Scrapyard.b3af2f08-200.webp",
    "s400": "/art/maps/Scrapyard.b3af2f08-400.webp"
+  },
+  "ScrapyardDerby": {
+   "source": "MapSelectScrapyardDerbyButton",
+   "px": 510,
+   "bytes": 28508,
+   "s96": "/art/maps/ScrapyardDerby.3da7029c-96.webp",
+   "s200": "/art/maps/ScrapyardDerby.3da7029c-200.webp",
+   "s400": "/art/maps/ScrapyardDerby.3da7029c-400.webp"
   },
   "ShipCapture": {
    "source": "MapSelectShipCaptureButton",
@@ -4127,10 +4200,10 @@
   "Skates": {
    "source": "MapSelectSkatesButton",
    "px": 510,
-   "bytes": 48806,
-   "s96": "/art/maps/Skates.9f0edc40-96.webp",
-   "s200": "/art/maps/Skates.9f0edc40-200.webp",
-   "s400": "/art/maps/Skates.9f0edc40-400.webp"
+   "bytes": 48856,
+   "s96": "/art/maps/Skates.b954d694-96.webp",
+   "s200": "/art/maps/Skates.b954d694-200.webp",
+   "s400": "/art/maps/Skates.b954d694-400.webp"
   },
   "SkullTweak": {
    "source": "MapSelectSkullPeakButton",
@@ -4143,34 +4216,34 @@
   "SpaPits": {
    "source": "MapSelectSpaPitsButton",
    "px": 510,
-   "bytes": 39494,
-   "s96": "/art/maps/SpaPits.401303d6-96.webp",
-   "s200": "/art/maps/SpaPits.401303d6-200.webp",
-   "s400": "/art/maps/SpaPits.401303d6-400.webp"
+   "bytes": 39238,
+   "s96": "/art/maps/SpaPits.52ed6f30-96.webp",
+   "s200": "/art/maps/SpaPits.52ed6f30-200.webp",
+   "s400": "/art/maps/SpaPits.52ed6f30-400.webp"
   },
   "SpiceIslands": {
    "source": "MapSelectSpiceIslandsButton",
    "px": 510,
-   "bytes": 17434,
-   "s96": "/art/maps/SpiceIslands.f7e0a2ea-96.webp",
-   "s200": "/art/maps/SpiceIslands.f7e0a2ea-200.webp",
-   "s400": "/art/maps/SpiceIslands.f7e0a2ea-400.webp"
+   "bytes": 17430,
+   "s96": "/art/maps/SpiceIslands.c3e14851-96.webp",
+   "s200": "/art/maps/SpiceIslands.c3e14851-200.webp",
+   "s400": "/art/maps/SpiceIslands.c3e14851-400.webp"
   },
   "Spillway": {
    "source": "MapSelectSpillwayButton",
    "px": 510,
-   "bytes": 35936,
-   "s96": "/art/maps/Spillway.337374b1-96.webp",
-   "s200": "/art/maps/Spillway.337374b1-200.webp",
-   "s400": "/art/maps/Spillway.337374b1-400.webp"
+   "bytes": 36000,
+   "s96": "/art/maps/Spillway.94bc1e71-96.webp",
+   "s200": "/art/maps/Spillway.94bc1e71-200.webp",
+   "s400": "/art/maps/Spillway.94bc1e71-400.webp"
   },
   "SpringSpring": {
    "source": "MapSelectSpringSpringButton",
    "px": 510,
-   "bytes": 35154,
-   "s96": "/art/maps/SpringSpring.51ad4362-96.webp",
-   "s200": "/art/maps/SpringSpring.51ad4362-200.webp",
-   "s400": "/art/maps/SpringSpring.51ad4362-400.webp"
+   "bytes": 35190,
+   "s96": "/art/maps/SpringSpring.19e2d880-96.webp",
+   "s200": "/art/maps/SpringSpring.19e2d880-200.webp",
+   "s400": "/art/maps/SpringSpring.19e2d880-400.webp"
   },
   "Streambed": {
    "source": "MapSelectStreambedButton",
@@ -4183,10 +4256,10 @@
   "SulfurSprings": {
    "source": "MapSelectSulfurSpringsButton",
    "px": 510,
-   "bytes": 39526,
-   "s96": "/art/maps/SulfurSprings.461def99-96.webp",
-   "s200": "/art/maps/SulfurSprings.461def99-200.webp",
-   "s400": "/art/maps/SulfurSprings.461def99-400.webp"
+   "bytes": 39586,
+   "s96": "/art/maps/SulfurSprings.36289abd-96.webp",
+   "s200": "/art/maps/SulfurSprings.36289abd-200.webp",
+   "s400": "/art/maps/SulfurSprings.36289abd-400.webp"
   },
   "SunkenColumns": {
    "source": "MapSelectSunkenColumnsMapButton",
@@ -4199,42 +4272,42 @@
   "SunsetGulch": {
    "source": "MapSelectSunsetGulchMapButton",
    "px": 510,
-   "bytes": 30262,
-   "s96": "/art/maps/SunsetGulch.fbcade75-96.webp",
-   "s200": "/art/maps/SunsetGulch.fbcade75-200.webp",
-   "s400": "/art/maps/SunsetGulch.fbcade75-400.webp"
+   "bytes": 30512,
+   "s96": "/art/maps/SunsetGulch.afb1c441-96.webp",
+   "s200": "/art/maps/SunsetGulch.afb1c441-200.webp",
+   "s400": "/art/maps/SunsetGulch.afb1c441-400.webp"
   },
   "TheCabin": {
    "source": "MapSelectTheCabinMapButton",
    "px": 510,
-   "bytes": 17912,
-   "s96": "/art/maps/TheCabin.289fda30-96.webp",
-   "s200": "/art/maps/TheCabin.289fda30-200.webp",
-   "s400": "/art/maps/TheCabin.289fda30-400.webp"
+   "bytes": 17864,
+   "s96": "/art/maps/TheCabin.cc3a9fe3-96.webp",
+   "s200": "/art/maps/TheCabin.cc3a9fe3-200.webp",
+   "s400": "/art/maps/TheCabin.cc3a9fe3-400.webp"
   },
   "ThreeMinesAround": {
    "source": "MapSelectThreeMinesAroundMapButton",
    "px": 510,
-   "bytes": 26170,
-   "s96": "/art/maps/ThreeMinesAround.194f30ab-96.webp",
-   "s200": "/art/maps/ThreeMinesAround.194f30ab-200.webp",
-   "s400": "/art/maps/ThreeMinesAround.194f30ab-400.webp"
+   "bytes": 26204,
+   "s96": "/art/maps/ThreeMinesAround.2bbed4ee-96.webp",
+   "s200": "/art/maps/ThreeMinesAround.2bbed4ee-200.webp",
+   "s400": "/art/maps/ThreeMinesAround.2bbed4ee-400.webp"
   },
   "Tinkerton": {
    "source": "MapSelectTinkertonMapButton",
    "px": 510,
-   "bytes": 39204,
-   "s96": "/art/maps/Tinkerton.87e956f1-96.webp",
-   "s200": "/art/maps/Tinkerton.87e956f1-200.webp",
-   "s400": "/art/maps/Tinkerton.87e956f1-400.webp"
+   "bytes": 39172,
+   "s96": "/art/maps/Tinkerton.ebecbad4-96.webp",
+   "s200": "/art/maps/Tinkerton.ebecbad4-200.webp",
+   "s400": "/art/maps/Tinkerton.ebecbad4-400.webp"
   },
   "TownCentre": {
    "source": "MapSelectTownCentreButton",
    "px": 510,
-   "bytes": 46110,
-   "s96": "/art/maps/TownCentre.04e85269-96.webp",
-   "s200": "/art/maps/TownCentre.04e85269-200.webp",
-   "s400": "/art/maps/TownCentre.04e85269-400.webp"
+   "bytes": 46118,
+   "s96": "/art/maps/TownCentre.904531f9-96.webp",
+   "s200": "/art/maps/TownCentre.904531f9-200.webp",
+   "s400": "/art/maps/TownCentre.904531f9-400.webp"
   },
   "TreeStump": {
    "source": "MapSelectTreeStumpButton",
@@ -4247,10 +4320,10 @@
   "TrickyTracks": {
    "source": "MapSelectTrickyTracksButton",
    "px": 510,
-   "bytes": 55562,
-   "s96": "/art/maps/TrickyTracks.e05ac69a-96.webp",
-   "s200": "/art/maps/TrickyTracks.e05ac69a-200.webp",
-   "s400": "/art/maps/TrickyTracks.e05ac69a-400.webp"
+   "bytes": 55542,
+   "s96": "/art/maps/TrickyTracks.9ee0e0bf-96.webp",
+   "s200": "/art/maps/TrickyTracks.9ee0e0bf-200.webp",
+   "s400": "/art/maps/TrickyTracks.9ee0e0bf-400.webp"
   },
   "Tutorial": {
    "source": "MapSelectMonkeyMeadowButton",
@@ -4271,34 +4344,34 @@
   "WaterPark": {
    "source": "MapSelectWaterparkMapButton",
    "px": 510,
-   "bytes": 42832,
-   "s96": "/art/maps/WaterPark.f9bf5579-96.webp",
-   "s200": "/art/maps/WaterPark.f9bf5579-200.webp",
-   "s400": "/art/maps/WaterPark.f9bf5579-400.webp"
+   "bytes": 43146,
+   "s96": "/art/maps/WaterPark.28ebdb5e-96.webp",
+   "s200": "/art/maps/WaterPark.28ebdb5e-200.webp",
+   "s400": "/art/maps/WaterPark.28ebdb5e-400.webp"
   },
   "WinterPark": {
    "source": "MapSelectWinterPark",
    "px": 510,
-   "bytes": 29852,
-   "s96": "/art/maps/WinterPark.65399562-96.webp",
-   "s200": "/art/maps/WinterPark.65399562-200.webp",
-   "s400": "/art/maps/WinterPark.65399562-400.webp"
+   "bytes": 29960,
+   "s96": "/art/maps/WinterPark.4500d71f-96.webp",
+   "s200": "/art/maps/WinterPark.4500d71f-200.webp",
+   "s400": "/art/maps/WinterPark.4500d71f-400.webp"
   },
   "Workshop": {
    "source": "MapSelectWorkshopButton",
    "px": 510,
-   "bytes": 34954,
-   "s96": "/art/maps/Workshop.7f164e3f-96.webp",
-   "s200": "/art/maps/Workshop.7f164e3f-200.webp",
-   "s400": "/art/maps/Workshop.7f164e3f-400.webp"
+   "bytes": 35000,
+   "s96": "/art/maps/Workshop.892e9077-96.webp",
+   "s200": "/art/maps/Workshop.892e9077-200.webp",
+   "s400": "/art/maps/Workshop.892e9077-400.webp"
   },
   "XFactor": {
    "source": "MapSelectXFactorButton",
    "px": 510,
-   "bytes": 35888,
-   "s96": "/art/maps/XFactor.e9c1f81b-96.webp",
-   "s200": "/art/maps/XFactor.e9c1f81b-200.webp",
-   "s400": "/art/maps/XFactor.e9c1f81b-400.webp"
+   "bytes": 35880,
+   "s96": "/art/maps/XFactor.5c44f2d0-96.webp",
+   "s200": "/art/maps/XFactor.5c44f2d0-200.webp",
+   "s400": "/art/maps/XFactor.5c44f2d0-400.webp"
   }
  }
 }

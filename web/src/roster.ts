@@ -6,7 +6,7 @@ export const TOWER_GROUPS: [string, string[]][] = [
   ["Primary", ["DartMonkey", "BoomerangMonkey", "BombShooter", "TackShooter", "IceMonkey", "GlueGunner", "Desperado"]],
   ["Military", ["SniperMonkey", "MonkeySub", "MonkeyBuccaneer", "MonkeyAce", "HeliPilot", "MortarMonkey", "DartlingGunner"]],
   ["Magic", ["WizardMonkey", "SuperMonkey", "NinjaMonkey", "Alchemist", "Druid", "Mermonkey", "Skywarden"]],
-  ["Support", ["BananaFarm", "SpikeFactory", "MonkeyVillage", "EngineerMonkey", "BeastHandler"]],
+  ["Support", ["BananaFarm", "SpikeFactory", "MonkeyVillage", "EngineerMonkey", "BeastHandler", "Bloonscrapper"]],
 ];
 export const TOWER_ORDER = TOWER_GROUPS.flatMap(([, t]) => t);
 /** Heroes in the game's (release) order. */
