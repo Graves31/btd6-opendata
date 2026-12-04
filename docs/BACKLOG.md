@@ -5,10 +5,9 @@ Status: **later** = agreed, not scheduled · **idea** = not yet approved · **de
 
 ## Later (agreed)
 
-- **Game v58.0** (announced 2026-11, not out on 2026-11-28). When it lands: refresh the game export, `npm run art`
-  (new tower Bloonscrapper, new map Scrapyard Derby: add its sitemap line), rebuild paragons (check the new in-game
-  degree display against the calculator), check the new Support MKs for bank/farm income, and check the rules panel
-  with a player challenge or odyssey on a custom map (new in v58).
+- **Game v58 leftovers** (site on v58.1 since 2026-12-04). Owner in game: compare the new paragon degree preview
+  (Degrees of Insight MK) with the calculator; find a player challenge or odyssey on a custom map and check its rules
+  panel. Refresh the game export once Mod Helper supports v58 (farm solver only).
 
 - **Farming optimizer for boss events** (2026-10-30, P0 done: docs/farming-optimizer.md). Next, P1: the owner runs
   Mod Helper "Export Game Data" (modded game), then `build_economy.py`, the exact simulator, in-game checks and a
