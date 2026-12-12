@@ -5,6 +5,10 @@ Status: **later** = agreed, not scheduled · **idea** = not yet approved · **de
 
 ## Later (agreed)
 
+- **Front page and site-wide UI pass** (owner, 2026-12-13). Start with a UI/UX review (product-owner / UI-designer /
+  end-user agents), then: front page rework, missing icons, better map picture integration, layout optimisation.
+  The layout sweep (e2e, 1280/390/360 px) guards whatever comes out of it.
+
 - **Game v58 leftovers** (site on v58.1 since 2026-12-04). Owner in game: compare the new paragon degree preview
   (Degrees of Insight MK) with the calculator; find a player challenge or odyssey on a custom map and check its rules
   panel. Refresh the game export once Mod Helper supports v58 (farm solver only).
