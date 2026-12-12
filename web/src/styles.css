@@ -15148,8 +15148,11 @@ a.oy-dp:focus-visible,
   gap: 12px;
   grid-template-columns: minmax(0, 1fr);
 }
-.hm-cards.n4 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Phones stack 4 like 2 and 3: two 160 px columns cut the live clock and long team names. */
+@media (min-width: 560px) {
+  .hm-cards.n4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .hm-card {
   display: flex;
