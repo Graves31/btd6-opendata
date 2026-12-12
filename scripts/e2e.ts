@@ -5,7 +5,9 @@
 //   → List; Tools → Paragon calculator → type totems (URL updates in place) → pick a tower; boss rules → Paragon calculator; phones: a row opens the round view and Back returns to the list)
 // Between clicks the script "reads" (waits for prefetching to go quiet), like a user would. Every navigation
 // must open from memory: `cached` true and paint within 50 ms. Screenshots (desktop 1280×900 and mobile
-// 390×844) of home, events list, boss, player, challenge and odyssey go to .wrangler/e2e-shots.
+// 390×844) of every page visited go to .wrangler/e2e-shots.
+// Layout sweep: every page (one per route, enforced against routes.ts) at 1280, 390 and 360 px: no sideways
+// scroll and no visible element past the screen's edge, even one an overflow:hidden box clips.
 // Game UI guards (docs/game-ui.md): every step lands on sections that are game panels; an event opened from its
 // list has a back link that survives a tab switch; in the light theme no text in a panel is under 3:1.
 //
@@ -135,12 +137,64 @@ async function settleSprites(page: Page) {
   await page.waitForFunction(() => !document.querySelector(".spr-wait"), { timeout: 10_000 }).catch(() => {});
 }
 
+/**
+ * What sticks out of the screen: the page scrolling sideways, or something a reader sees (text, an image, an icon,
+ * a form control) past the left/right edge, also when an overflow:hidden box clips it (a timestamp cut off on a
+ * phone). Boxes alone don't count (a tilted logo's padding may poke out). Inside a horizontal scroller is fine, and
+ * so is something parked far left on purpose (spam-trap field, skip link). Returns "" when the layout fits.
+ */
+async function offscreen(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const W = document.documentElement.clientWidth;
+    const out: string[] = [];
+    const sideways = document.documentElement.scrollWidth - innerWidth;
+    if (sideways > 0) out.push(`page scrolls sideways by ${sideways}px`);
+    const exempt = (e: Element) => {
+      for (let p: Element | null = e; p && p !== document.body; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") return true;
+        if (p !== e && /(auto|scroll)/.test(cs.overflowX)) return true; // a horizontal scroller
+        if (cs.position === "fixed" && cs.transform !== "none") return true; // an off-canvas sheet slid away
+        if (cs.clipPath !== "none" || (cs.clip && cs.clip !== "auto")) return true; // screen-reader-only text
+      }
+      return false;
+    };
+    const seen = new Set<Element>();
+    const check = (el: Element, box: DOMRect, isText = false) => {
+      if (box.width < 2 || box.height < 2 || box.right < 0 || (box.right <= W + 1 && box.left >= -1)) return;
+      // What the reader can see: cut by every clipping box on the way up (an ellipsis inside the screen is fine; a
+      // clipping box that itself runs off the screen is not). body/html clipping never counts: it hides the problem.
+      let [left, right] = [box.left, box.right];
+      for (let p: Element | null = isText ? el : el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        if (getComputedStyle(p).overflowX === "visible") continue;
+        const c = p.getBoundingClientRect();
+        [left, right] = [Math.max(left, c.left), Math.min(right, c.right)];
+      }
+      if (right - left < 2 || (right <= W + 1 && left >= -1)) return;
+      if (seen.has(el) || exempt(el)) return;
+      seen.add(el);
+      const msg = `${el.tagName.toLowerCase()}${[...el.classList].map((c) => "." + c).join("")} "${(el.textContent ?? "").trim().slice(0, 24)}" spans ${Math.round(left)}..${Math.round(right)} of ${W}px`;
+      if (out.length < 4 && !out.includes(msg)) out.push(msg);
+    };
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      if (!n.textContent!.trim() || !n.parentElement || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(n.parentElement.tagName)) continue;
+      range.selectNodeContents(n);
+      check(n.parentElement, range.getBoundingClientRect(), true);
+    }
+    for (const el of document.querySelectorAll("body img, body svg, body canvas, body video, body input, body select, body textarea, body button"))
+      if (!el.parentElement?.closest("svg")) check(el, el.getBoundingClientRect());
+    return out.join(" · ");
+  });
+}
+
 async function shoot(page: Page, name: string) {
   await settleImages(page);
   await settleSprites(page);
   await page.screenshot({ path: join(SHOTS, `${name}.png`) });
   // Full page too, with lazy images below the fold loaded.
-  await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((i) => ((i as HTMLImageElement).loading = "eager")));
+  await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((i) => { (i as HTMLImageElement).loading = "eager"; }));
   await settleImages(page);
   await page.screenshot({ path: join(SHOTS, `${name}-full.png`), fullPage: true });
 }
@@ -349,11 +403,11 @@ async function main() {
     if (await has("a.mp-ev[href^='/boss/']")) await step("Map → boss event", "a.mp-ev[href^='/boss/']", "boss");
     await home();
 
-    const race = await step("Now → race", "#on-now a[href^='/race/']");
+    const race = await step("Now → race", "#on-now a[href^='/race/']", "race");
     await boardOrEmpty(race);
     await home();
 
-    const ct = await step("Now → CT", "#on-now a[href^='/ct/']");
+    const ct = await step("Now → CT", "#on-now a[href^='/ct/']", "ct");
     // An upcoming CT opens on the map with Teams/Players disabled; a started one on Teams.
     const upcomingCt = await has("main .ctv");
     if (upcomingCt) {
@@ -704,14 +758,53 @@ async function main() {
     // Mobile: the same pages, loaded directly (data comes from memory / IndexedDB like a returning visitor).
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
     await history("mobile");
-    for (const [name, path] of Object.entries(pages)) {
+    // Pages no click above lands on, loaded directly.
+    pages["paragon-scaling"] = "/tools/paragon-scaling";
+    pages.notfound = "/no-such-page";
+    if (!REMOTE) pages.stats = "/stats";
+    // Pages the clicks above only reach while something is live (an odyssey on Now, a started CT): the first one listed.
+    const firstLink = async (path: string, sel: string) => {
       await load(path);
-      await page.waitForSelector("main > *");
       await api.quiet();
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      if (overflow > 0) problems.push(`mobile ${name}: page scrolls sideways by ${overflow}px`);
-      await shoot(page, `mobile-${name}`);
+      return (await page.evaluate((s) => document.querySelector(s)?.getAttribute("href"), sel)) ?? "";
+    };
+    pages.odyssey ||= await firstLink("/odyssey", "main a[href^='/odyssey/']");
+    if (pages["ct-fixture-teams"]) pages.team ||= await firstLink(pages["ct-fixture-teams"], "main a[href^='/team/']");
+    for (const k of Object.keys(pages)) if (!pages[k]) delete pages[k];
+    // Every route has a page in the sweep (stats is offline only: live it needs Cloudflare's API).
+    {
+      const { parse } = await import("../web/src/routes.ts");
+      const swept = new Set(Object.values(pages).map((p) => parse(new URL(p, BASE)).name));
+      const all = [...readFileSync(join(root, "web/src/routes.ts"), "utf8").matchAll(/name: "([a-z]+)"/g)].map((m) => m[1]);
+      const unswept = [...new Set(all)].filter((n) => !swept.has(n as never) && !(REMOTE && n === "stats"));
+      if (unswept.length) problems.push(`layout sweep: no page for route(s) ${unswept.join(", ")}: add one to pages in e2e.ts`);
     }
+    for (const [w, h] of [[390, 844], [360, 740]] as const) {
+      await page.setViewport({ width: w, height: h, isMobile: true, hasTouch: true });
+      for (const [name, path] of Object.entries(pages)) {
+        await load(path);
+        await page.waitForSelector("main > *");
+        await api.quiet();
+        await settleSprites(page);
+        const bad = await offscreen(page);
+        if (bad) problems.push(`${w} px ${name}: ${bad}`);
+        if (w === 390) await shoot(page, `mobile-${name}`);
+      }
+    }
+    // The sweep's own check: a timestamp in a clipping box wider than the phone must be caught; an ellipsis inside
+    // the screen must not be.
+    await load("/");
+    const planted = async (html: string) => {
+      await page.evaluate((h) => document.querySelector("main")!.insertAdjacentHTML("afterbegin", `<div id="e2e-plant">${h}</div>`), html);
+      const bad = await offscreen(page);
+      await page.evaluate(() => document.getElementById("e2e-plant")?.remove());
+      return bad;
+    };
+    if (!(await planted('<div style="overflow:hidden;width:520px"><span style="white-space:nowrap">Wed 16 Sept, 00:00 → Wed 23 Sept, 00:00 CEST</span></div>')))
+      problems.push("layout sweep: missed a clipped timestamp running off a 360 px screen");
+    const ell = await planted('<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:200px">CHEESINGTHEALG0RITHMCHEESINGTHEALG0RITHM</div>');
+    if (ell) problems.push(`layout sweep: flagged an ellipsis inside the screen: ${ell}`);
+    await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
 
     // Phones: a row opens the round view as a history entry; Back returns to the list where it was.
     if (pages.tools) {
@@ -793,6 +886,8 @@ async function main() {
     for (const [name, path] of Object.entries(pages)) {
       await load(path);
       await api.quiet();
+      const bad = await offscreen(page);
+      if (bad) problems.push(`1280 px ${name}: ${bad}`);
       const low: string[] = await page.evaluate(() => {
         const rgb = (s: string) => (s.match(/rgba?\(([^)]+)\)/) || [])[1]?.split(/[ ,/]+/).filter(Boolean).map(Number);
         const lum = (c: number[]) => c.slice(0, 3).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
