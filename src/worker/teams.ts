@@ -116,7 +116,16 @@ export async function teamHistory(db: D1Like, guildId: string): Promise<TeamHist
        WHERE t.guild_id = ? ORDER BY e.start_at DESC LIMIT ?`,
     )
     .bind(guildId, MAX_ENTRIES)
-    .all<{ ct: string; startAt: number; endAt: number; rank: number | null; score: number | null; groupRank: number | null; groupSize: number | null; total: unknown }>();
+    .all<{
+      ct: string;
+      startAt: number;
+      endAt: number;
+      rank: number | null;
+      score: number | null;
+      groupRank: number | null;
+      groupSize: number | null;
+      total: unknown;
+    }>();
   return {
     team: guildId,
     entries: results.map((r) => ({

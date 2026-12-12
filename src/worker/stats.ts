@@ -48,8 +48,7 @@ export interface Stats {
 // ponytail: 5000 (day, name) groups; a busier site would need fewer days per query or a top-N per day.
 const GROUP = "limit: 5000, orderBy: [count_DESC]";
 /** Filters are inlined (built only from our own constants and numbers), so no input-type names are needed. */
-const filterOf = (hosts: string[], from: string, to: string) =>
-  `{ requestHost_in: ${JSON.stringify(hosts)}, datetime_geq: "${from}", datetime_leq: "${to}" }`;
+const filterOf = (hosts: string[], from: string, to: string) => `{ requestHost_in: ${JSON.stringify(hosts)}, datetime_geq: "${from}", datetime_leq: "${to}" }`;
 export function statsQuery(account: string, f30: string): string {
   const g = (alias: string, args: string, f: string, dim?: string) =>
     `${alias}: rumPageloadEventsAdaptiveGroups(${args}, filter: ${f}) { count sum { visits }${dim ? ` dimensions { ${dim} }` : ""} }`;
@@ -73,7 +72,10 @@ export interface GraphqlResponse {
 }
 
 const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-const sumDays = (rows: { views: number; visits: number }[]) => ({ views: rows.reduce((s, d) => s + d.views, 0), visits: rows.reduce((s, d) => s + d.visits, 0) });
+const sumDays = (rows: { views: number; visits: number }[]) => ({
+  views: rows.reduce((s, d) => s + d.views, 0),
+  visits: rows.reduce((s, d) => s + d.visits, 0),
+});
 const ymd = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 /** Pure: GraphQL response → Stats. `now` anchors the zero-filled 30-day series. */
@@ -157,4 +159,3 @@ export async function handleStats(cfg: StatsConfig, fetchFn: typeof fetch, now: 
   failedAt = undefined;
   return jsonResponse(json, 200, cc, HEADERS);
 }
-

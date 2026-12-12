@@ -56,13 +56,7 @@ const BENS: { b: Ben; label: string }[] = [
 ];
 
 /** A whole-number box that may be empty (no value). Commits on blur / Enter, like TargetInput. */
-function NumField(p: {
-  value?: number;
-  onChange: (n: number | undefined) => void;
-  label: string;
-  max: number;
-  placeholder?: string;
-}) {
+function NumField(p: { value?: number; onChange: (n: number | undefined) => void; label: string; max: number; placeholder?: string }) {
   const [draft, setDraft] = useState<string | null>(null);
   const commit = (text: string) => {
     setDraft(null);
@@ -128,7 +122,14 @@ function Strip(p: {
         {off && si === 0 ? (
           <>
             <b>Now, round {start}</b>: {money(p.now ?? 0)} in the bank
-            {dep ? <> + deposit {money(dep)} = {money(s.b)}</> : ""}
+            {dep ? (
+              <>
+                {" "}
+                + deposit {money(dep)} = {money(s.b)}
+              </>
+            ) : (
+              ""
+            )}
           </>
         ) : (
           <>
@@ -136,26 +137,15 @@ function Strip(p: {
             {dep !== undefined && si === off && <> (your {money(dep)} deposit included)</>}, +{money(s.add)} during round {s.r}
           </>
         )}
-        {lost(s) > 0 && (
-          <span class="loss">, {money(lost(s))} lost to the cap</span>
-        )}
-        {si === hit ? (
-          <strong> · collect now</strong>
-        ) : si > hit ? (
-          <> · if you wait</>
-        ) : (
-          ""
-        )}
+        {lost(s) > 0 && <span class="loss">, {money(lost(s))} lost to the cap</span>}
+        {si === hit ? <strong> · collect now</strong> : si > hit ? <> · if you wait</> : ""}
       </p>
       <div
         class={`bk-strip${crowd}`}
         role="group"
         aria-label={`Bank balance before rounds ${rows[0].r + 1} to ${rows[rows.length - 1].r + 1}; collect before round ${h.r + 1}: ${money(h.b)}.`}
       >
-        <div
-          class="bk-capline"
-          style={{ bottom: `calc((100% - var(--bk-pad)) * ${cap / top})` }}
-        >
+        <div class="bk-capline" style={{ bottom: `calc((100% - var(--bk-pad)) * ${cap / top})` }}>
           <span>cap {money(cap)}</span>
         </div>
         {rows.map((x, i) => (
@@ -183,21 +173,10 @@ function Strip(p: {
                 {money(x.b)}
               </span>
             )}
-            {x.raw > cap && (
-              <div
-                class="bk-ov"
-                style={{ height: `${((x.raw - cap) / top) * 100}%` }}
-              />
-            )}
-            <div
-              class={`bk-b${i === hit ? " col" : i > hit ? " dim" : ""}`}
-              style={{ height: `${(x.b / top) * 100}%` }}
-            >
+            {x.raw > cap && <div class="bk-ov" style={{ height: `${((x.raw - cap) / top) * 100}%` }} />}
+            <div class={`bk-b${i === hit ? " col" : i > hit ? " dim" : ""}`} style={{ height: `${(x.b / top) * 100}%` }}>
               {dep !== undefined && i <= hit && (
-                <i
-                  class="bk-dep"
-                  style={{ height: `${Math.min(100, (dep / x.b) * 100)}%` }}
-                >
+                <i class="bk-dep" style={{ height: `${Math.min(100, (dep / x.b) * 100)}%` }}>
                   {i === 0 && <span>{money(dep)}</span>}
                 </i>
               )}
@@ -208,12 +187,7 @@ function Strip(p: {
       <div class="bk-xs" aria-hidden="true">
         {rows.map((x, i) => (
           <span key={x.r} class={i === hit ? "on" : ""}>
-            {off && i === 0
-              ? "Now"
-              : i === hit ||
-            (i % every === 0 && (every === 1 || Math.abs(i - hit) > 1))
-              ? x.r + 1
-              : ""}
+            {off && i === 0 ? "Now" : i === hit || (i % every === 0 && (every === 1 || Math.abs(i - hit) > 1)) ? x.r + 1 : ""}
           </span>
         ))}
       </div>
@@ -252,21 +226,10 @@ function Strip(p: {
   );
 }
 
-function Check(p: {
-  on: boolean;
-  set: (v: boolean) => void;
-  art: string;
-  name: string;
-  sub: string;
-  tag?: string;
-}) {
+function Check(p: { on: boolean; set: (v: boolean) => void; art: string; name: string; sub: string; tag?: string }) {
   return (
     <label class="bk-check">
-      <input
-        type="checkbox"
-        checked={p.on}
-        onChange={(e) => p.set(e.currentTarget.checked)}
-      />
+      <input type="checkbox" checked={p.on} onChange={(e) => p.set(e.currentTarget.checked)} />
       <img src={p.art} width={32} height={32} alt="" decoding="async" />
       <span>
         <b>{p.name}</b>
@@ -284,11 +247,7 @@ function Collect(p: { r: BankRoute; P: number; cap: number }) {
   const pl = collectPlan(r.r, b0, P, cap, end);
   if (pl.hit < 0) {
     return (
-      <section
-        class="pg-panel bk-hot gp gp-amber"
-        aria-labelledby="bk-ans"
-        aria-live="polite"
-      >
+      <section class="pg-panel bk-hot gp gp-amber" aria-labelledby="bk-ans" aria-live="polite">
         <div class="pg-ph">
           <h2 class="eyebrow" id="bk-ans">
             <Spr family="ui" k="Income" size={34} />
@@ -320,11 +279,7 @@ function Collect(p: { r: BankRoute; P: number; cap: number }) {
   const bc = pl.best;
   return (
     <>
-      <section
-        class="pg-panel bk-hot gp gp-amber"
-        aria-labelledby="bk-ans"
-        aria-live="polite"
-      >
+      <section class="pg-panel bk-hot gp gp-amber" aria-labelledby="bk-ans" aria-live="polite">
         <div class="pg-ph">
           <h2 class="eyebrow" id="bk-ans">
             <Spr family="ui" k="Income" size={34} />
@@ -344,53 +299,37 @@ function Collect(p: { r: BankRoute; P: number; cap: number }) {
           </div>
           <div class="bk-ans-t">
             <p>
-              When the round counter shows <strong>{h.r + 1}</strong>, collect
-              before you press Play: {pl.hit + 1} round{pl.hit ? "s" : ""}{" "}
+              When the round counter shows <strong>{h.r + 1}</strong>, collect before you press Play: {pl.hit + 1} round{pl.hit ? "s" : ""}{" "}
               {b0 > 0 ? "from now" : "after buying it"}.
             </p>
             {end && h.r === end && h.raw <= cap ? (
-              <p>
-                Round {end} is your last: collect or sell the bank before the
-                game ends (selling pays out the balance too).
-              </p>
+              <p>Round {end} is your last: collect or sell the bank before the game ends (selling pays out the balance too).</p>
             ) : h.raw > cap ? (
-                <p>
-                  The bank fills up during round {h.r}:{" "}
-                  <span class="bk-loss">
-                    {money(h.raw - cap)} over the cap is lost.
-                  </span>
-                </p>
+              <p>
+                The bank fills up during round {h.r}: <span class="bk-loss">{money(h.raw - cap)} over the cap is lost.</span>
+              </p>
             ) : end ? (
               <p>
-                Timed around your last round ({end}): collecting here leaves
-                room for {pl.cycles.length} more fill
-                {pl.cycles.length === 1 ? "" : "s"}, the most cash you can bank
-                by then.
+                Timed around your last round ({end}): collecting here leaves room for {pl.cycles.length} more fill
+                {pl.cycles.length === 1 ? "" : "s"}, the most cash you can bank by then.
               </p>
             ) : (
               <p>
-                Waiting one more round (to before round {h.r + 2}) adds only{" "}
-                <strong>{money(nx.b - h.b)}</strong>
+                Waiting one more round (to before round {h.r + 2}) adds only <strong>{money(nx.b - h.b)}</strong>
                 {nx.raw > cap && (
                   <>
                     {" "}
-                    and <span class="bk-loss">
-                      loses {money(nx.raw - cap)}
-                    </span>{" "}
-                    to the cap
+                    and <span class="bk-loss">loses {money(nx.raw - cap)}</span> to the cap
                   </>
                 )}
-                . An empty bank averages {money(bc.avg)} a round, so restarting
-                wins.
+                . An empty bank averages {money(bc.avg)} a round, so restarting wins.
               </p>
             )}
           </div>
         </div>
         <div class="bk-tw bk-cmp">
           <table>
-            <caption>
-              What each collect round is worth: cash out ÷ rounds held
-            </caption>
+            <caption>What each collect round is worth: cash out ÷ rounds held</caption>
             <thead>
               <tr>
                 <th>Collect before</th>
@@ -406,16 +345,10 @@ function Collect(p: { r: BankRoute; P: number; cap: number }) {
                   <tr key={i} class={i === pl.hit ? "hit" : ""}>
                     <td>
                       {rows[i].r + 1}
-                      {i === pl.hit
-                        ? " · best"
-                        : i < pl.hit
-                          ? " · a round early"
-                          : " · a round late"}
+                      {i === pl.hit ? " · best" : i < pl.hit ? " · a round early" : " · a round late"}
                     </td>
                     <td>{money(rows[i].b - b0)}</td>
-                    <td>
-                      {rows[i].raw > cap ? money(rows[i].raw - cap) : "–"}
-                    </td>
+                    <td>{rows[i].raw > cap ? money(rows[i].raw - cap) : "–"}</td>
                     <td>{money(perRound(i))}</td>
                   </tr>
                 ))}
@@ -450,10 +383,7 @@ function Collect(p: { r: BankRoute; P: number; cap: number }) {
               </thead>
               <tbody>
                 {rows.map((x, i) => (
-                  <tr
-                    key={x.r}
-                    class={i === pl.hit ? "hit" : i > pl.hit ? "after" : ""}
-                  >
+                  <tr key={x.r} class={i === pl.hit ? "hit" : i > pl.hit ? "after" : ""}>
                     <td>
                       {x.r + 1}
                       {i === pl.hit ? " · collect" : ""}
@@ -477,8 +407,7 @@ function Collect(p: { r: BankRoute; P: number; cap: number }) {
             Collect before these rounds
           </h2>
           <span class="pg-hint">
-            every {bc.k} round{bc.k > 1 ? "s" : ""} · {money(bc.v)} ·{" "}
-            {money(bc.avg)} a round
+            every {bc.k} round{bc.k > 1 ? "s" : ""} · {money(bc.v)} · {money(bc.avg)} a round
           </span>
         </div>
         <div class="bk-cards">
@@ -492,8 +421,7 @@ function Collect(p: { r: BankRoute; P: number; cap: number }) {
             <div class="bk-card" key={c.r}>
               <div class="r">{c.last ? "Game end" : `Round ${c.r + 1}`}</div>
               <div class="m">
-                {c.last ? `last ${c.k} rounds` : `${c.k} rounds`}:{" "}
-                <b>{money(c.v)}</b>
+                {c.last ? `last ${c.k} rounds` : `${c.k} rounds`}: <b>{money(c.v)}</b>
               </div>
             </div>
           ))}
@@ -503,12 +431,7 @@ function Collect(p: { r: BankRoute; P: number; cap: number }) {
   );
 }
 
-function Deposit(p: {
-  r: BankRoute;
-  P: number;
-  cap: number;
-  go: (o: Partial<BankRoute>) => void;
-}) {
+function Deposit(p: { r: BankRoute; P: number; cap: number; go: (o: Partial<BankRoute>) => void }) {
   const { r, P, cap, go } = p;
   const b0 = Math.min(r.b ?? 0, cap);
   const end = r.end ?? 0;
@@ -542,8 +465,8 @@ function Deposit(p: {
               </div>
               <div class="bk-ans-t">
                 <p>
-                  No deposit needed: with {money(b0)} the bank fills on its own after round <strong>{at}</strong>, and{" "}
-                  <strong>{money(of.lost)}</strong> of interest and bananas goes over the cap that round.
+                  No deposit needed: with {money(b0)} the bank fills on its own after round <strong>{at}</strong>, and <strong>{money(of.lost)}</strong> of
+                  interest and bananas goes over the cap that round.
                 </p>
                 <p>
                   {money(b0 - of.over)} would have filled it exactly in the same {of.k} round{of.k > 1 ? "s" : ""}: next time, deposit about{" "}
@@ -571,11 +494,7 @@ function Deposit(p: {
       );
     }
     return (
-      <section
-        class="pg-panel bk-hot gp gp-amber"
-        aria-labelledby="bk-ans"
-        aria-live="polite"
-      >
+      <section class="pg-panel bk-hot gp gp-amber" aria-labelledby="bk-ans" aria-live="polite">
         <div class="pg-ph">
           <h2 class="eyebrow" id="bk-ans">
             <Spr family="ui" k="Income" size={34} />
@@ -583,15 +502,9 @@ function Deposit(p: {
           </h2>
         </div>
         <p class="bk-none">
-          {all.length
-            ? `No deposit fits before your last round (${end}).`
-            : `No deposit needed: the bank fills on its own; collect before round ${at + 1}.`}
+          {all.length ? `No deposit fits before your last round (${end}).` : `No deposit needed: the bank fills on its own; collect before round ${at + 1}.`}
         </p>
-        <button
-          type="button"
-          class="bk-chip"
-          onClick={() => go({ dep: false })}
-        >
+        <button type="button" class="bk-chip" onClick={() => go({ dep: false })}>
           Switch to Collect timing
         </button>
       </section>
@@ -601,10 +514,7 @@ function Deposit(p: {
   const sel = ladder[k - 1];
   const first = depositRows(r.r, b0, sel.deposit, P, cap, 1)[0];
   const none = overfill(b0, P, cap);
-  const best = ladder.reduce(
-    (m, x) => (x.perRound > m.perRound ? x : m),
-    ladder[0],
-  );
+  const best = ladder.reduce((m, x) => (x.perRound > m.perRound ? x : m), ladder[0]);
   const { full, rest } = depositClicks(b0, sel.deposit, cap);
   const opts = clickOptions(r.r, b0, P, cap);
   const top = opts.reduce((m, x) => (x.perRound > m.perRound ? x : m), opts[0]);
@@ -613,15 +523,12 @@ function Deposit(p: {
   const again = depositLadder(sel.r + 1, 0, P, cap)[0];
   const N = again ? again.k + 1 : 0;
   const cycles: { r: number }[] = [];
-  if (again)
-    for (let at = sel.r + N; cycles.length < 5 && (!end || at <= end); at += N)
-      cycles.push({ r: at });
+  if (again) for (let at = sel.r + N; cycles.length < 5 && (!end || at <= end); at += N) cycles.push({ r: at });
   const clicks = (
     <>
       {full.length > 0 && (
         <>
-          click Deposit {full.length === 1 ? "once" : `${full.length}×`} (
-          {full.map(money).join(" + ")})
+          click Deposit {full.length === 1 ? "once" : `${full.length}×`} ({full.map(money).join(" + ")})
         </>
       )}
       {full.length > 0 && rest > 0 && ", then click once more"}
@@ -631,11 +538,7 @@ function Deposit(p: {
   );
   return (
     <>
-      <section
-        class="pg-panel bk-hot gp gp-amber"
-        aria-labelledby="bk-ans"
-        aria-live="polite"
-      >
+      <section class="pg-panel bk-hot gp gp-amber" aria-labelledby="bk-ans" aria-live="polite">
         <div class="pg-ph">
           <h2 class="eyebrow" id="bk-ans">
             <Spr family="ui" k="Income" size={34} />
@@ -649,23 +552,27 @@ function Deposit(p: {
           <div class="bk-big">
             <span class="k">Deposit at most</span>
             <span class="v">{money(sel.deposit)}</span>
-            <span class="c">
-              Full at the end of round {sel.r}
-            </span>
+            <span class="c">Full at the end of round {sel.r}</span>
           </div>
           <div class="bk-ans-t">
             <p>
-              During round <strong>{r.r}</strong>, deposit at most <strong>{money(sel.deposit)}</strong>: the bank is
-              full at the end of round <strong>{sel.r}</strong>, so collect before round {sel.r + 1}. Any more goes
-              over the cap.
+              During round <strong>{r.r}</strong>, deposit at most <strong>{money(sel.deposit)}</strong>: the bank is full at the end of round{" "}
+              <strong>{sel.r}</strong>, so collect before round {sel.r + 1}. Any more goes over the cap.
             </p>
             <p>
               Without a deposit it fills at the end of round {r.r - 1 + none.k}
-              {none.lost >= 1 ? <>, with <span class="bk-loss">{money(none.lost)} over the cap</span></> : ""}.
+              {none.lost >= 1 ? (
+                <>
+                  , with <span class="bk-loss">{money(none.lost)} over the cap</span>
+                </>
+              ) : (
+                ""
+              )}
+              .
             </p>
             <p>
-              The deposit earns no interest during round {r.r} (only the bananas{b0 > 0 ? " and the balance" : ""} do),
-              so the bank has <strong>{money(first.b)}</strong> at the end of it; from then on it compounds.
+              The deposit earns no interest during round {r.r} (only the bananas{b0 > 0 ? " and the balance" : ""} do), so the bank has{" "}
+              <strong>{money(first.b)}</strong> at the end of it; from then on it compounds.
             </p>
             <p>In game: {clicks}</p>
           </div>
@@ -693,18 +600,9 @@ function Deposit(p: {
             </thead>
             <tbody>
               {ladder.map((x) => (
-                <tr
-                  key={x.k}
-                  class={x.k === k ? "hit" : ""}
-                  onClick={() => go({ k: x.k })}
-                >
+                <tr key={x.k} class={x.k === k ? "hit" : ""} onClick={() => go({ k: x.k })}>
                   <td>
-                    <button
-                      type="button"
-                      class="bk-pick"
-                      aria-pressed={x.k === k}
-                      aria-label={`Deposit ${money(x.deposit)}, collect before round ${x.r + 1}`}
-                    >
+                    <button type="button" class="bk-pick" aria-pressed={x.k === k} aria-label={`Deposit ${money(x.deposit)}, collect before round ${x.r + 1}`}>
                       {x.r + 1}
                     </button>
                   </td>
@@ -732,12 +630,8 @@ function Deposit(p: {
         </div>
         <p class="bk-read">
           With more cash than you need, the button decides the amount. Best:{" "}
-          <strong>
-            {top.clicks === 0
-              ? "don't deposit"
-              : `${top.clicks} click${top.clicks > 1 ? "s" : ""} (${money(top.deposit)})`}
-          </strong>
-          , collect before round {top.r + 1}.
+          <strong>{top.clicks === 0 ? "don't deposit" : `${top.clicks} click${top.clicks > 1 ? "s" : ""} (${money(top.deposit)})`}</strong>, collect before
+          round {top.r + 1}.
         </p>
         <div class="bk-tw">
           <table class="bk-ladder">
@@ -796,8 +690,7 @@ function Deposit(p: {
               Collect before these rounds
             </h2>
             <span class="pg-hint">
-              every {N} rounds: collect, then deposit {money(again.deposit)}{" "}
-              again
+              every {N} rounds: collect, then deposit {money(again.deposit)} again
             </span>
           </div>
           <div class="bk-cards">
@@ -817,10 +710,8 @@ function Deposit(p: {
             ))}
           </div>
           <p class="bk-cmp">
-            Without deposits this bank averages{" "}
-            <strong>{money(bestCycle(P, cap).avg)}</strong> a round; depositing{" "}
-            <strong>{money(again.deposit)}</strong> every {N} rounds makes{" "}
-            <strong>{money(again.perRound)}</strong> a round.
+            Without deposits this bank averages <strong>{money(bestCycle(P, cap).avg)}</strong> a round; depositing <strong>{money(again.deposit)}</strong>{" "}
+            every {N} rounds makes <strong>{money(again.perRound)}</strong> a round.
           </p>
         </section>
       )}
@@ -853,8 +744,7 @@ export function BankPlannerPage(p: { r: BankRoute }) {
   const P = income(input);
   const cap = capacity(input);
   const cash = r.b !== undefined || r.dep;
-  const label =
-    !r.dep && r.b === undefined ? "Bought before round" : "Round you're on";
+  const label = !r.dep && r.b === undefined ? "Bought before round" : "Round you're on";
   return (
     <div class="pg bk">
       <ToolBack />
@@ -871,32 +761,16 @@ export function BankPlannerPage(p: { r: BankRoute }) {
           { art: benjaminArt, alt: "Benjamin" },
         ].map((x) => (
           <span key={x.alt} class="th-ic">
-            <img
-              src={x.art}
-              width={44}
-              height={44}
-              alt={x.alt}
-              decoding="async"
-            />
+            <img src={x.art} width={44} height={44} alt={x.alt} decoding="async" />
           </span>
         ))}
       </ToolHero>
 
       <div class="tabs bk-mode gp-amber" role="group" aria-label="Mode">
-        <button
-          type="button"
-          class={`tab${r.dep ? "" : " on"}`}
-          aria-pressed={!r.dep}
-          onClick={() => set({ dep: false })}
-        >
+        <button type="button" class={`tab${r.dep ? "" : " on"}`} aria-pressed={!r.dep} onClick={() => set({ dep: false })}>
           Collect timing
         </button>
-        <button
-          type="button"
-          class={`tab${r.dep ? " on" : ""}`}
-          aria-pressed={r.dep}
-          onClick={() => set({ dep: true, tier: Math.max(4, r.tier) as Tier })}
-        >
+        <button type="button" class={`tab${r.dep ? " on" : ""}`} aria-pressed={r.dep} onClick={() => set({ dep: true, tier: Math.max(4, r.tier) as Tier })}>
           Deposit planner
         </button>
       </div>
@@ -916,24 +790,10 @@ export function BankPlannerPage(p: { r: BankRoute }) {
               <span class="bk-lab">Tier</span>
               <div class="bk-tiles" role="group" aria-label="Tier">
                 {TIERS.filter((t) => !r.dep || t.t > 3).map((t) => (
-                  <button
-                    key={t.t}
-                    type="button"
-                    class="bk-tile"
-                    aria-pressed={r.tier === t.t}
-                    onClick={() => set({ tier: t.t })}
-                  >
-                    <img
-                      src={t.art}
-                      width={56}
-                      height={56}
-                      alt=""
-                      decoding="async"
-                    />
+                  <button key={t.t} type="button" class="bk-tile" aria-pressed={r.tier === t.t} onClick={() => set({ tier: t.t })}>
+                    <img src={t.art} width={56} height={56} alt="" decoding="async" />
                     <span>{t.name}</span>
-                    <small>
-                      cap {money(capacity({ ...input, tier: t.t }))}
-                    </small>
+                    <small>cap {money(capacity({ ...input, tier: t.t }))}</small>
                   </button>
                 ))}
               </div>
@@ -942,13 +802,7 @@ export function BankPlannerPage(p: { r: BankRoute }) {
               <span class="bk-lab">Top path</span>
               <div class="bk-seg" role="group" aria-label="Top path">
                 {PATHS.map((x) => (
-                  <button
-                    key={x}
-                    type="button"
-                    class="bk-chip"
-                    aria-pressed={r.path === x}
-                    onClick={() => set({ path: x })}
-                  >
+                  <button key={x} type="button" class="bk-chip" aria-pressed={r.path === x} onClick={() => set({ path: x })}>
                     <span class="bk-path">
                       {x}-{r.tier}-0
                     </span>
@@ -960,20 +814,10 @@ export function BankPlannerPage(p: { r: BankRoute }) {
               {!r.dep && <span class="bk-lab">Start</span>}
               {!r.dep && (
                 <div class="bk-seg" role="group" aria-label="Start">
-                  <button
-                    type="button"
-                    class="bk-chip"
-                    aria-pressed={r.b === undefined}
-                    onClick={() => set({ b: undefined })}
-                  >
+                  <button type="button" class="bk-chip" aria-pressed={r.b === undefined} onClick={() => set({ b: undefined })}>
                     Just bought
                   </button>
-                  <button
-                    type="button"
-                    class="bk-chip"
-                    aria-pressed={r.b !== undefined}
-                    onClick={() => set({ b: r.b ?? Math.floor(cap / 2) })}
-                  >
+                  <button type="button" class="bk-chip" aria-pressed={r.b !== undefined} onClick={() => set({ b: r.b ?? Math.floor(cap / 2) })}>
                     Already has cash
                   </button>
                 </div>
@@ -983,34 +827,12 @@ export function BankPlannerPage(p: { r: BankRoute }) {
                   <span class="bk-lab" id="bk-round-lab">
                     {label}
                   </span>
-                  <div
-                    class="pg-tstep"
-                    role="group"
-                    aria-labelledby="bk-round-lab"
-                  >
-                    <button
-                      type="button"
-                      class="pg-step"
-                      aria-label="Previous round"
-                      disabled={r.r <= 1}
-                      onClick={() => set({ r: r.r - 1 })}
-                    >
+                  <div class="pg-tstep" role="group" aria-labelledby="bk-round-lab">
+                    <button type="button" class="pg-step" aria-label="Previous round" disabled={r.r <= 1} onClick={() => set({ r: r.r - 1 })}>
                       −
                     </button>
-                    <TargetInput
-                      value={r.r}
-                      label={label}
-                      onChange={(n) =>
-                        set({ r: Math.min(MAX_ROUND, Math.max(1, n)) })
-                      }
-                    />
-                    <button
-                      type="button"
-                      class="pg-step"
-                      aria-label="Next round"
-                      disabled={r.r >= MAX_ROUND}
-                      onClick={() => set({ r: r.r + 1 })}
-                    >
+                    <TargetInput value={r.r} label={label} onChange={(n) => set({ r: Math.min(MAX_ROUND, Math.max(1, n)) })} />
+                    <button type="button" class="pg-step" aria-label="Next round" disabled={r.r >= MAX_ROUND} onClick={() => set({ r: r.r + 1 })}>
                       +
                     </button>
                   </div>
@@ -1020,12 +842,7 @@ export function BankPlannerPage(p: { r: BankRoute }) {
                     <span class="bk-lab" id="bk-bal-lab">
                       In the bank now
                     </span>
-                    <NumField
-                      value={r.b ?? 0}
-                      label="In the bank now"
-                      max={cap}
-                      onChange={(n) => set({ b: n ?? 0 })}
-                    />
+                    <NumField value={r.b ?? 0} label="In the bank now" max={cap} onChange={(n) => set({ b: n ?? 0 })} />
                   </div>
                 )}
               </div>
@@ -1041,13 +858,7 @@ export function BankPlannerPage(p: { r: BankRoute }) {
             <div class="bk-field">
               <span class="bk-lab">Monkey Knowledge</span>
               <div class="bk-checks">
-                <Check
-                  on={r.bb}
-                  set={(v) => set({ bb: v })}
-                  art={mkBiggerBanks}
-                  name="Bigger Banks"
-                  sub={`+${money(BANK.biggerBanks)} capacity`}
-                />
+                <Check on={r.bb} set={(v) => set({ bb: v })} art={mkBiggerBanks} name="Bigger Banks" sub={`+${money(BANK.biggerBanks)} capacity`} />
                 <Check
                   on={r.mvb}
                   set={(v) => set({ mvb: v })}
@@ -1057,13 +868,7 @@ export function BankPlannerPage(p: { r: BankRoute }) {
                 />
                 {r.dep && (
                   <div class="bk-check bk-fixed">
-                    <img
-                      src={mkBankDeposits}
-                      width={32}
-                      height={32}
-                      alt=""
-                      decoding="async"
-                    />
+                    <img src={mkBankDeposits} width={32} height={32} alt="" decoding="async" />
                     <span>
                       <b>Bank Deposits</b>
                       <small>needed for the Deposit button</small>
@@ -1071,41 +876,20 @@ export function BankPlannerPage(p: { r: BankRoute }) {
                   </div>
                 )}
               </div>
-              <p class="pg-hint bk-gap">
-                Off in CHIMPS: the game ignores Monkey Knowledge there.
-              </p>
+              <p class="pg-hint bk-gap">Off in CHIMPS: the game ignores Monkey Knowledge there.</p>
               {mine && (
                 <p class="pg-hint bk-gap">
-                  From your save (unless the link sets it):{" "}
-                  <A href="/me">My stats</A>
+                  From your save (unless the link sets it): <A href="/me">My stats</A>
                 </p>
               )}
             </div>
 
             <div class="bk-field">
               <span class="bk-lab">Benjamin (Bank Hack)</span>
-              <div
-                class="bk-seg"
-                role="group"
-                aria-label="Benjamin (Bank Hack)"
-              >
+              <div class="bk-seg" role="group" aria-label="Benjamin (Bank Hack)">
                 {BENS.map((x) => (
-                  <button
-                    key={x.b}
-                    type="button"
-                    class="bk-chip"
-                    aria-pressed={r.ben === x.b}
-                    onClick={() => set({ ben: x.b })}
-                  >
-                    {x.b > 0 && (
-                      <img
-                        src={benjaminArt}
-                        width={24}
-                        height={24}
-                        alt=""
-                        decoding="async"
-                      />
-                    )}
+                  <button key={x.b} type="button" class="bk-chip" aria-pressed={r.ben === x.b} onClick={() => set({ ben: x.b })}>
+                    {x.b > 0 && <img src={benjaminArt} width={24} height={24} alt="" decoding="async" />}
                     {x.label}
                     {x.b > 0 && <span class="bk-x">+{pct(BANK.ben[x.b])}</span>}
                   </button>
@@ -1114,51 +898,19 @@ export function BankPlannerPage(p: { r: BankRoute }) {
             </div>
 
             <div class="bk-field">
-              <details
-                class="bk-more"
-                open={
-                  r.city || r.oc || r.half || r.end !== undefined || undefined
-                }
-              >
+              <details class="bk-more" open={r.city || r.oc || r.half || r.end !== undefined || undefined}>
                 <summary>More buffs and modes</summary>
                 <div class="bk-checks">
-                  <Check
-                    on={r.city}
-                    set={(v) => set({ city: v })}
-                    art={monkeyCityArt}
-                    name="Monkey City"
-                    sub={`village 0-0-4 in range, +${pct(BANK.city)}`}
-                  />
-                  <Check
-                    on={r.oc}
-                    set={(v) => set({ oc: v })}
-                    art={overclockArt}
-                    name="Overclock"
-                    sub="more bananas a round"
-                    tag="approx."
-                  />
-                  <Check
-                    on={r.half}
-                    set={(v) => set({ half: v })}
-                    art={halfCashArt}
-                    name="Half Cash"
-                    sub="bank income halved"
-                  />
+                  <Check on={r.city} set={(v) => set({ city: v })} art={monkeyCityArt} name="Monkey City" sub={`village 0-0-4 in range, +${pct(BANK.city)}`} />
+                  <Check on={r.oc} set={(v) => set({ oc: v })} art={overclockArt} name="Overclock" sub="more bananas a round" tag="approx." />
+                  <Check on={r.half} set={(v) => set({ half: v })} art={halfCashArt} name="Half Cash" sub="bank income halved" />
                 </div>
                 <div class="bk-gap">
                   <span class="bk-lab" id="bk-end-lab">
                     Last round you play
                   </span>
-                  <NumField
-                    value={r.end}
-                    label="Last round you play"
-                    max={MAX_ROUND}
-                    placeholder="—"
-                    onChange={(n) => set({ end: n })}
-                  />
-                  <p class="pg-hint bk-gap">
-                    Leave empty for boss events and endless play.
-                  </p>
+                  <NumField value={r.end} label="Last round you play" max={MAX_ROUND} placeholder="—" onChange={(n) => set({ end: n })} />
+                  <p class="pg-hint bk-gap">Leave empty for boss events and endless play.</p>
                 </div>
               </details>
             </div>
@@ -1166,34 +918,22 @@ export function BankPlannerPage(p: { r: BankRoute }) {
         </div>
 
         <div class="bk-col">
-          {r.dep ? (
-            <Deposit r={r} P={P} cap={cap} go={go} />
-          ) : (
-            <Collect r={r} P={P} cap={cap} />
-          )}
+          {r.dep ? <Deposit r={r} P={P} cap={cap} go={go} /> : <Collect r={r} P={P} cap={cap} />}
           <div class="bk-foot">
             <p>
-              Bank capacity ({money(BANK.cap[3])} Monkey Bank,{" "}
-              {money(BANK.cap[4])} IMF Loan and Monkey-Nomics),{" "}
-              {pct(BANK.interest)} interest and banana values come from the game
-              data (v57.1). Banana counts, Monkey Knowledge, Benjamin, Monkey
-              City, Overclock and Half Cash come from bloonswiki.
+              Bank capacity ({money(BANK.cap[3])} Monkey Bank, {money(BANK.cap[4])} IMF Loan and Monkey-Nomics), {pct(BANK.interest)} interest and banana values
+              come from the game data (v57.1). Banana counts, Monkey Knowledge, Benjamin, Monkey City, Overclock and Half Cash come from bloonswiki.
             </p>
             <p>
-              Each round the bank adds its bananas, then pays{" "}
-              {pct(BANK.interest)} at the end of the round on its balance, that
-              round's bananas included. At capacity it stops and anything over
-              is lost. Bottom-path upgrades change nothing here; a 0-x-2 bank
-              collects by itself once full. Selling a bank pays out its balance.
+              Each round the bank adds its bananas, then pays {pct(BANK.interest)} at the end of the round on its balance, that round's bananas included. At
+              capacity it stops and anything over is lost. Bottom-path upgrades change nothing here; a 0-x-2 bank collects by itself once full. Selling a bank
+              pays out its balance.
             </p>
             {r.dep && (
               <p>
-                Deposits need the Bank Deposits knowledge and an IMF Loan or
-                Monkey-Nomics. The button puts in half the room left, or all
-                your cash if you have less. Deposited cash earns interest from
-                the second round end on. If you still owe an IMF loan,
-                collecting likely pays part of the debt first (from the game
-                code, not tested in game).
+                Deposits need the Bank Deposits knowledge and an IMF Loan or Monkey-Nomics. The button puts in half the room left, or all your cash if you have
+                less. Deposited cash earns interest from the second round end on. If you still owe an IMF loan, collecting likely pays part of the debt first
+                (from the game code, not tested in game).
               </p>
             )}
             <p>

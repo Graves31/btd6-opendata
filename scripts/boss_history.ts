@@ -13,8 +13,7 @@ import { MAP_NAMES } from "../web/src/data/names.ts";
 
 const API = "https://bloons.fandom.com/api.php";
 const LIST = "Boss_Bloon_Event_(BTD6)/List_of_Boss_Events";
-const UA =
-  "btd6-opendata-site/1.0 (unofficial fan site; occasional one-off fetch)";
+const UA = "btd6-opendata-site/1.0 (unofficial fan site; occasional one-off fetch)";
 const BW = "https://www.bloonswiki.com/api.php";
 const OUT = new URL("../web/src/data/bossHistory.ts", import.meta.url);
 const EVENT_LIST = process.env.EVENT_LIST_BASE ? `${process.env.EVENT_LIST_BASE}/bosses` : "";
@@ -59,15 +58,7 @@ const ANCHORS = [
   "Blastapopoulos4_m2xu48n4",
   "Blastapopoulos15New2_mkhon93q",
 ];
-const TYPES = [
-  "bloonarius",
-  "lych",
-  "vortex",
-  "dreadbloon",
-  "phayze",
-  "blastapopoulos",
-  "diamondback",
-];
+const TYPES = ["bloonarius", "lych", "vortex", "dreadbloon", "phayze", "blastapopoulos", "diamondback"];
 // Wiki weeks NK gave no number of their own: runs restarted a few hours in (the restart kept the number), the day-one
 // takedown of week 178, and the April one-day specials. (Not a length rule: week 99 ended within a day and is numbered.)
 const UNNUMBERED: Record<string, string> = {
@@ -81,9 +72,7 @@ const UNNUMBERED: Record<string, string> = {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function wikitext(page: string, api = API): Promise<string | undefined> {
   const u = `${api}?action=parse&page=${encodeURIComponent(page)}&prop=wikitext&format=json&formatversion=2`;
-  const j = (await (
-    await fetch(u, { headers: { "user-agent": UA } })
-  ).json()) as { parse?: { wikitext: string } };
+  const j = (await (await fetch(u, { headers: { "user-agent": UA } })).json()) as { parse?: { wikitext: string } };
   await wait(1000);
   return j.parse?.wikitext;
 }
@@ -91,15 +80,11 @@ async function wikitext(page: string, api = API): Promise<string | undefined> {
 /** Top-level `{{Boss Bloon Event | k = v | …}}` templates → their parameters. */
 function templates(t: string): Record<string, string>[] {
   const out: Record<string, string>[] = [];
-  for (
-    let i = t.indexOf("{{Boss Bloon Event");
-    i >= 0;
-    i = t.indexOf("{{Boss Bloon Event", i)
-  ) {
+  for (let i = t.indexOf("{{Boss Bloon Event"); i >= 0; i = t.indexOf("{{Boss Bloon Event", i)) {
     let depth = 0;
     let j = i;
     for (; j < t.length; j++) {
-      if (t.startsWith("{{", j)) (depth++, j++);
+      if (t.startsWith("{{", j)) depth++, j++;
       else if (t.startsWith("}}", j) && (j++, --depth === 0)) break;
     }
     const body = t.slice(i + 2, j - 1);
@@ -109,9 +94,9 @@ function templates(t: string): Record<string, string>[] {
     let d = 0;
     for (let k = 0; k < body.length; k++) {
       const two = body.slice(k, k + 2);
-      if (two === "{{" || two === "[[") (d++, (cur += two), k++);
-      else if (two === "}}" || two === "]]") (d--, (cur += two), k++);
-      else if (body[k] === "|" && d === 0) (parts.push(cur), (cur = ""));
+      if (two === "{{" || two === "[[") d++, (cur += two), k++;
+      else if (two === "}}" || two === "]]") d--, (cur += two), k++;
+      else if (body[k] === "|" && d === 0) parts.push(cur), (cur = "");
       else cur += body[k];
     }
     parts.push(cur);
@@ -125,28 +110,11 @@ function templates(t: string): Record<string, string>[] {
   return out;
 }
 
-const MONTHS = [
-  "january",
-  "february",
-  "march",
-  "april",
-  "may",
-  "june",
-  "july",
-  "august",
-  "september",
-  "october",
-  "november",
-  "december",
-];
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 /** "28th July 2023 at 10:00am NZST" → a UTC day (the wiki's NZ date; the hour is left out). Year may be missing. */
 function day(s: string, year: number): number | undefined {
-  const m = /(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s*(\d{4})?/.exec(
-    s.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ""),
-  );
-  const mo = m
-    ? MONTHS.indexOf(m[2].toLowerCase().replace("novemeber", "november"))
-    : -1;
+  const m = /(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s*(\d{4})?/.exec(s.replace(/<!--[\s\S]*?-->|<[^>]+>/g, ""));
+  const mo = m ? MONTHS.indexOf(m[2].toLowerCase().replace("novemeber", "november")) : -1;
   return m && mo >= 0 ? Date.UTC(m[3] ? +m[3] : year, mo, +m[1]) : undefined;
 }
 const plain = (s = "") =>
@@ -157,9 +125,7 @@ const plain = (s = "") =>
     .trim();
 // Wiki map name → NK map id, matched on letters and digits only ("End of the Road", "Three Mines 'Round").
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const MAP_IDS = new Map(
-  Object.entries(MAP_NAMES).map(([id, name]) => [key(name), id]),
-);
+const MAP_IDS = new Map(Object.entries(MAP_NAMES).map(([id, name]) => [key(name), id]));
 function mapId(name: string, week: string): string {
   const id = MAP_IDS.get(key(name));
   if (!id) throw new Error(`week ${week}: unknown map "${name}"`);
@@ -169,9 +135,7 @@ const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 const index = await wikitext(LIST.replace(/_/g, " "));
 if (!index) throw new Error("wiki list page not found");
-const versions = [
-  ...new Set([...index.matchAll(/Version[ _](\d+)\.0/g)].map((m) => +m[1])),
-].sort((a, b) => a - b);
+const versions = [...new Set([...index.matchAll(/Version[ _](\d+)\.0/g)].map((m) => +m[1]))].sort((a, b) => a - b);
 
 type Ev = {
   type: string;
@@ -192,26 +156,14 @@ for (const v of versions) {
   }
   for (const p of templates(t)) {
     const type = plain(p.boss).toLowerCase();
-    if (!TYPES.includes(type))
-      throw new Error(`week ${p.week}: unknown boss ${p.boss}`);
+    if (!TYPES.includes(type)) throw new Error(`week ${p.week}: unknown boss ${p.boss}`);
     let start = day(p.start ?? "", year);
-    if (start === undefined)
-      throw new Error(`week ${p.week}: bad start ${p.start}`);
-    if (start < prev - 30 * 864e5)
-      start = Date.UTC(
-        new Date(start).getUTCFullYear() + 1,
-        new Date(start).getUTCMonth(),
-        new Date(start).getUTCDate(),
-      );
+    if (start === undefined) throw new Error(`week ${p.week}: bad start ${p.start}`);
+    if (start < prev - 30 * 864e5) start = Date.UTC(new Date(start).getUTCFullYear() + 1, new Date(start).getUTCMonth(), new Date(start).getUTCDate());
     year = new Date(start).getUTCFullYear();
     prev = start;
     let end = day(p.end ?? "", year) ?? start;
-    if (end < start)
-      end = Date.UTC(
-        year + 1,
-        new Date(end).getUTCMonth(),
-        new Date(end).getUTCDate(),
-      );
+    if (end < start) end = Date.UTC(year + 1, new Date(end).getUTCMonth(), new Date(end).getUTCDate());
     evs.push({
       type,
       n: 0,
@@ -225,8 +177,7 @@ for (const v of versions) {
 }
 
 const count: Record<string, number> = {};
-for (const e of evs)
-  if (!(e.week in UNNUMBERED)) e.n = count[e.type] = (count[e.type] ?? 0) + 1;
+for (const e of evs) if (!(e.week in UNNUMBERED)) e.n = count[e.type] = (count[e.type] ?? 0) + 1;
 
 // Every anchor must land on a wiki event of its boss, a few days after the id was made, with the same number.
 const bad: string[] = [];
@@ -234,20 +185,11 @@ for (const id of ANCHORS) {
   const [, name, num] = /^([A-Za-z]+?)(\d+)/.exec(id)!;
   const made = parseInt(id.split("_").pop()!, 36);
   // Closest numbered event of that boss within 6 days (an id is usually made a day or two before the start).
-  const near = evs.filter(
-    (e) =>
-      e.type === name.toLowerCase() &&
-      e.n > 0 &&
-      Math.abs(e.start - made) < 6 * 864e5,
-  );
-  const hit = near.sort(
-    (a, b) => Math.abs(a.start - made) - Math.abs(b.start - made),
-  )[0];
-  if (!hit || hit.n !== +num)
-    bad.push(`${id}: wiki ${hit ? `#${hit.n} week ${hit.week}` : "no event"}`);
+  const near = evs.filter((e) => e.type === name.toLowerCase() && e.n > 0 && Math.abs(e.start - made) < 6 * 864e5);
+  const hit = near.sort((a, b) => Math.abs(a.start - made) - Math.abs(b.start - made))[0];
+  if (!hit || hit.n !== +num) bad.push(`${id}: wiki ${hit ? `#${hit.n} week ${hit.week}` : "no event"}`);
 }
-if (bad.length)
-  throw new Error(`numbering disagrees with NK ids:\n${bad.join("\n")}`);
+if (bad.length) throw new Error(`numbering disagrees with NK ids:\n${bad.join("\n")}`);
 
 // ---- bloonswiki correction layer ----
 const ALIAS: Record<string, string> = { monkeymeadow: "Tutorial", towncenter: "TownCentre", alpine: "AlpineRun" };
@@ -264,7 +206,7 @@ function bwTemplates(t: string, name: string): Record<string, string>[] {
     let depth = 0;
     let j = i;
     for (; j < t.length; j++) {
-      if (t.startsWith("{{", j)) (depth++, j++);
+      if (t.startsWith("{{", j)) depth++, j++;
       else if (t.startsWith("}}", j) && (j++, --depth === 0)) break;
     }
     const body = t.slice(i + 2, j - 1);
@@ -279,9 +221,9 @@ function bwTemplates(t: string, name: string): Record<string, string>[] {
     };
     for (let k = 0; k < body.length; k++) {
       const two = body.slice(k, k + 2);
-      if (two === "{{" || two === "[[") (d++, (cur += two), k++);
-      else if (two === "}}" || two === "]]") (d--, (cur += two), k++);
-      else if (body[k] === "|" && d === 0) (put(cur), (cur = ""));
+      if (two === "{{" || two === "[[") d++, (cur += two), k++;
+      else if (two === "}}" || two === "]]") d--, (cur += two), k++;
+      else if (body[k] === "|" && d === 0) put(cur), (cur = "");
       else cur += body[k];
     }
     put(cur);
@@ -321,19 +263,25 @@ console.log(`bloonswiki: ${bw.length} boss events from ${titles.length} pages`);
 
 const used = new Set<Bw>();
 const fix = new Map<Ev, Bw>();
-for (const e of [...evs.filter((x) => x.n), ...evs.filter((x) => !x.n)]) { // numbered first: a restart row must not steal its event
+for (const e of [...evs.filter((x) => x.n), ...evs.filter((x) => !x.n)]) {
+  // numbered first: a restart row must not steal its event
   // Numbered: same type and number (re-runs share a number: the closest start wins). Unnumbered: same type, start within a day.
   const cand = bw
     .filter((b) => b.type === e.type && (e.n ? b.n === e.n : Math.abs(b.start - e.start) < 1.5 * 864e5) && !used.has(b))
     .sort((a, b) => Math.abs(a.start - e.start) - Math.abs(b.start - e.start));
-  if (cand[0]) (fix.set(e, cand[0]), used.add(cand[0]));
+  if (cand[0]) fix.set(e, cand[0]), used.add(cand[0]);
 }
 for (const [e, b] of fix) {
   if (Math.abs(b.start - e.start) > 1.5 * 864e5) console.log(`date: ${e.type} #${e.n || e.week} fandom ${iso(e.start)} → bloonswiki ${instant(b.start)}`);
   if (e.map !== b.map) console.log(`map: ${e.type} #${e.n || e.week} fandom ${e.map} → bloonswiki ${b.map}`);
 }
 console.log(
-  `bloonswiki events with no Fandom row (left out): ${bw.filter((b) => !used.has(b)).map((b) => `${b.name} ${iso(b.start)}`).join(", ") || "none"}`,
+  `bloonswiki events with no Fandom row (left out): ${
+    bw
+      .filter((b) => !used.has(b))
+      .map((b) => `${b.name} ${iso(b.start)}`)
+      .join(", ") || "none"
+  }`,
 );
 
 type Row = { type: string; n: number; map: string; start: string; end: string; note?: string };
@@ -352,13 +300,15 @@ const data: Row[] = evs.map((e) => {
 // on 2026-04-10. The map is unknown there (only the event's metadata has it).
 const EXTRA = [{ id: "Phayze28_mniqi8ra", type: "phayze", n: 28, start: 1775268000000, end: 1775516400000 }];
 for (const x of EXTRA)
-  if (!data.some((r) => r.type === x.type && r.n === x.n))
-    data.push({ type: x.type, n: x.n, map: "", start: instant(x.start), end: instant(x.end) });
+  if (!data.some((r) => r.type === x.type && r.n === x.n)) data.push({ type: x.type, n: x.n, map: "", start: instant(x.start), end: instant(x.end) });
 // ---- community-list gap filler: only events no better source has ----
 type Pt = { name: string; bossType: string; start: number; end: number; mapName?: string };
 const portal: Pt[] = [];
 for (let page = 1, pages = EVENT_LIST ? 1 : 0; page <= pages; page++) {
-  const j = (await (await fetch(`${EVENT_LIST}?page=${page}&limit=100&sortBy=start_time&order=asc`, { headers: { "user-agent": UA } })).json()) as { data: Pt[]; pagination: { total_pages: number } };
+  const j = (await (await fetch(`${EVENT_LIST}?page=${page}&limit=100&sortBy=start_time&order=asc`, { headers: { "user-agent": UA } })).json()) as {
+    data: Pt[];
+    pagination: { total_pages: number };
+  };
   pages = j.pagination.total_pages;
   portal.push(...j.data.filter((p) => p.start > 0 && TYPES.includes(p.bossType)));
   await wait(1500);
@@ -372,7 +322,8 @@ for (const p of portal) {
   if (hit) {
     // Cross-check only (the existing source wins): same start, same map.
     if (Math.abs(Date.parse(hit.start) - p.start) > 1.5 * 864e5) console.log(`list date: ${p.name} list ${instant(p.start)} vs ${hit.start}`);
-    else if (hit.start.includes("T") && Math.abs(Date.parse(hit.start) - p.start) > 6e4) console.log(`list time: ${p.name} list ${instant(p.start)} vs bloonswiki ${hit.start}`);
+    else if (hit.start.includes("T") && Math.abs(Date.parse(hit.start) - p.start) > 6e4)
+      console.log(`list time: ${p.name} list ${instant(p.start)} vs bloonswiki ${hit.start}`);
     if (hit.map && p.mapName && hit.map !== p.mapName) console.log(`list map: ${p.name} list ${p.mapName} vs ${hit.map}`);
     continue;
   }
@@ -390,14 +341,16 @@ for (const o of PREV) {
   if (!same) data.push({ type: o[0], n: o[1], map: o[2], start: o[3], end: o[4], ...(o[5] ? { note: o[5] } : {}) });
 }
 data.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
-for (const [type, n, start] of [["vortex", 7, "2022-07-09"], ["phayze", 10, "2024-03-23"], ["blastapopoulos", 6, "2025-01-04"]] as const) {
+for (const [type, n, start] of [
+  ["vortex", 7, "2022-07-09"],
+  ["phayze", 10, "2024-03-23"],
+  ["blastapopoulos", 6, "2025-01-04"],
+] as const) {
   const r = data.find((x) => x.type === type && x.n === n);
   if (!r?.start.startsWith(start)) throw new Error(`${type} #${n} should start ${start}, got ${r?.start}`);
 }
 
-const rows = data.map(
-  (r) => `  [${[r.type, r.n, r.map, r.start, r.end, ...(r.note ? [r.note] : [])].map((x) => JSON.stringify(x)).join(", ")}],`,
-);
+const rows = data.map((r) => `  [${[r.type, r.n, r.map, r.start, r.end, ...(r.note ? [r.note] : [])].map((x) => JSON.stringify(x)).join(", ")}],`);
 writeFileSync(
   OUT,
   `// Generated by scripts/boss_history.ts from bloonswiki.com and the old Bloons Wiki (bloons.fandom.com), both CC BY-SA, and a community list for the newest events. Do not edit by hand.

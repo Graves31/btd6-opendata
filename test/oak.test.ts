@@ -27,23 +27,46 @@ describe("looksLikeMe", () => {
   };
   it("same profile, or one whose counters only grew", () => {
     assert.equal(looksLikeMe(profile, profile), true);
-    assert.equal(looksLikeMe(profile, copy((p) => (p.gameplay.cashEarned += 5, p.bloonsPopped.bloonsPopped = (p.bloonsPopped.bloonsPopped ?? 0) + 9))), true);
+    assert.equal(
+      looksLikeMe(
+        profile,
+        copy((p) => ((p.gameplay.cashEarned += 5), (p.bloonsPopped.bloonsPopped = (p.bloonsPopped.bloonsPopped ?? 0) + 9))),
+      ),
+      true,
+    );
   });
   it("one counter up and another down is somebody else", () => {
-    assert.equal(looksLikeMe(profile, copy((p) => (p.gameplay.cashEarned += 5, p.gameplay.challengesCompleted -= 1))), false);
+    assert.equal(
+      looksLikeMe(
+        profile,
+        copy((p) => ((p.gameplay.cashEarned += 5), (p.gameplay.challengesCompleted -= 1))),
+      ),
+      false,
+    );
   });
   it("a different name is somebody else", () => {
-    assert.equal(looksLikeMe(profile, copy((p) => (p.displayName = "someoneelse"))), false);
+    assert.equal(
+      looksLikeMe(
+        profile,
+        copy((p) => (p.displayName = "someoneelse")),
+      ),
+      false,
+    );
   });
 });
 
 describe("auto-link the public profile", () => {
-  it("links the one ID under the key owner's name that looks like them, and keeps a \"Not me\"", async () => {
-    const mine = "a".repeat(48), other = "b".repeat(48);
+  it('links the one ID under the key owner\'s name that looks like them, and keeps a "Not me"', async () => {
+    const mine = "a".repeat(48),
+      other = "b".repeat(48);
     const ok = (body: unknown) => new Response(JSON.stringify({ success: true, body }));
     const store = new Map<string, string>();
     Object.assign(globalThis, {
-      localStorage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) },
+      localStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
+      },
       fetch: async (u: string) => {
         if (u.includes("/btd6/save/")) return ok(save);
         if (u.startsWith("https://data.ninjakiwi.com/btd6/users/")) return ok(profile);
@@ -82,8 +105,14 @@ describe("derived save numbers", () => {
     const dart = rows.find((r) => r.tower === "DartMonkey")!;
     const raw = Object.values(save.instaTowers.DartMonkey).filter((n) => n > 0);
     assert.equal(dart.sets, raw.length);
-    assert.equal(dart.total, raw.reduce((a, b) => a + b, 0));
+    assert.equal(
+      dart.total,
+      raw.reduce((a, b) => a + b, 0),
+    );
     assert.ok(dart.tiers.every(([t]) => /^\d-\d-\d$/.test(t)));
-    assert.deepEqual(rows.map((r) => r.total), rows.map((r) => r.total).sort((a, b) => b - a));
+    assert.deepEqual(
+      rows.map((r) => r.total),
+      rows.map((r) => r.total).sort((a, b) => b - a),
+    );
   });
 });

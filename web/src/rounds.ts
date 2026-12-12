@@ -4,16 +4,7 @@
 // event's ChallengeDocument; nothing is estimated.
 
 import type { ChallengeDocument } from "../../src/nk/types.ts";
-import {
-  BLOON_TYPES,
-  BLOONS,
-  FLAG,
-  resolveRoundSet,
-  ROUND_SET_BY_ID,
-  ROUND_SETS,
-  type Round,
-  type RoundSetInfo,
-} from "./data/rounds/index.ts";
+import { BLOON_TYPES, BLOONS, FLAG, resolveRoundSet, ROUND_SET_BY_ID, ROUND_SETS, type Round, type RoundSetInfo } from "./data/rounds/index.ts";
 import { effGroups, gameId, type EffGroup } from "./roundCalc.ts";
 import { href, type HasFilter, type RoundMods, type RoundsRoute } from "./routes.ts";
 
@@ -55,9 +46,22 @@ export const setLabel = (s: Pick<RoundSetInfo, "name" | "boss">) => (s.boss ? `$
 
 /** Hero-trial set id part -> key in the `hero` sprite family. */
 const QUEST_HERO: Record<string, string> = {
-  adora: "Adora", brickell: "AdmiralBrickell", churchill: "CaptainChurchill", corvus: "Corvus", etienne: "Etienne",
-  ezili: "Ezili", geraldo: "Geraldo", gwendolin: "Gwendolin", obyn: "ObynGreenfoot", pat: "PatFusty", psi: "Psi",
-  quincy: "Quincy", rosalia: "Rosalia", sauda: "Sauda", silas: "Silas", striker: "StrikerJones",
+  adora: "Adora",
+  brickell: "AdmiralBrickell",
+  churchill: "CaptainChurchill",
+  corvus: "Corvus",
+  etienne: "Etienne",
+  ezili: "Ezili",
+  geraldo: "Geraldo",
+  gwendolin: "Gwendolin",
+  obyn: "ObynGreenfoot",
+  pat: "PatFusty",
+  psi: "Psi",
+  quincy: "Quincy",
+  rosalia: "Rosalia",
+  sauda: "Sauda",
+  silas: "Silas",
+  striker: "StrikerJones",
 };
 
 /** Set icon [family, key], as in the rules panel: boss portrait, the ABR mode icon, else the custom-rounds icon. */

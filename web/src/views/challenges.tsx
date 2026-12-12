@@ -6,19 +6,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { ChallengeDocument, ChallengeSummary, UserProfile } from "../../../src/nk/types.ts";
-import {
-  dailyAuthor,
-  dailyInfo,
-  dailyNeighbour,
-  dailyStart,
-  dailyTitle,
-  fmtCompact,
-  fmtDay,
-  fmtInt,
-  fmtPct,
-  fmtRounds,
-  mapName,
-} from "../format.ts";
+import { dailyAuthor, dailyInfo, dailyNeighbour, dailyStart, dailyTitle, fmtCompact, fmtDay, fmtInt, fmtPct, fmtRounds, mapName } from "../format.ts";
 import { Freshness } from "../fresh.tsx";
 import { navigate, store } from "../nav.ts";
 import { CHALLENGE_FILTERS, CHALLENGE_LABEL, challengeKey, challengeListKey, DAILY_KEY, href, idFromUrl, userKey, type ChallengeFilter } from "../routes.ts";
@@ -117,7 +105,13 @@ function suggestions(raw: string, daily: ChallengeSummary[] | undefined): Sugg[]
   return searchTargets(raw, daily).map((t) => ({
     href: href.challenge(t.id),
     daily: t.daily,
-    text: t.code ? <>Open challenge <b class="mono">{t.code}</b></> : <>Open {dailyTitle(t.id)}</>,
+    text: t.code ? (
+      <>
+        Open challenge <b class="mono">{t.code}</b>
+      </>
+    ) : (
+      <>Open {dailyTitle(t.id)}</>
+    ),
   }));
 }
 
@@ -150,12 +144,7 @@ export function ChallengesPage(props: { filter: ChallengeFilter; p: number }) {
   const sugg = raw ? suggestions(raw, feed) : [];
   const needle = /^#?\d+$/.test(raw) ? "" : raw.toLowerCase(); // numbers open dailies; they don't filter
   const older = props.filter === "daily" ? olderDaily(series) : undefined;
-  const olderHref =
-    props.filter === "daily"
-      ? older && href.challenge(older)
-      : next
-        ? href.challenges(props.filter, props.p + 1)
-        : undefined;
+  const olderHref = props.filter === "daily" ? older && href.challenge(older) : next ? href.challenges(props.filter, props.p + 1) : undefined;
   const lists = { needle, clear: () => setQ(""), older: olderHref };
   return (
     <>
@@ -304,9 +293,7 @@ function DailyLists(props: { series: Series[]; now: number } & Lists) {
             </>
           }
         >
-          <ul class="chl-lives">
-            {shown.map((s) => s.cur && <LiveDaily key={s.kind} c={s.cur} kind={s.kind} />)}
-          </ul>
+          <ul class="chl-lives">{shown.map((s) => s.cur && <LiveDaily key={s.kind} c={s.cur} kind={s.kind} />)}</ul>
         </Section>
       )}
       {shown.map(({ kind, label, items }) => {
@@ -321,7 +308,8 @@ function DailyLists(props: { series: Series[]; now: number } & Lists) {
                 <EvIcon k={SERIES_ICON[kind]} size={34} />
                 {label}
               </>
-            }>
+            }
+          >
             <ul class="chl-grid">
               {items.map((c) => (
                 <ChallengeCard key={c.id} c={c} kind={kind} badge={kind !== "coop" ? dayBadge(c.id, now) : undefined} />
@@ -503,7 +491,13 @@ function ChallengeCard(props: { c: ChallengeSummary; kind: Kind | "player"; badg
         </A>
         {!daily && <span class="chl-sub2">{d ? [mapName(d.map), mk && modeText(mk)].filter(Boolean).join(" · ") : <span class="chl-sk w60" />}</span>}
         {daily ? (
-          <span class="chl-by">{author && <>by <b>{author}</b></>}</span>
+          <span class="chl-by">
+            {author && (
+              <>
+                by <b>{author}</b>
+              </>
+            )}
+          </span>
         ) : creatorId ? (
           <A href={href.player(creatorId)} class="chl-by link" watch={false}>
             {creator ? (

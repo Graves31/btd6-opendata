@@ -34,8 +34,7 @@ export function tileHex(id: string): Hex | undefined {
 }
 
 /** Hex distance between two tiles (1 = neighbours). */
-export const hexDist = (a: Hex, b: Hex) =>
-  (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
+export const hexDist = (a: Hex, b: Hex) => (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
 
 /** Centre of a flat-top hex of circumradius 1 (screen y down). */
 export const hexXY = (h: Hex): [number, number] => [1.5 * h.q, Math.sqrt(3) * (h.r + h.q / 2)];
@@ -56,4 +55,4 @@ export const CT_GAME: Record<string, { label: string; icon?: string }> = {
 export const tileTypeLabel = (t: CTTile) =>
   t.type.startsWith("Relic - ")
     ? "Relic"
-    : ({ Regular: "Regular", Banner: "Banner", TeamFirstCapture: "Team first capture", TeamStart: "Team start" } as Record<string, string>)[t.type] ?? t.type;
+    : (({ Regular: "Regular", Banner: "Banner", TeamFirstCapture: "Team first capture", TeamStart: "Team start" } as Record<string, string>)[t.type] ?? t.type);

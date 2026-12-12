@@ -26,7 +26,19 @@ export interface CardSpec {
 }
 
 // The dark theme's tokens (styles.css): the card looks the same whatever theme the viewer picked.
-const C = { bg: "#0c111d", s1: "#141b2a", s2: "#1c2537", ink2: "#c4cbd8", ink3: "#9ea8ba", rule: "#28324a", accent: "#ffd60a", ban: "#ff5a4f", live: "#3ddc84", soon: "#62c6ff", ended: "#a3a3ab" };
+const C = {
+  bg: "#0c111d",
+  s1: "#141b2a",
+  s2: "#1c2537",
+  ink2: "#c4cbd8",
+  ink3: "#9ea8ba",
+  rule: "#28324a",
+  accent: "#ffd60a",
+  ban: "#ff5a4f",
+  live: "#3ddc84",
+  soon: "#62c6ff",
+  ended: "#a3a3ab",
+};
 const DISPLAY = '"Big Shoulders", "Arial Narrow", Impact, sans-serif';
 const BODY = '"Archivo", system-ui, sans-serif';
 const W = 1200;
@@ -40,10 +52,12 @@ export function factChips(d: ChallengeDocument): { icon: string; fam?: string; t
   const rows = [{ icon: "StartingCash", text: `$${fmtInt(d.startingCash)} cash` }];
   if (!boat) rows.push({ icon: "StartingLives", text: `${fmtInt(d.lives)} ${d.lives === 1 ? "life" : "lives"}` });
   if (d.maxTowers > 0 && d.maxTowers < NO_TOWER_CAP) rows.push({ icon: "MaxTowers", text: `Max ${fmtInt(d.maxTowers)} towers` });
-  if (d.maxParagons < DEFAULT_PARAGONS) rows.push({ icon: "ParagonLimit", text: d.maxParagons === 0 ? "No paragons" : `Max ${fmtInt(d.maxParagons)} paragons` });
+  if (d.maxParagons < DEFAULT_PARAGONS)
+    rows.push({ icon: "ParagonLimit", text: d.maxParagons === 0 ? "No paragons" : `Max ${fmtInt(d.maxParagons)} paragons` });
   if (d.leastCashUsed >= 0) rows.push({ icon: "LeastCashRule", text: `Cash cap $${fmtInt(d.leastCashUsed)}` });
   if (d.leastTiersUsed >= 0) rows.push({ icon: "LeastTiersRule", text: `Tier cap ${fmtInt(d.leastTiersUsed)}` });
-  if (d.removeableCostMultiplier !== 1) rows.push({ icon: d.removeableCostMultiplier > 1 ? "RemovableCostIncrease" : "RemovableCostDecrease", text: `Obstacles ${x(d.removeableCostMultiplier)}` });
+  if (d.removeableCostMultiplier !== 1)
+    rows.push({ icon: d.removeableCostMultiplier > 1 ? "RemovableCostIncrease" : "RemovableCostDecrease", text: `Obstacles ${x(d.removeableCostMultiplier)}` });
   return [...rows, ...modifierRows(d).map((r) => ({ icon: r.icon, fam: r.fam, text: `${r.k} ${t(r.v)}` }))];
 }
 
@@ -65,7 +79,15 @@ const img = (src?: string | null) =>
     i.src = src;
   });
 
-const utcf = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
+const utcf = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+  timeZone: "UTC",
+});
 const utcWhen = (ms: number) => utcf.format(ms);
 
 const rr = (c: CanvasRenderingContext2D, x0: number, y: number, w: number, h: number, r: number) => (c.beginPath(), c.roundRect(x0, y, w, h, r));
@@ -248,7 +270,10 @@ export async function drawCard(s: CardSpec): Promise<Blob | null> {
   const hx = PAD + 13 * (T + 8) + 22;
   text("HERO", hx, ry + 14, `800 22px ${DISPLAY}`, C.ink3);
   const hs = heroCells(towers);
-  hs.slice(0, 6).forEach((h, i) => { if (hs.length === 1) sprite("hero", h.id, hx, ry + 26, 64); else tile("hero", h.id, hx + (i % 3) * 56, ry + 26 + Math.floor(i / 3) * 56, 99); });
+  hs.slice(0, 6).forEach((h, i) => {
+    if (hs.length === 1) sprite("hero", h.id, hx, ry + 26, 64);
+    else tile("hero", h.id, hx + (i % 3) * 56, ry + 26 + Math.floor(i / 3) * 56, 99);
+  });
   if (hs.length === 1) text(hs[0].name, hx + 74, ry + 66, `800 28px ${DISPLAY}`, "#fff", W - PAD - hx - 74);
 
   // footer
@@ -305,7 +330,17 @@ export function ShareButton(p: { spec: CardSpec | undefined }) {
   return (
     <>
       <button type="button" class="share-btn" onClick={() => setOpen(true)}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <circle cx="18" cy="5" r="3" />
           <circle cx="6" cy="12" r="3" />
           <circle cx="18" cy="19" r="3" />
@@ -327,7 +362,11 @@ export function ShareButton(p: { spec: CardSpec | undefined }) {
           <h2 id="share-h" class="share-h">
             Share {spec.title}
           </h2>
-          {pic ? <img class="share-img" src={pic.url} width={W} height={H} alt={`Card for ${spec.title}`} /> : <div class="share-img share-wait">{state || "Drawing the card…"}</div>}
+          {pic ? (
+            <img class="share-img" src={pic.url} width={W} height={H} alt={`Card for ${spec.title}`} />
+          ) : (
+            <div class="share-img share-wait">{state || "Drawing the card…"}</div>
+          )}
           <div class="share-acts">
             {canShare && (
               <button

@@ -45,7 +45,9 @@ function indexNowDeliver(key: string): Deliver {
         method: "POST",
         headers: { "content-type": "application/json; charset=utf-8" },
         body: JSON.stringify({
-          host: new URL(SITE).host, key, keyLocation: `${SITE}/${key}.txt`,
+          host: new URL(SITE).host,
+          key,
+          keyLocation: `${SITE}/${key}.txt`,
           urlList: [`${SITE}/${p.kind}/${encodeURIComponent(p.id)}`],
         }),
       });
@@ -71,7 +73,9 @@ export function discordChannel(fetchFn: typeof fetch, url: string): Channel {
         if (files?.length) {
           const form = new FormData(); // fetch adds the multipart content-type and boundary
           form.set("payload_json", JSON.stringify(json));
-          files.forEach((f, i) => { form.set(`files[${i}]`, f.blob, f.name); });
+          files.forEach((f, i) => {
+            form.set(`files[${i}]`, f.blob, f.name);
+          });
           res = await fetchFn(url, { method: "POST", body: form });
         } else {
           res = await fetchFn(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(json) });
@@ -258,18 +262,27 @@ export async function cardMessage(fetchFn: typeof fetch, cfg: Deps["notify"], p:
   const { browserToken: token, accountId } = cfg ?? {};
   if (!token || !accountId || (p.kind !== "boss" && p.kind !== "race")) return null;
   const page = `${SITE}/${p.kind}/${encodeURIComponent(p.id)}`;
-  const cards = p.kind === "boss"
-    ? [{ name: "normal.png", q: "?card=1" }, { name: "elite.png", q: "?d=elite&card=1" }]
-    : [{ name: "card.png", q: "?card=1" }];
+  const cards =
+    p.kind === "boss"
+      ? [
+          { name: "normal.png", q: "?card=1" },
+          { name: "elite.png", q: "?d=elite&card=1" },
+        ]
+      : [{ name: "card.png", q: "?card=1" }];
   // One after the other: the free plan refuses a second screenshot within 10 s.
   const blobs: (Blob | null)[] = [];
   for (const c of cards) blobs.push(await screenshot(fetchFn, accountId, token, page + c.q));
   if (blobs.some((b) => !b)) return null;
   const first = formatNewEvent(p, titlePrefix).embeds[0];
   const fields = (first.fields as { name: string }[]).slice(0, 2); // Starts, Ends
-  const embeds: Record<string, unknown>[] = [{ title: first.title, url: first.url, color: first.color, fields, image: { url: `attachment://${cards[0].name}` } }];
+  const embeds: Record<string, unknown>[] = [
+    { title: first.title, url: first.url, color: first.color, fields, image: { url: `attachment://${cards[0].name}` } },
+  ];
   if (p.kind === "boss") {
-    embeds[0].fields = [...fields, { name: "Boss stats", value: `[Health, skulls and spawns per tier](${SITE}/bosses/${encodeURIComponent(p.bossType ?? "")})` }].slice(0, p.bossType ? 3 : 2);
+    embeds[0].fields = [
+      ...fields,
+      { name: "Boss stats", value: `[Health, skulls and spawns per tier](${SITE}/bosses/${encodeURIComponent(p.bossType ?? "")})` },
+    ].slice(0, p.bossType ? 3 : 2);
     embeds.push({ url: `${first.url}?d=elite`, color: first.color, image: { url: `attachment://${cards[1].name}` } });
   }
   return { embeds, allowed_mentions: { parse: [] }, files: cards.map((c, i) => ({ name: c.name, blob: blobs[i]! })) };
@@ -315,8 +328,15 @@ export async function detectNew(deps: Deps, candidates: Partial<Record<EventKind
         for (const it of items) {
           if (known.has(it.id)) continue;
           const payload: NewEventPayload = {
-            kind, id: it.id, name: str(it.name), bossType: str(it.bossType), bossTypeURL: str(it.bossTypeURL),
-            normalScoringType: str(it.normalScoringType), eliteScoringType: str(it.eliteScoringType), start: it.start, end: it.end,
+            kind,
+            id: it.id,
+            name: str(it.name),
+            bossType: str(it.bossType),
+            bossTypeURL: str(it.bossTypeURL),
+            normalScoringType: str(it.normalScoringType),
+            eliteScoringType: str(it.eliteScoringType),
+            start: it.start,
+            end: it.end,
           };
           notes.push({ key: `${rule.id}:${kind}:${it.id}`, rule: rule.id, payload: JSON.stringify(payload) });
         }
@@ -331,9 +351,7 @@ export async function detectNew(deps: Deps, candidates: Partial<Record<EventKind
 
 export function noteStmts(db: D1Like, notes: Note[], now: number) {
   return notes.map((n) =>
-    db
-      .prepare("INSERT OR IGNORE INTO notifications (key, rule, payload, created_at) VALUES (?, ?, ?, ?)")
-      .bind(n.key, n.rule, n.payload, now),
+    db.prepare("INSERT OR IGNORE INTO notifications (key, rule, payload, created_at) VALUES (?, ?, ?, ?)").bind(n.key, n.rule, n.payload, now),
   );
 }
 

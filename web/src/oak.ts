@@ -146,7 +146,9 @@ async function autoLink(mine: UserProfile) {
     const ids = r.ok ? ((await r.json()) as { ids: string[] }).ids.slice(0, 5) : [];
     const hits: string[] = [];
     for (const id of ids) {
-      const pub = await fetch(`/api/nk/btd6/users/${id}`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+      const pub = await fetch(`/api/nk/btd6/users/${id}`)
+        .then((x) => (x.ok ? x.json() : null))
+        .catch(() => null);
       const body = unwrap<UserProfile>(200, pub);
       if (typeof body !== "string" && looksLikeMe(body, mine)) hits.push(id);
     }
@@ -163,9 +165,11 @@ async function autoLink(mine: UserProfile) {
  */
 export function looksLikeMe(pub: UserProfile, mine: UserProfile): boolean {
   if (pub.displayName !== mine.displayName || pub.avatar !== mine.avatar) return false;
-  let up = false, down = false;
+  let up = false,
+    down = false;
   for (const g of ["gameplay", "bloonsPopped"] as const) {
-    const a = pub[g] as unknown as Record<string, unknown>, b = mine[g] as unknown as Record<string, unknown>;
+    const a = pub[g] as unknown as Record<string, unknown>,
+      b = mine[g] as unknown as Record<string, unknown>;
     for (const k in a) {
       if (typeof a[k] !== "number" || typeof b?.[k] !== "number") continue;
       if ((b[k] as number) > (a[k] as number)) up = true;

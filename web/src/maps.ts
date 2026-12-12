@@ -46,7 +46,16 @@ function all(get: Get): HistEvent[] {
   }
   for (const [type, n, map, a, b, note] of BOSS_HISTORY) {
     if (n ? n >= (oldest.get(type) ?? Infinity) : Date.parse(a) >= (first.get(type) ?? Infinity) - 864e5) continue;
-    out.push({ kind: "boss", type, n, note, start: Date.parse(a), end: Date.parse(b), map: map || undefined, ...(a.includes("T") ? {} : { day: true as const }) });
+    out.push({
+      kind: "boss",
+      type,
+      n,
+      note,
+      start: Date.parse(a),
+      end: Date.parse(b),
+      map: map || undefined,
+      ...(a.includes("T") ? {} : { day: true as const }),
+    });
   }
   const races = events<Race>(get, "race");
   let firstRace = Infinity;

@@ -82,12 +82,20 @@ const routeNames = new Set(ROUTES.map((r) => r.pattern.source));
 for (const sp of specPaths) {
   if (sp.op["x-cache-class"] === "private") continue;
   const sample = sp.tpl
-    .replace("{raceID}", "Gun_Game_mu19oabt").replace("{bossID}", "Vortex47_mu62cmt5")
-    .replace("{type}", "elite").replace("{teamSize}", "4").replace("{difficulty}", sp.tpl.includes("odyssey") ? "hard" : "elite")
-    .replace("{userID}", "0".repeat(48)).replace("{guildID}", "0".repeat(48))
-    .replace("{ctID}", "mtv62zza").replace("{groupID}", "0".repeat(44)).replace("{odysseyID}", "muekowzs")
-    .replace("{challengeFilter}", "daily").replace("{challengeID}", "rot296620260924")
-    .replace("{mapFilter}", "mostLiked").replace("{mapID}", "ZMYWROV");
+    .replace("{raceID}", "Gun_Game_mu19oabt")
+    .replace("{bossID}", "Vortex47_mu62cmt5")
+    .replace("{type}", "elite")
+    .replace("{teamSize}", "4")
+    .replace("{difficulty}", sp.tpl.includes("odyssey") ? "hard" : "elite")
+    .replace("{userID}", "0".repeat(48))
+    .replace("{guildID}", "0".repeat(48))
+    .replace("{ctID}", "mtv62zza")
+    .replace("{groupID}", "0".repeat(44))
+    .replace("{odysseyID}", "muekowzs")
+    .replace("{challengeFilter}", "daily")
+    .replace("{challengeID}", "rot296620260924")
+    .replace("{mapFilter}", "mostLiked")
+    .replace("{mapID}", "ZMYWROV");
   const m = matchRoute(sample);
   if (!m.ok) fail(sp.tpl, `no routes.ts route matches sample ${sample}`);
 }

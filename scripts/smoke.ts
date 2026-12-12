@@ -122,7 +122,10 @@ await check("/api/now → hot bundle (waits for 1st cron)", async () => {
     const keys = Object.keys(now.entries ?? {});
     expect(keys.length > 0, "no entries");
     expect(!hasModel(text), "an entry still carries NK's `model`");
-    const featured = Object.entries(now.featured).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join(" ");
+    const featured = Object.entries(now.featured)
+      .filter(([, v]) => v)
+      .map(([k, v]) => `${k}=${v}`)
+      .join(" ");
     return `${keys.length} entries, ${Math.round(text.length / 1024)} KB, featured: ${featured || "none"} (poll ${i + 1})`;
   }
   throw new Fail(last || "never became ready");
@@ -206,7 +209,10 @@ await check("/api/history/boss → items", async () => {
   const j = (await r.json()) as { success: boolean; body: { id: string; start: number; archived: boolean }[] };
   expect(j.success && Array.isArray(j.body), "unexpected shape");
   expect(j.body.length > 0, "no items");
-  expect(j.body.every((x, i) => typeof x.id === "string" && typeof x.archived === "boolean" && (i === 0 || j.body[i - 1].start >= x.start)), "items malformed or not newest first");
+  expect(
+    j.body.every((x, i) => typeof x.id === "string" && typeof x.archived === "boolean" && (i === 0 || j.body[i - 1].start >= x.start)),
+    "items malformed or not newest first",
+  );
   return `${j.body.length} items, newest ${j.body[0].id}`;
 });
 

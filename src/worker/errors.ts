@@ -5,15 +5,7 @@
 // `error` is written for visitors, not developers; the status code and `code` carry the meaning. 429s also
 // carry `retryAfter` (seconds), mirrored in the Retry-After header.
 
-export type ErrorCode =
-  | "not_found"
-  | "private"
-  | "bad_request"
-  | "rate_limited"
-  | "upstream"
-  | "unavailable"
-  | "method_not_allowed"
-  | "internal";
+export type ErrorCode = "not_found" | "private" | "bad_request" | "rate_limited" | "upstream" | "unavailable" | "method_not_allowed" | "internal";
 
 export const ERROR_MESSAGES: Record<ErrorCode, string> = {
   not_found: "Not found",

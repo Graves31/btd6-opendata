@@ -358,7 +358,8 @@ describe("event sitemap", () => {
     const t = makeEnv();
     const now = t.clock.now;
     const ins = t.db.raw.prepare("INSERT OR REPLACE INTO events (kind, id, start_at, end_at, data) VALUES (?, ?, ?, ?, ?)");
-    for (const kind of ["boss", "race", "ct", "odyssey"]) ins.run(kind, `old&<${kind}> x`, now - 3 * DAY, now - DAY, JSON.stringify({ id: `old&<${kind}> x`, start: now - 3 * DAY, end: now - DAY }));
+    for (const kind of ["boss", "race", "ct", "odyssey"])
+      ins.run(kind, `old&<${kind}> x`, now - 3 * DAY, now - DAY, JSON.stringify({ id: `old&<${kind}> x`, start: now - 3 * DAY, end: now - DAY }));
     ins.run("boss", "live", now - DAY, now + DAY, JSON.stringify({ id: "live", start: now - DAY, end: now + DAY }));
     ins.run("boss", "future", now + DAY, now + 2 * DAY, JSON.stringify({ id: "future", start: now + DAY, end: now + 2 * DAY }));
     // through the site entry (with static assets), as in production: the path must reach the Worker's route
@@ -378,7 +379,11 @@ describe("event sitemap", () => {
 });
 
 describe("batch (prefetch)", () => {
-  const lines = async (r: Response) => (await r.text()).trim().split(/\n/).map((l) => JSON.parse(l));
+  const lines = async (r: Response) =>
+    (await r.text())
+      .trim()
+      .split(/\n/)
+      .map((l) => JSON.parse(l));
 
   it("resolves many keys in one invocation, streamed as NDJSON", async () => {
     const t = makeEnv();
@@ -421,7 +426,13 @@ describe("batch (prefetch)", () => {
 // ─────────────────────────────── production hardening
 
 const ndjson = async (r: Response) =>
-  new Map((await r.text()).trim().split(/\n/).map((l) => JSON.parse(l)).map((l) => [l.k, l]));
+  new Map(
+    (await r.text())
+      .trim()
+      .split(/\n/)
+      .map((l) => JSON.parse(l))
+      .map((l) => [l.k, l]),
+  );
 const batchUrl = (keys: string[]) => `/api/batch?${keys.map((k) => `k=${encodeURIComponent(k)}`).join("&")}`;
 /** A valid-looking user ID the fixtures don't hold: the fake origin synthesises a profile for it. */
 const user = (i: number) => `/btd6/users/${i.toString(16).padStart(48, "a")}`;
@@ -472,10 +483,7 @@ describe("origin budget (abuse / amplification)", () => {
     const t = makeEnv();
     t.deps.limits.buckets = new TokenBuckets(1, 0);
     await handleApi(t.deps, get(`/api/nk${user(1)}`, IP_A)); // A's only token
-    const [a, b] = await Promise.all([
-      handleApi(t.deps, get(`/api/nk${user(2)}`, IP_A)),
-      handleApi(t.deps, get(`/api/nk${user(2)}`, IP_B)),
-    ]);
+    const [a, b] = await Promise.all([handleApi(t.deps, get(`/api/nk${user(2)}`, IP_A)), handleApi(t.deps, get(`/api/nk${user(2)}`, IP_B))]);
     assert.equal(a.status, 429);
     assert.equal(b.status, 200);
   });
@@ -553,7 +561,10 @@ describe("KV / D1 failures degrade instead of failing", () => {
     assert.equal(miss.status, 200);
     assert.equal(miss.headers.get("X-Cache"), "ORIGIN");
     const out = await ndjson(await handleApi(t.deps, get(batchUrl([HOT_BOARD, user(1), "/btd6/challenges/challenge/ZFVWLVG"]))));
-    assert.deepEqual([...out.values()].map((l) => l.s), [200, 200, 200]);
+    assert.deepEqual(
+      [...out.values()].map((l) => l.s),
+      [200, 200, 200],
+    );
     const hist = await handleApi(t.deps, get("/api/history/boss"));
     assert.equal(hist.status, 503);
     assert.equal(hist.headers.get("Retry-After"), "60");
@@ -912,7 +923,13 @@ describe("event IDs: validated by shape, not naming", () => {
     addEvent(t, "race", HYPHEN_RACE, end - 4 * DAY, end, { name: "Regene-race" });
     await archiveAll(t);
     const states = t.db.raw.prepare("SELECT id, archive_state AS s FROM events ORDER BY id").all() as { id: string; s: number }[];
-    assert.deepEqual(states.map((x) => ({ ...x })), [{ id: HYPHEN_RACE, s: 2 }, { id: BARE_BOSS, s: 2 }]);
+    assert.deepEqual(
+      states.map((x) => ({ ...x })),
+      [
+        { id: HYPHEN_RACE, s: 2 },
+        { id: BARE_BOSS, s: 2 },
+      ],
+    );
     for (const k of [
       `/btd6/bosses/${BARE_BOSS}/metadata/elite`,
       `/btd6/bosses/${BARE_BOSS}/leaderboard/standard/1?page=40`,
@@ -969,8 +986,14 @@ describe("friendly error JSON", () => {
 describe("leaderboard freshness around an event's end (item 9: CT group vs team board)", () => {
   const groupScore = (score: number) =>
     JSON.stringify({
-      success: true, error: null, next: null, prev: null, maxPages: 1,
-      body: [{ displayName: "PINK", score, profile: `https://data.ninjakiwi.com/btd6/guild/${"b".repeat(48)}`, group: `https://data.ninjakiwi.com${CT_GROUP}` }],
+      success: true,
+      error: null,
+      next: null,
+      prev: null,
+      maxPages: 1,
+      body: [
+        { displayName: "PINK", score, profile: `https://data.ninjakiwi.com/btd6/guild/${"b".repeat(48)}`, group: `https://data.ninjakiwi.com${CT_GROUP}` },
+      ],
     });
 
   it("a copy fetched while live is never served as final (nor frozen) after the event", async () => {
@@ -1064,7 +1087,13 @@ describe("team CT history (/api/history/team/:guildId)", () => {
     const calls = t.origin.calls.length;
     const keys = [`/api/history/team/${TEAM_GUILD}`, "/api/history/team/nope", "/api/history/boss"];
     const r = await handleApi(t.deps, get(`/api/batch?${keys.map((k) => `k=${encodeURIComponent(k)}`).join("&")}`));
-    const out = new Map((await r.text()).trim().split(/\n/).map((l) => JSON.parse(l)).map((l) => [l.k, l]));
+    const out = new Map(
+      (await r.text())
+        .trim()
+        .split(/\n/)
+        .map((l) => JSON.parse(l))
+        .map((l) => [l.k, l]),
+    );
     assert.equal(t.origin.calls.length, calls, "no NK requests");
     const ok = out.get(keys[0]);
     assert.equal(ok.s, 200);
@@ -1160,7 +1189,11 @@ describe("link previews (og tags on page navigations)", () => {
     for (const bad of ["/maps/Blons", "/maps/NotAMap"]) assert.equal((await page(t, bad)).r.status, 404, bad);
     const sitemap = readFileSync(new URL("../web/public/sitemap.xml", import.meta.url), "utf8");
     const listed = [...sitemap.matchAll(/btd6data\.com\/maps\/([^<]+)</g)].map((x) => decodeURIComponent(x[1]));
-    assert.deepEqual(listed, MAP_LIST.map((m) => m[0]), "web/public/sitemap.xml lists every map page, in game order");
+    assert.deepEqual(
+      listed,
+      MAP_LIST.map((m) => m[0]),
+      "web/public/sitemap.xml lists every map page, in game order",
+    );
   });
 
   it("round pages: /tools/rounds/<n> has its own title, description from the Default set, prev/next links; others are 404", async () => {
@@ -1192,7 +1225,11 @@ describe("link previews (og tags on page navigations)", () => {
     }
     const sitemap = readFileSync(new URL("../web/public/sitemap.xml", import.meta.url), "utf8");
     const listed = [...sitemap.matchAll(/btd6data\.com\/tools\/rounds\/(\d+)</g)].map((x) => Number(x[1]));
-    assert.deepEqual(listed, Array.from({ length: def.last - def.first + 1 }, (_, i) => def.first + i), "sitemap lists the Default set's rounds, in order");
+    assert.deepEqual(
+      listed,
+      Array.from({ length: def.last - def.first + 1 }, (_, i) => def.first + i),
+      "sitemap lists the Default set's rounds, in order",
+    );
   });
 
   it("event pages use cached event data (boss portrait from NK), never the origin", async () => {
@@ -1222,7 +1259,10 @@ describe("link previews (og tags on page navigations)", () => {
     assert.match((await page(t, "/challenges/constructor")).html, /<title>BTD6 Open Data<\/title>/);
     const lych = (await page(t, "/bosses/lych")).html;
     assert.match(lych, /<title>BTD6 Lych Health &amp; Skulls: HP per Tier, Normal &amp; Elite · BTD6 Open Data<\/title>/);
-    assert.match(lych, /<div id="app"><div class="pre"><h1>BTD6 Lych Health &amp; Skulls: HP per Tier, Normal &amp; Elite · BTD6 Open Data<\/h1><p>Lych HP in Bloons TD 6/);
+    assert.match(
+      lych,
+      /<div id="app"><div class="pre"><h1>BTD6 Lych Health &amp; Skulls: HP per Tier, Normal &amp; Elite · BTD6 Open Data<\/h1><p>Lych HP in Bloons TD 6/,
+    );
     // numbers come from the game data, not pasted
     const ly = bosses.bosses.lych;
     const desc = /<meta name="description" content="([^"]*)"/.exec(lych)![1];
@@ -1231,7 +1271,8 @@ describe("link previews (og tags on page navigations)", () => {
     for (const [i, x] of ly.normal.entries()) assert.ok(lych.includes(`T${i + 1} ${fmtInt(x.health)}`));
     for (const [i, x] of ly.elite.entries()) assert.ok(lych.includes(`T${i + 1} ${fmtInt(x.health)}`));
     assert.ok(lych.includes(`×${bosses.coop["2"]} / ×${bosses.coop["3"]} / ×${bosses.coop["4"]} for 2 / 3 / 4 players`));
-    for (const n of ["blastapopoulos", "diamondback", "bloonarius"]) assert.ok(/<meta name="description" content="([^"]*)"/.exec((await page(t, `/bosses/${n}`)).html)![1].length <= 160);
+    for (const n of ["blastapopoulos", "diamondback", "bloonarius"])
+      assert.ok(/<meta name="description" content="([^"]*)"/.exec((await page(t, `/bosses/${n}`)).html)![1].length <= 160);
     assert.equal(t.origin.calls.length, calls);
   });
 
@@ -1240,10 +1281,27 @@ describe("link previews (og tags on page navigations)", () => {
     addEvent(t, "boss", BARE_BOSS, CAPTURED_AT - DAY, CAPTURED_AT + DAY, { name: "Dreadbloon37", bossType: "dreadbloon" });
     const words = (html: string) => {
       const pre = /<div class="pre">([\s\S]*?)<nav>/.exec(html)![1]!;
-      return pre.replace(/<[^>]*>/g, " ").split(/\s+/).filter(Boolean).length;
+      return pre
+        .replace(/<[^>]*>/g, " ")
+        .split(/\s+/)
+        .filter(Boolean).length;
     };
     const counts: Record<string, number> = {};
-    for (const path of ["/", "/tools", "/tools/paragon", "/tools/paragon-scaling", "/tools/rounds", "/tools/farming", "/tools/bank-planner", "/tools/hero-xp", "/maps", "/bosses", "/races", "/ct", "/odyssey"]) {
+    for (const path of [
+      "/",
+      "/tools",
+      "/tools/paragon",
+      "/tools/paragon-scaling",
+      "/tools/rounds",
+      "/tools/farming",
+      "/tools/bank-planner",
+      "/tools/hero-xp",
+      "/maps",
+      "/bosses",
+      "/races",
+      "/ct",
+      "/odyssey",
+    ]) {
       const { html } = await page(t, path);
       counts[path] = words(html);
       assert.match(html, /<div class="pre"><h1>[^<]*<\/h1><p>[^<]*<\/p><h2>/, path);
@@ -1263,7 +1321,9 @@ describe("link previews (og tags on page navigations)", () => {
   it("works for a bare boss ID", async () => {
     const t = makeEnv();
     addEvent(t, "boss", BARE_BOSS, CAPTURED_AT - DAY, CAPTURED_AT + DAY, {
-      name: "Dreadbloon37", bossType: "dreadbloon", bossTypeURL: "https://static-api.nkstatic.com/x_dreadbloon.png",
+      name: "Dreadbloon37",
+      bossType: "dreadbloon",
+      bossTypeURL: "https://static-api.nkstatic.com/x_dreadbloon.png",
     });
     const { html } = await page(t, `/boss/${BARE_BOSS}`);
     assert.match(html, /<title>Dreadbloon #37 · /);
@@ -1367,7 +1427,7 @@ describe("challenge ids", () => {
   });
 });
 
-const countParses = async <T,>(fn: () => Promise<T>): Promise<{ out: T; sizes: number[] }> => {
+const countParses = async <T>(fn: () => Promise<T>): Promise<{ out: T; sizes: number[] }> => {
   const parse = JSON.parse;
   const sizes: number[] = [];
   JSON.parse = ((text: string, reviver?: (this: unknown, key: string, value: unknown) => unknown) => {
@@ -1412,7 +1472,10 @@ describe("hot bundle text", () => {
     assert.equal(r.headers.get("X-Cache"), "HOT");
     assert.equal((await r.json()).success, true);
     const whole = t.kv.store.get(HOT_KEY)!.length;
-    assert.ok(sizes.every((n) => n < whole / 4), `parsed ${sizes.join(", ")} chars of a ${whole}-char bundle`);
+    assert.ok(
+      sizes.every((n) => n < whole / 4),
+      `parsed ${sizes.join(", ")} chars of a ${whole}-char bundle`,
+    );
   });
 
   it("a bundle published before the index existed (v1) is still served", async () => {
@@ -1440,7 +1503,10 @@ describe("hot bundle text", () => {
     for (const step of [5 * MIN + 1, 6 * MIN, HOUR]) {
       t.clock.now += step; // lists due; a heartbeat publish; everything due
       const { sizes } = await countParses(() => refreshHot(t.deps));
-      assert.ok(sizes.every((n) => n < whole / 4), `parsed ${sizes.join(", ")} chars (bundle: ${whole})`);
+      assert.ok(
+        sizes.every((n) => n < whole / 4),
+        `parsed ${sizes.join(", ")} chars (bundle: ${whole})`,
+      );
     }
   });
 
@@ -1470,12 +1536,24 @@ describe("stats", () => {
     assert.equal(s.daily.length, 30);
     assert.equal(s.daily.at(-1)!.date, "2026-09-30");
     assert.equal(s.daily[0].date, "2026-09-01");
-    assert.equal(s.totals.d30.views, fixture.data.viewer.accounts[0].daily.reduce((a: number, g: { count: number }) => a + g.count, 0));
+    assert.equal(
+      s.totals.d30.views,
+      fixture.data.viewer.accounts[0].daily.reduce((a: number, g: { count: number }) => a + g.count, 0),
+    );
     assert.ok(s.totals.d7.views <= s.totals.d30.views && s.totals.d7.visits > 0);
-    assert.equal(s.totals.d7.views, s.daily.slice(-7).reduce((a, d) => a + d.views, 0));
-    assert.equal(s.totals.d7.visits, s.daily.slice(-7).reduce((a, d) => a + d.visits, 0));
+    assert.equal(
+      s.totals.d7.views,
+      s.daily.slice(-7).reduce((a, d) => a + d.views, 0),
+    );
+    assert.equal(
+      s.totals.d7.visits,
+      s.daily.slice(-7).reduce((a, d) => a + d.visits, 0),
+    );
     assert.deepEqual(s.pages[0], { date: "2026-09-30", name: "/", views: 95, visits: 60 });
-    assert.equal(s.pages.filter((r) => r.name === "/").reduce((a, r) => a + r.views, 0), 190); // per day, the page sums
+    assert.equal(
+      s.pages.filter((r) => r.name === "/").reduce((a, r) => a + r.views, 0),
+      190,
+    ); // per day, the page sums
     assert.equal(s.referrers[0].name, ""); // direct; the page labels it
     assert.ok(!s.referrers.some((r) => r.name === "btd6data.com")); // in-site clicks aren't referrers
     assert.equal(new Set(s.devices.map((r) => r.name)).size, 3);
@@ -1527,7 +1605,13 @@ describe("notifications (new boss / race → Discord)", () => {
     const t = makeEnv();
     await refreshHot(t.deps);
     await t.settle();
-    const discord = { posts: [] as { url: string; body: any; files: string[] }[], status: 204, retryAfter: 0, shots: [] as { auth: string; body: any }[], shotStatus: 200 };
+    const discord = {
+      posts: [] as { url: string; body: any; files: string[] }[],
+      status: 204,
+      retryAfter: 0,
+      shots: [] as { auth: string; body: any }[],
+      shotStatus: 200,
+    };
     const nk = t.deps.fetch;
     t.deps.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       if (String(input) === "https://api.cloudflare.com/client/v4/accounts/acc1/browser-rendering/screenshot") {
@@ -1536,11 +1620,17 @@ describe("notifications (new boss / race → Discord)", () => {
           discord.shotStatus = 200; // refused once, like the free plan's 1-per-10 s limit
           return new Response("{}", { status: 429, headers: { "retry-after": "0" } });
         }
-        return discord.shotStatus === 200 ? new Response("PNGDATA", { headers: { "content-type": "image/png" } }) : new Response("no", { status: discord.shotStatus });
+        return discord.shotStatus === 200
+          ? new Response("PNGDATA", { headers: { "content-type": "image/png" } })
+          : new Response("no", { status: discord.shotStatus });
       }
       if (!String(input).startsWith("https://discord.test/")) return nk(input, init);
       const form = init?.body instanceof FormData ? init.body : null;
-      discord.posts.push({ url: String(input), body: JSON.parse(form ? String(form.get("payload_json")) : String(init?.body)), files: form ? [...form.keys()].filter((k) => k.startsWith("files[")).map((k) => (form.get(k) as File).name) : [] });
+      discord.posts.push({
+        url: String(input),
+        body: JSON.parse(form ? String(form.get("payload_json")) : String(init?.body)),
+        files: form ? [...form.keys()].filter((k) => k.startsWith("files[")).map((k) => (form.get(k) as File).name) : [],
+      });
       if (discord.status === 429) return new Response(JSON.stringify({ retry_after: discord.retryAfter }), { status: 429 });
       return new Response(null, { status: discord.status });
     }) as typeof fetch;
@@ -1559,7 +1649,13 @@ describe("notifications (new boss / race → Discord)", () => {
       await t.settle();
       return item;
     };
-    const rows = () => t.db.raw.prepare("SELECT key, sent_at, attempts, last_error FROM notifications").all() as { key: string; sent_at: number | null; attempts: number; last_error: string | null }[];
+    const rows = () =>
+      t.db.raw.prepare("SELECT key, sent_at, attempts, last_error FROM notifications").all() as {
+        key: string;
+        sent_at: number | null;
+        attempts: number;
+        last_error: string | null;
+      }[];
     return { t, discord, run, list, rows };
   }
 
@@ -1584,7 +1680,14 @@ describe("notifications (new boss / race → Discord)", () => {
   it("new boss → boss embed with type, thumbnail and site link", async () => {
     const { t, discord, run, rows } = await setup();
     const bosses = fixture("btd6__bosses.json");
-    const item = { id: "Lych99_mzzzzzzz", name: "Lych99", bossType: "lych", bossTypeURL: "https://static-api.nkstatic.com/x_lych.png", start: t.clock.now + DAY, end: t.clock.now + 6 * DAY };
+    const item = {
+      id: "Lych99_mzzzzzzz",
+      name: "Lych99",
+      bossType: "lych",
+      bossTypeURL: "https://static-api.nkstatic.com/x_lych.png",
+      start: t.clock.now + DAY,
+      end: t.clock.now + 6 * DAY,
+    };
     t.origin.override.set("/btd6/bosses", JSON.stringify({ ...bosses, body: [item, ...bosses.body] }));
     t.clock.now += 5 * MIN;
     await run();
@@ -1609,18 +1712,31 @@ describe("notifications (new boss / race → Discord)", () => {
     assert.equal(embeds.length, 1);
     assert.equal(embeds[0].image.url, "attachment://card.png");
     assert.equal(embeds[0].url, `https://btd6data.com/race/${NEW_RACE}`);
-    assert.deepEqual(embeds[0].fields.map((f: { name: string }) => f.name), ["Starts", "Ends"]);
+    assert.deepEqual(
+      embeds[0].fields.map((f: { name: string }) => f.name),
+      ["Starts", "Ends"],
+    );
     assert.equal(embeds[0].fields[0].value, `<t:${Math.floor(item.start / 1000)}:F> (<t:${Math.floor(item.start / 1000)}:R>)`);
   });
 
   it("new boss with a browser token → Normal + Elite files, Elite stacked under Normal (own link)", async () => {
     const { t, discord, run } = await setup({ token: true });
     const bosses = fixture("btd6__bosses.json");
-    const item = { id: "Lych99_mzzzzzzz", name: "Lych99", bossType: "lych", bossTypeURL: "https://static-api.nkstatic.com/x_lych.png", start: t.clock.now + DAY, end: t.clock.now + 6 * DAY };
+    const item = {
+      id: "Lych99_mzzzzzzz",
+      name: "Lych99",
+      bossType: "lych",
+      bossTypeURL: "https://static-api.nkstatic.com/x_lych.png",
+      start: t.clock.now + DAY,
+      end: t.clock.now + 6 * DAY,
+    };
     t.origin.override.set("/btd6/bosses", JSON.stringify({ ...bosses, body: [item, ...bosses.body] }));
     t.clock.now += 5 * MIN;
     await run();
-    assert.deepEqual(discord.shots.map((s) => s.body.url).sort(), ["https://btd6data.com/boss/Lych99_mzzzzzzz?card=1", "https://btd6data.com/boss/Lych99_mzzzzzzz?d=elite&card=1"]);
+    assert.deepEqual(discord.shots.map((s) => s.body.url).sort(), [
+      "https://btd6data.com/boss/Lych99_mzzzzzzz?card=1",
+      "https://btd6data.com/boss/Lych99_mzzzzzzz?d=elite&card=1",
+    ]);
     assert.deepEqual(discord.posts[0].files, ["normal.png", "elite.png"]);
     const { embeds } = discord.posts[0].body;
     assert.equal(embeds.length, 2);
@@ -1759,7 +1875,12 @@ describe("notifications (new boss / race → Discord)", () => {
       t.clock.now += 5 * MIN;
       await refreshHot(t.deps);
       await t.settle();
-      assert.deepEqual(rows().map((r) => r.key).sort(), [`index-ct:ct:${ct.id}`, `index-race:race:${NEW_RACE}`]);
+      assert.deepEqual(
+        rows()
+          .map((r) => r.key)
+          .sort(),
+        [`index-ct:ct:${ct.id}`, `index-race:race:${NEW_RACE}`],
+      );
       assert.ok(rows().every((r) => r.sent_at));
       assert.equal(pings.posts.length, 2);
       const urls = pings.posts.map((p) => p.body.urlList[0]).sort();

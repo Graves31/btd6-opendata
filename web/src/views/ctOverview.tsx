@@ -104,51 +104,51 @@ function MyTeamCard(p: { live?: CT }) {
       }
     >
       <div class="ctm">
-      <A href={href.team(my.id)} class="ctm-id">
-        <TeamEmblem id={my.id} size={64} />
-        <span class="ctm-name">
-          <strong>{my.name}</strong>
-        </span>
-      </A>
-      <div class="ctm-main">
-        {p.live &&
-          (stand ? (
-            <p class="ctm-live">
-              <span class="ctm-k">Live</span> <b class="num">{ordinal(stand.rank)}</b> with <b class="num">{fmtInt(stand.score)}</b> pts
-              {next && (
-                <span class="quiet">
-                  {" "}
-                  · {next.gap !== undefined ? `${fmtInt(next.gap)} pts` : "a few places"} to the {next.label} cut-off
-                </span>
+        <A href={href.team(my.id)} class="ctm-id">
+          <TeamEmblem id={my.id} size={64} />
+          <span class="ctm-name">
+            <strong>{my.name}</strong>
+          </span>
+        </A>
+        <div class="ctm-main">
+          {p.live &&
+            (stand ? (
+              <p class="ctm-live">
+                <span class="ctm-k">Live</span> <b class="num">{ordinal(stand.rank)}</b> with <b class="num">{fmtInt(stand.score)}</b> pts
+                {next && (
+                  <span class="quiet">
+                    {" "}
+                    · {next.gap !== undefined ? `${fmtInt(next.gap)} pts` : "a few places"} to the {next.label} cut-off
+                  </span>
+                )}
+              </p>
+            ) : (
+              <p class="ctm-live quiet">Its live rank shows here once this CT ends and the result is archived.</p>
+            ))}
+          {last ? (
+            <p>
+              <span class="ctm-k">Last CT</span>{" "}
+              {last.rank !== null ? (
+                <>
+                  <b class="num">{ordinal(last.rank)}</b>
+                  {last.total ? ` of ${fmtInt(last.total)}` : ""}
+                </>
+              ) : (
+                "unranked"
               )}
+              {last.group?.rank ? (
+                <>
+                  {" "}
+                  · <b class="num">{ordinal(last.group.rank)}</b> in its group
+                </>
+              ) : null}
+              {best && best.best !== best.last && <span class="quiet"> · best {ordinal(best.best)}</span>}
             </p>
           ) : (
-            <p class="ctm-live quiet">Its live rank shows here once this CT ends and the result is archived.</p>
-          ))}
-        {last ? (
-          <p>
-            <span class="ctm-k">Last CT</span>{" "}
-            {last.rank !== null ? (
-              <>
-                <b class="num">{ordinal(last.rank)}</b>
-                {last.total ? ` of ${fmtInt(last.total)}` : ""}
-              </>
-            ) : (
-              "unranked"
-            )}
-            {last.group?.rank ? (
-              <>
-                {" "}
-                · <b class="num">{ordinal(last.group.rank)}</b> in its group
-              </>
-            ) : null}
-            {best && best.best !== best.last && <span class="quiet"> · best {ordinal(best.best)}</span>}
-          </p>
-        ) : (
-          <p class="quiet">{h?.ok ? "No archived CT results for this team yet." : "Loading its results…"}</p>
-        )}
-        {entries.length > 1 && <RankChips entries={entries} />}
-      </div>
+            <p class="quiet">{h?.ok ? "No archived CT results for this team yet." : "Loading its results…"}</p>
+          )}
+          {entries.length > 1 && <RankChips entries={entries} />}
+        </div>
       </div>
     </Section>
   );
@@ -178,61 +178,61 @@ function NowCard(p: { ct: CT; live: boolean }) {
       }
     >
       <div class={`ctn ${live ? "live" : "soon"}`}>
-      <div class="ctn-h">
-        <EvIcon k="ct" size={56} />
-        <div class="ctn-hm">
-          <p class="eyebrow">{live ? "Now" : "Next"}</p>
-          <h2 class="ctn-t">
-            {fmtDay(ct.start)} – {fmtDay(ct.end)}
-          </h2>
-          <p class="ctn-when">
-            {live ? "Ends in " : "Starts in "}
-            <Clock to={live ? ct.end : ct.start} />
-          </p>
-        </div>
-        <A href={href.ct(ct.id, "map")} class="ctn-btn gbtn go">
-          Open the map →
-        </A>
-      </div>
-      <div class="ctn-body">
-        {tiles.length > 0 && (
-          <A href={href.ct(ct.id, "map")} class="ctn-hex" label="Map of this CT">
-            <HexThumb tiles={tiles} size={live ? 200 : 240} />
-          </A>
-        )}
-        <div class="ctn-side">
-          {live && top.length > 0 && (
-            <ol class="ctn-top" aria-label="Top teams">
-              {top.map((r, i) => (
-                <li key={r.profile}>
-                  <A href={href.team(gid(r))}>
-                    <Medal board="ctTeam" rank={i + 1} size={24} />
-                    <TeamEmblem id={gid(r)} size={40} />
-                    <span class="ctn-tn">{r.displayName}</span>
-                    <b class="num">{fmtInt(r.score)}</b>
-                  </A>
-                </li>
-              ))}
-            </ol>
-          )}
-          {live && top.length === 0 && <p class="quiet">The team board fills in as teams score.</p>}
-          {!live && (
-            <p class="ctn-facts">
-              {relics?.length ? (
-                <span>
-                  <b class="num">{relics.length}</b> relics on the map
-                </span>
-              ) : null}
-              <span>{tiles.length ? `${fmtInt(tiles.length)} tiles` : "The map arrives with the event"}</span>
+        <div class="ctn-h">
+          <EvIcon k="ct" size={56} />
+          <div class="ctn-hm">
+            <p class="eyebrow">{live ? "Now" : "Next"}</p>
+            <h2 class="ctn-t">
+              {fmtDay(ct.start)} – {fmtDay(ct.end)}
+            </h2>
+            <p class="ctn-when">
+              {live ? "Ends in " : "Starts in "}
+              <Clock to={live ? ct.end : ct.start} />
             </p>
-          )}
-          {live && (
-            <A href={href.ct(ct.id, "teams")} class="ctn-more">
-              Full team board →
+          </div>
+          <A href={href.ct(ct.id, "map")} class="ctn-btn gbtn go">
+            Open the map →
+          </A>
+        </div>
+        <div class="ctn-body">
+          {tiles.length > 0 && (
+            <A href={href.ct(ct.id, "map")} class="ctn-hex" label="Map of this CT">
+              <HexThumb tiles={tiles} size={live ? 200 : 240} />
             </A>
           )}
+          <div class="ctn-side">
+            {live && top.length > 0 && (
+              <ol class="ctn-top" aria-label="Top teams">
+                {top.map((r, i) => (
+                  <li key={r.profile}>
+                    <A href={href.team(gid(r))}>
+                      <Medal board="ctTeam" rank={i + 1} size={24} />
+                      <TeamEmblem id={gid(r)} size={40} />
+                      <span class="ctn-tn">{r.displayName}</span>
+                      <b class="num">{fmtInt(r.score)}</b>
+                    </A>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {live && top.length === 0 && <p class="quiet">The team board fills in as teams score.</p>}
+            {!live && (
+              <p class="ctn-facts">
+                {relics?.length ? (
+                  <span>
+                    <b class="num">{relics.length}</b> relics on the map
+                  </span>
+                ) : null}
+                <span>{tiles.length ? `${fmtInt(tiles.length)} tiles` : "The map arrives with the event"}</span>
+              </p>
+            )}
+            {live && (
+              <A href={href.ct(ct.id, "teams")} class="ctn-more">
+                Full team board →
+              </A>
+            )}
+          </div>
         </div>
-      </div>
       </div>
     </Section>
   );

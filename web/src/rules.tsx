@@ -223,7 +223,13 @@ export function HideBannedToggle(p: { game?: boolean }) {
   return (
     <span class={p.game ? "hideban g" : "hideban"} role="group" aria-label="Banned">
       {BAN_VIEWS.map(([k, t]) => (
-        <button key={k} type="button" class={`${p.game ? "gbtn " : ""}${v === k ? "on" : ""}` || undefined} aria-pressed={v === k} onClick={() => setBanView(k)}>
+        <button
+          key={k}
+          type="button"
+          class={`${p.game ? "gbtn " : ""}${v === k ? "on" : ""}` || undefined}
+          aria-pressed={v === k}
+          onClick={() => setBanView(k)}
+        >
           {t}
         </button>
       ))}
@@ -237,7 +243,9 @@ export function hasBans(towers: TowerRestriction[] | null | undefined, powers: P
   const listed = new Set(t.filter((x) => !x.isHero && x.max !== 0).map((x) => x.tower as string));
   if (t.length && TOWER_ORDER.some((id) => !listed.has(id))) return true;
   const { listed: heroes, selected } = heroRule(t);
-  const heroAllowed = heroRoster ? HERO_ORDER.filter((id) => heroes.some((h) => h.tower === id && h.max !== 0)).length : heroes.filter((h) => h.max !== 0).length;
+  const heroAllowed = heroRoster
+    ? HERO_ORDER.filter((id) => heroes.some((h) => h.tower === id && h.max !== 0)).length
+    : heroes.filter((h) => h.max !== 0).length;
   const heroTotal = heroRoster ? HERO_ORDER.length : heroes.length;
   if (!selected && heroAllowed > 1 && heroAllowed < heroTotal) return true;
   return (powers ?? []).some((x) => x.max === 0);
@@ -261,7 +269,8 @@ export function TowerRoster(p: { towers: TowerRestriction[]; label?: string }) {
       <p class="rhead">
         <span class="label">{p.label ?? "Towers"}</span>
         <span class="rhead-v quiet">
-          {banned === 0 && !limit && !capped.length ? "Every tower, no limits" : sum}{banned > 0 && " · greyed out = banned"}
+          {banned === 0 && !limit && !capped.length ? "Every tower, no limits" : sum}
+          {banned > 0 && " · greyed out = banned"}
         </span>
       </p>
       <Roster family="tower" cells={byBan(ban, cells)} label={p.label ?? "Towers"} />
@@ -283,7 +292,10 @@ export function HeroRule(p: { towers: TowerRestriction[]; roster?: boolean }) {
   const { listed, selected } = heroRule(p.towers);
   // `roster`: the list only names what's available (odyssey); every other hero is unavailable.
   const heroes = p.roster
-    ? inOrder(HERO_ORDER, listed.map((t) => t.tower)).map((id) => listed.find((t) => t.tower === id) ?? ({ tower: id, max: 0 } as TowerRestriction))
+    ? inOrder(
+        HERO_ORDER,
+        listed.map((t) => t.tower),
+      ).map((id) => listed.find((t) => t.tower === id) ?? ({ tower: id, max: 0 } as TowerRestriction))
     : listed;
   const allowed = heroes.filter((t) => t.max !== 0);
   let body: ComponentChildren;
@@ -356,7 +368,11 @@ export function PowerGrid(p: { powers: PowerRestriction[]; all?: boolean; label?
       <p class="rhead">
         <span class="label">{label}</span>
         <span class="rhead-v quiet">
-          {!p.powers.length ? "No restrictions" : allowed.length === p.powers.length ? "All allowed" : `${allowed.length} of ${p.powers.length} allowed · greyed out = banned`}
+          {!p.powers.length
+            ? "No restrictions"
+            : allowed.length === p.powers.length
+              ? "All allowed"
+              : `${allowed.length} of ${p.powers.length} allowed · greyed out = banned`}
         </span>
       </p>
       {p.powers.length > 0 && <Roster family="power" label={label} small cells={byBan(ban, p.powers).map((x) => ({ id: x.power, max: x.max }))} />}
@@ -466,8 +482,7 @@ function roundSetRows(d: ChallengeDocument, rs: RulesRounds, keyed = false): Com
 }
 
 /** The game's mode icon for a ruleset ("Standard" is drawn per difficulty in game). */
-export const modeIcon = (d: Pick<ChallengeDocument, "mode" | "difficulty">) =>
-  d.mode === "Standard" ? `mode:${d.difficulty}` : `mode:${d.mode}`;
+export const modeIcon = (d: Pick<ChallengeDocument, "mode" | "difficulty">) => (d.mode === "Standard" ? `mode:${d.difficulty}` : `mode:${d.mode}`);
 
 /** NK's defaults: no tower cap (9999), paragon limit 10, lives cap 5,000. */
 export const NO_TOWER_CAP = 9999;
@@ -497,12 +512,25 @@ export function RuleFacts(p: { d: ChallengeDocument; compact?: boolean }) {
       <IFact icon="StartingCash" k="Starting cash" v={`$${fmtInt(d.startingCash)}`} />
       <IFact icon="StartingLives" k="Lives" v={lives} />
       <IFact icon="MaxTowers" k="Max towers" v={towers} />
-      <IFact icon="ParagonLimit" k="Max paragons" v={<>{paragons}{d.maxParagons > 0 && <ParagonLink d={d} />}</>} />
+      <IFact
+        icon="ParagonLimit"
+        k="Max paragons"
+        v={
+          <>
+            {paragons}
+            {d.maxParagons > 0 && <ParagonLink d={d} />}
+          </>
+        }
+      />
       {roundSetRows(d, rs)}
       {d.leastCashUsed >= 0 && <IFact icon="LeastCashRule" k="Cash cap" v={`$${fmtInt(d.leastCashUsed)}`} />}
       {d.leastTiersUsed >= 0 && <IFact icon="LeastTiersRule" k="Tier cap" v={fmtInt(d.leastTiersUsed)} />}
       {d.removeableCostMultiplier !== 1 && (
-        <IFact icon={d.removeableCostMultiplier > 1 ? "RemovableCostIncrease" : "RemovableCostDecrease"} k="Obstacle removal" v={x(d.removeableCostMultiplier)} />
+        <IFact
+          icon={d.removeableCostMultiplier > 1 ? "RemovableCostIncrease" : "RemovableCostDecrease"}
+          k="Obstacle removal"
+          v={x(d.removeableCostMultiplier)}
+        />
       )}
       <ModifierRows d={d} />
     </dl>
@@ -549,7 +577,12 @@ function CompactFacts(p: { d: ChallengeDocument }) {
   if (d.leastTiersUsed >= 0) rows.push(<IFact key="tc" icon="LeastTiersRule" k="Tier cap" v={fmtInt(d.leastTiersUsed)} />);
   if (d.removeableCostMultiplier !== 1)
     rows.push(
-      <IFact key="o" icon={d.removeableCostMultiplier > 1 ? "RemovableCostIncrease" : "RemovableCostDecrease"} k="Obstacle removal" v={x(d.removeableCostMultiplier)} />,
+      <IFact
+        key="o"
+        icon={d.removeableCostMultiplier > 1 ? "RemovableCostIncrease" : "RemovableCostDecrease"}
+        k="Obstacle removal"
+        v={x(d.removeableCostMultiplier)}
+      />,
     );
   const mods = modifierRows(d);
   if (!rows.length && !mods.length) return <p class="quiet std-rules">No rule changes</p>;

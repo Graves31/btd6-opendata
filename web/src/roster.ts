@@ -11,8 +11,24 @@ export const TOWER_GROUPS: [string, string[]][] = [
 export const TOWER_ORDER = TOWER_GROUPS.flatMap(([, t]) => t);
 /** Heroes in the game's (release) order. */
 export const HERO_ORDER = [
-  "Quincy", "Gwendolin", "StrikerJones", "ObynGreenfoot", "CaptainChurchill", "Benjamin", "Ezili", "PatFusty", "Adora",
-  "AdmiralBrickell", "Etienne", "Sauda", "Psi", "Geraldo", "Corvus", "Rosalia", "Silas", "DanDMonke",
+  "Quincy",
+  "Gwendolin",
+  "StrikerJones",
+  "ObynGreenfoot",
+  "CaptainChurchill",
+  "Benjamin",
+  "Ezili",
+  "PatFusty",
+  "Adora",
+  "AdmiralBrickell",
+  "Etienne",
+  "Sauda",
+  "Psi",
+  "Geraldo",
+  "Corvus",
+  "Rosalia",
+  "Silas",
+  "DanDMonke",
 ];
 
 /** `order` first, then any id the data has that we don't know yet. */
@@ -25,6 +41,9 @@ export function inOrder(order: string[], ids: Iterable<string>): string[] {
 export function heroRule(towers: TowerRestriction[]): { listed: TowerRestriction[]; selected: boolean; allowed: string[] } {
   const listed = towers.filter((t) => t.isHero && t.tower !== "ChosenPrimaryHero");
   const chosen = towers.find((t) => t.tower === "ChosenPrimaryHero");
-  const allowed = inOrder(HERO_ORDER, listed.map((t) => t.tower)).filter((id) => listed.some((t) => t.tower === id && t.max !== 0));
+  const allowed = inOrder(
+    HERO_ORDER,
+    listed.map((t) => t.tower),
+  ).filter((id) => listed.some((t) => t.tower === id && t.max !== 0));
   return { listed, selected: !!chosen && chosen.max !== 0, allowed };
 }

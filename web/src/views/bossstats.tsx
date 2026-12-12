@@ -2,14 +2,7 @@
 // All numbers come from web/src/data/bosses.json (the game files) or the event's ruleset; see ../bosses.ts.
 import type { ComponentChildren, JSX } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import {
-  ART,
-  BOSS_BAR as B,
-  BOSS_BAR_MARKER as MK,
-  BOSS_BAR_RECT as RC,
-  BOSS_HUD,
-  type BossBarPart,
-} from "../art/index.ts";
+import { ART, BOSS_BAR as B, BOSS_BAR_MARKER as MK, BOSS_BAR_RECT as RC, BOSS_HUD, type BossBarPart } from "../art/index.ts";
 import type { Boss, ChallengeDocument } from "../../../src/nk/types.ts";
 import { bossNum, fmtDate, fmtInt, mapName, oldDates, scoringShort } from "../format.ts";
 import {
@@ -46,19 +39,9 @@ import {
   type BossTier,
   type Effect,
 } from "../bosses.ts";
-import {
-  BOSS_HISTORY,
-  BOSS_HISTORY_FANDOM,
-  BOSS_HISTORY_SOURCE,
-  type OldBoss,
-} from "../data/bossHistory.ts";
+import { BOSS_HISTORY, BOSS_HISTORY_FANDOM, BOSS_HISTORY_SOURCE, type OldBoss } from "../data/bossHistory.ts";
 import { BOSS_STATS_URL, navigate, store } from "../nav.ts";
-import {
-  bossMetaKey,
-  historyKey,
-  href,
-  type BossStatsRoute,
-} from "../routes.ts";
+import { bossMetaKey, historyKey, href, type BossStatsRoute } from "../routes.ts";
 import { hasArt, Spr } from "../sprite.tsx";
 import { A, body, EvIcon, Img, peek, Section, Skeleton, StatusBadge, Tabs } from "../ui.tsx";
 import { allEvents, bossLabel, eventHref, OLD_NOTE } from "./events.tsx";
@@ -67,30 +50,17 @@ const PAST_SHOWN = 8;
 
 type PastRow = { live: Boss } | { old: OldBoss } | { gap: string };
 /** Past events of one boss: the archive's (newest first, links), then a line for numbers on no record, then the wiki's. */
-function pastRows(
-  type: string,
-  events: Boss[],
-  loaded: boolean,
-): { rows: PastRow[]; wiki: number } {
+function pastRows(type: string, events: Boss[], loaded: boolean): { rows: PastRow[]; wiki: number } {
   const nums = events.map((e) => +bossNum(e.name)).filter((n) => n > 0);
   const oldest = nums.length ? Math.min(...nums) : Infinity;
-  const first = events.length
-    ? Math.min(...events.map((e) => e.start))
-    : Infinity;
+  const first = events.length ? Math.min(...events.map((e) => e.start)) : Infinity;
   // The archive wins where both have an event (by number, or by date for unnumbered ones).
-  const old = BOSS_HISTORY.filter(
-    (o) =>
-      o[0] === type &&
-      (o[1] ? o[1] < oldest : Date.parse(o[3]) < first - 864e5),
-  ).reverse();
+  const old = BOSS_HISTORY.filter((o) => o[0] === type && (o[1] ? o[1] < oldest : Date.parse(o[3]) < first - 864e5)).reverse();
   const last = Math.max(0, ...old.map((o) => o[1]));
   const rows: PastRow[] = events.map((e) => ({ live: e }));
   if (loaded && oldest !== Infinity && oldest > last + 1)
     rows.push({
-      gap:
-        last + 1 === oldest - 1
-          ? `#${last + 1}`
-          : `#${last + 1}–#${oldest - 1}`,
+      gap: last + 1 === oldest - 1 ? `#${last + 1}` : `#${last + 1}–#${oldest - 1}`,
     });
   for (const o of old) rows.push({ old: o });
   return { rows, wiki: old.length };
@@ -132,24 +102,15 @@ function ToGo(props: { row: SkullRowT; label: string; approx?: boolean }) {
   return (
     <>
       {ap}
-      <span class="num">{fmtInt(shield)}</span> {props.label} +{" "}
-      <span class="num">{fmtInt(hp)}</span> HP ={" "}
-      <b class="num">{fmtInt(shield + hp)}</b> to go
+      <span class="num">{fmtInt(shield)}</span> {props.label} + <span class="num">{fmtInt(hp)}</span> HP = <b class="num">{fmtInt(shield + hp)}</b> to go
     </>
   );
 }
 
 function Skull(props: { size: number }) {
-  if (hasArt("boss", "skull:off"))
-    return <Spr family="boss" k="skull:off" size={props.size} label optional />;
+  if (hasArt("boss", "skull:off")) return <Spr family="boss" k="skull:off" size={props.size} label optional />;
   return (
-    <svg
-      class="bs-skull-svg"
-      width={props.size}
-      height={props.size}
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
+    <svg class="bs-skull-svg" width={props.size} height={props.size} viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 2a8 8 0 0 0-8 8c0 3 1.5 5 3 6v3h2v-2h2v2h2v-2h2v2h2v-3c1.5-1 3-3 3-6a8 8 0 0 0-8-8zM8.5 12a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4zm7 0a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z" />
     </svg>
   );
@@ -164,12 +125,7 @@ const place = (r: Rect, o: Rect): JSX.CSSProperties => ({
   width: pct(r[2] / o[2]),
   height: pct(r[3] / o[3]),
 });
-const shift = (r: Rect, dx: number, dy: number): Rect => [
-  r[0] + dx,
-  r[1] + dy,
-  r[2],
-  r[3],
-];
+const shift = (r: Rect, dx: number, dy: number): Rect => [r[0] + dx, r[1] + dy, r[2], r[3]];
 
 /** One cell of the 96 px boss sheet as a background (responsive size). */
 function cell(key: string): JSX.CSSProperties {
@@ -196,9 +152,7 @@ function look(p: BossBarPart, plain = false): JSX.CSSProperties {
       st.borderWidth = 0;
       st.borderImageSource = u;
       st.borderImageSlice = `${p.slice.join(" ")}${p.center === false ? "" : " fill"}`;
-      st.borderImageWidth = p.slice
-        .map((v) => `calc(${+(v / k).toFixed(3)} * var(--u))`)
-        .join(" ");
+      st.borderImageWidth = p.slice.map((v) => `calc(${+(v / k).toFixed(3)} * var(--u))`).join(" ");
     } else if (p.mode === "tiled") {
       st.backgroundImage = u;
       st.backgroundRepeat = "repeat";
@@ -217,12 +171,7 @@ function look(p: BossBarPart, plain = false): JSX.CSSProperties {
 }
 
 /** Keeps the left `frac` of `clip`; the children are placed against the whole clip rect. */
-function Clip(props: {
-  clip: Rect;
-  o: Rect;
-  frac: number;
-  children: (o: Rect) => ComponentChildren;
-}) {
+function Clip(props: { clip: Rect; o: Rect; frac: number; children: (o: Rect) => ComponentChildren }) {
   return (
     <div
       class="hb-clip"
@@ -239,26 +188,16 @@ function Clip(props: {
 }
 
 /** The in-game boss bar for one boss + tier, full, with every skull still to come. Decoration: the numbers are in the text. */
-function BossBar(props: {
-  type: string;
-  name: string;
-  elite: boolean;
-  rows: ReturnType<typeof skullRows>;
-  triggers: BossAction[];
-}) {
+function BossBar(props: { type: string; name: string; elite: boolean; rows: ReturnType<typeof skullRows>; triggers: BossAction[] }) {
   const { type } = props;
   const extra = BAR_EXTRA[type];
   const hp = RC.hp;
   const part = (k: string, o: Rect, st?: JSX.CSSProperties, plain = false) => (
-    <i
-      class="hb-p"
-      style={{ ...place(B[k].rect, o), ...look(B[k], plain), ...st }}
-    />
+    <i class="hb-p" style={{ ...place(B[k].rect, o), ...look(B[k], plain), ...st }} />
   );
   // bounds = the used parts + a margin, like the game's layout
   const used: Rect[] = [B["hp:frame"].rect, B.hud.rect];
-  if (extra === "heat")
-    used.push(B["heat:frame"].rect, B["bar:heatGauge"].rect);
+  if (extra === "heat") used.push(B["heat:frame"].rect, B["bar:heatGauge"].rect);
   if (extra === "tail") used.push(B["tail:frame"].rect, B["bar:tailOn"].rect);
   if (extra === "armour") used.push(RC[`armour:${type}`]);
   const mg = 30;
@@ -286,46 +225,21 @@ function BossBar(props: {
   const hud = BOSS_HUD[`hud:${props.elite ? "elite:" : ""}${type}`];
   const label = `${props.name} health bar, ${props.rows.length} skulls at ${props.rows.map((r) => mult(r.at)).join(", ")}`;
   return (
-    <div
-      class="hb"
-      style={{ "--u": `calc(100cqw / ${o[2]})` } as JSX.CSSProperties}
-    >
-      <div
-        class="hb-stage"
-        role="img"
-        aria-label={label}
-        style={{ aspectRatio: `${+o[2].toFixed(2)} / ${+o[3].toFixed(2)}` }}
-      >
+    <div class="hb" style={{ "--u": `calc(100cqw / ${o[2]})` } as JSX.CSSProperties}>
+      <div class="hb-stage" role="img" aria-label={label} style={{ aspectRatio: `${+o[2].toFixed(2)} / ${+o[3].toFixed(2)}` }}>
         {barLike("hp", 1)}
         {extra === "armour" && (
           <>
-            <Clip
-              clip={
-                B[`armour:${type}:fill`].clip ?? B[`armour:${type}:fill`].rect
-              }
-              o={o}
-              frac={1}
-            >
+            <Clip clip={B[`armour:${type}:fill`].clip ?? B[`armour:${type}:fill`].rect} o={o} frac={1}>
               {(c) => part(`armour:${type}:fill`, c)}
             </Clip>
             {part(`armour:${type}:edge`, o, {
-              left: pct(
-                (B[`armour:${type}:fill`].clip![0] +
-                  B[`armour:${type}:fill`].clip![2] -
-                  B[`armour:${type}:edge`].rect[2] / 2 -
-                  o[0]) /
-                  o[2],
-              ),
+              left: pct((B[`armour:${type}:fill`].clip![0] + B[`armour:${type}:fill`].clip![2] - B[`armour:${type}:edge`].rect[2] / 2 - o[0]) / o[2]),
             })}
           </>
         )}
         {props.rows.map((r) => {
-          const m: Rect = [
-            at(r.at) - MK.w / 2,
-            hp[1] + (hp[3] - MK.h) / 2,
-            MK.w,
-            MK.h,
-          ];
+          const m: Rect = [at(r.at) - MK.w / 2, hp[1] + (hp[3] - MK.h) / 2, MK.w, MK.h];
           return (
             <span key={r.n}>
               <i
@@ -346,20 +260,11 @@ function BossBar(props: {
           );
         })}
         {props.triggers.map((t) => (
-          <i
-            class="hb-p bs-tick"
-            key={`t${t.at}`}
-            style={{ ...place([at(t.at) - 7, hp[1], 14, hp[3]], o) }}
-          />
+          <i class="hb-p bs-tick" key={`t${t.at}`} style={{ ...place([at(t.at) - 7, hp[1], 14, hp[3]], o) }} />
         ))}
         {extra === "heat" && (
           <>
-            {
-              barLike(
-                "heat",
-                0,
-              ) /* start state: no heat (decoration, no data) */
-            }
+            {barLike("heat", 0) /* start state: no heat (decoration, no data) */}
             {part("bar:heatGauge", o)}
             {part("bar:heatNeedle", o)}
           </>
@@ -376,21 +281,9 @@ function BossBar(props: {
             {part("bar:tailOn", o)}
           </>
         )}
-        {hud && (
-          <img
-            class="hb-p"
-            alt=""
-            src={hud.url}
-            width={hud.w}
-            height={hud.h}
-            style={place(B.hud.rect, o)}
-          />
-        )}
+        {hud && <img class="hb-p" alt="" src={hud.url} width={hud.w} height={hud.h} style={place(B.hud.rect, o)} />}
       </div>
-      <div
-        class={`hb-labels${props.rows.length >= 5 ? " many" : ""}`}
-        aria-hidden="true"
-      >
+      <div class={`hb-labels${props.rows.length >= 5 ? " many" : ""}`} aria-hidden="true">
         <span class="hb-end" style={{ left: pct((at(0) - x0) / o[2]) }}>
           0%
         </span>
@@ -398,20 +291,12 @@ function BossBar(props: {
           100%
         </span>
         {props.rows.map((r, i) => (
-          <span
-            class={`bs-pc${i % 2 ? "" : " alt"}`}
-            key={r.n}
-            style={{ left: pct((at(r.at) - x0) / o[2]) }}
-          >
+          <span class={`bs-pc${i % 2 ? "" : " alt"}`} key={r.n} style={{ left: pct((at(r.at) - x0) / o[2]) }}>
             {mult(r.at)}
           </span>
         ))}
         {props.triggers.map((t) => (
-          <span
-            class="bs-pc bs-trig"
-            key={`t${t.at}`}
-            style={{ left: pct((at(t.at) - x0) / o[2]) }}
-          >
+          <span class="bs-pc bs-trig" key={`t${t.at}`} style={{ left: pct((at(t.at) - x0) / o[2]) }}>
             At {mult(t.at)}
           </span>
         ))}
@@ -428,13 +313,9 @@ export function BossStatsPage(props: { r: BossStatsRoute }) {
     void store.want([BOSS_STATS_URL]);
   }, []);
   const boss = data?.bosses[r.type];
-  const events = allEvents("boss").filter(
-    (e) => (e as Boss).bossType === r.type,
-  ) as Boss[];
+  const events = allEvents("boss").filter((e) => (e as Boss).bossType === r.type) as Boss[];
   const opening = r.ev ? events.find((e) => e.id === r.ev) : undefined;
-  const meta = r.ev
-    ? body<ChallengeDocument>(bossMetaKey(r.ev, r.d))
-    : undefined;
+  const meta = r.ev ? body<ChallengeDocument>(bossMetaKey(r.ev, r.d)) : undefined;
   const evMods = bossMods(meta?._bloonModifiers);
   const changed = !!r.ev && modsChanged(evMods);
   const mods = changed && r.mod ? evMods : NO_BOSS_MODS;
@@ -444,14 +325,11 @@ export function BossStatsPage(props: { r: BossStatsRoute }) {
     const n = { ...r, ...patch };
     return href.bossstats(n.type, { d: n.d, t: n.t, ev: n.ev, mod: n.mod, p: n.p });
   };
-  const go = (patch: Partial<BossStatsRoute>) =>
-    navigate(to(patch), { replace: true, keepScroll: true });
+  const go = (patch: Partial<BossStatsRoute>) => navigate(to(patch), { replace: true, keepScroll: true });
 
   const banner = (opening ?? events[0])?.bossTypeURL;
   const name = boss?.name ?? r.type;
-  const back = opening
-    ? { href: eventHref("boss", opening.id), label: bossLabel(opening) }
-    : { href: href.events("boss"), label: "Boss events" };
+  const back = opening ? { href: eventHref("boss", opening.id), label: bossLabel(opening) } : { href: href.events("boss"), label: "Boss events" };
 
   return (
     <>
@@ -461,14 +339,7 @@ export function BossStatsPage(props: { r: BossStatsRoute }) {
       <header class="bhero bs-hero gh gp-rose">
         <div class="bh-top">
           <span class="bh-art">
-            <Img
-              src={banner}
-              w={1440}
-              h={332}
-              eager
-              alt=""
-              fallback={<span class="bh-noart">{name}</span>}
-            />
+            <Img src={banner} w={1440} h={332} eager alt="" fallback={<span class="bh-noart">{name}</span>} />
           </span>
           <div class="bh-side">
             <p class="eyebrow">Boss health &amp; stats</p>
@@ -531,20 +402,7 @@ function StatsBody(props: {
   all: boolean;
   setAll: (v: boolean) => void;
 }) {
-  const {
-    r,
-    boss,
-    data,
-    opening,
-    changed,
-    evMods,
-    mods,
-    go,
-    to,
-    events,
-    all,
-    setAll,
-  } = props;
+  const { r, boss, data, opening, changed, evMods, mods, go, to, events, all, setAll } = props;
   const elite = r.d === "elite";
   const tiers: BossTier[] = elite ? boss.elite : boss.normal;
   const tier = tiers[r.t - 1];
@@ -566,11 +424,7 @@ function StatsBody(props: {
   const hp = hpOf(tier);
   const modded = mods.health !== 1;
   const scaled = modded;
-  const rows = skullRows(
-    hp,
-    tier.skulls,
-    tier.shield ? shHp(tier.shield) : 0,
-  );
+  const rows = skullRows(hp, tier.skulls, tier.shield ? shHp(tier.shield) : 0);
   const ctx = { actions: tier.actions, noModel: tier.noModel };
   const fx = tier.skulls.map((s) => effects(s.do, ctx));
   const same = sameEffects(tier.skulls, ctx);
@@ -583,22 +437,15 @@ function StatsBody(props: {
   const skips = skip.filter(Boolean).length;
   const kill = killTime(tier, skips);
   const warp = warpShare(tier);
-  const backInv = tier.passives?.find((p) => p.kind === "diamondback")
-    ?.skullInvulnerableTime as number | undefined;
+  const backInv = tier.passives?.find((p) => p.kind === "diamondback")?.skullInvulnerableTime as number | undefined;
   const spawns = (boss.spawns ?? [])
     .map((s) => ({
       s,
-      levels: (elite ? s.elite : s.normal)
-        .map((t, i) => ({ ...t, lv: i + 1 }))
-        .filter((t) => t.used),
+      levels: (elite ? s.elite : s.normal).map((t, i) => ({ ...t, lv: i + 1 })).filter((t) => t.used),
     }))
     .filter((x) => x.levels.length > 0);
   const common = !hasImm && !perSkullFx ? commonStretch(rows) : null;
-  const { rows: pastAll, wiki } = pastRows(
-    r.type,
-    events,
-    !!peek(historyKey("boss")),
-  );
+  const { rows: pastAll, wiki } = pastRows(r.type, events, !!peek(historyKey("boss")));
   const past = all ? pastAll : pastAll.slice(0, PAST_SHOWN);
   const shown = pastAll.filter((x) => !("gap" in x)).length;
 
@@ -609,20 +456,14 @@ function StatsBody(props: {
           label="Difficulty"
           class="bs-tabs"
           items={(["standard", "elite"] as const).map((x) => {
-            const sc = opening
-              ? x === "elite"
-                ? opening.eliteScoringType
-                : opening.normalScoringType
-              : undefined;
+            const sc = opening ? (x === "elite" ? opening.eliteScoringType : opening.normalScoringType) : undefined;
             return {
               href: to({ d: x }),
               label: (
                 <>
                   {sc && <Spr family="ui" k={sc} size={28} label optional />}
                   <span class="bt-t">
-                    <span class="bt-d">
-                      {x === "standard" ? "Normal" : "Elite"}
-                    </span>
+                    <span class="bt-d">{x === "standard" ? "Normal" : "Elite"}</span>
                     {sc && <span class="bt-s">{scoringShort(sc)}</span>}
                   </span>
                 </>
@@ -636,13 +477,7 @@ function StatsBody(props: {
         </span>
         <div class="bs-seg" role="group" aria-label="Tier">
           {TIERS.map((n) => (
-            <button
-              key={n}
-              type="button"
-              class={n === r.t ? "on" : undefined}
-              aria-pressed={n === r.t}
-              onClick={() => go({ t: n })}
-            >
+            <button key={n} type="button" class={n === r.t ? "on" : undefined} aria-pressed={n === r.t} onClick={() => go({ t: n })}>
               T{n}
             </button>
           ))}
@@ -652,13 +487,7 @@ function StatsBody(props: {
         </span>
         <div class="bs-seg bs-players" role="group" aria-label="Players">
           {[1, 2, 3, 4].map((n) => (
-            <button
-              key={n}
-              type="button"
-              class={n === players ? "on" : undefined}
-              aria-pressed={n === players}
-              onClick={() => go({ p: n })}
-            >
+            <button key={n} type="button" class={n === players ? "on" : undefined} aria-pressed={n === players} onClick={() => go({ p: n })}>
               <Spr family="ui" k={`Coop${n}`} size={20} optional />
               {n}
             </button>
@@ -666,30 +495,15 @@ function StatsBody(props: {
         </div>
         {changed && opening && (
           <div class="bs-mod">
-            <button
-              type="button"
-              class={`bs-switch${r.mod ? " on" : ""}`}
-              role="switch"
-              aria-checked={r.mod}
-              onClick={() => go({ mod: !r.mod })}
-            >
+            <button type="button" class={`bs-switch${r.mod ? " on" : ""}`} role="switch" aria-checked={r.mod} onClick={() => go({ mod: !r.mod })}>
               <span class="bs-knob" aria-hidden="true" />
-              <span class="vh">
-                Apply event #{bossNum(opening.name)} modifiers
-              </span>
+              <span class="vh">Apply event #{bossNum(opening.name)} modifiers</span>
             </button>
             <span class="bs-mod-t">
               {r.mod ? (
                 <>
                   Event #{bossNum(opening.name)} modifiers (
-                  {[
-                    evMods.health !== 1
-                      ? `boss health ${mult(evMods.health)}`
-                      : "",
-                    evMods.speed !== 1
-                      ? `boss speed ${mult(evMods.speed)}`
-                      : "",
-                  ]
+                  {[evMods.health !== 1 ? `boss health ${mult(evMods.health)}` : "", evMods.speed !== 1 ? `boss speed ${mult(evMods.speed)}` : ""]
                     .filter(Boolean)
                     .join(", ")}
                   )
@@ -724,9 +538,7 @@ function StatsBody(props: {
             <Skull size={32} />
             <dt>Skulls</dt>
             <dd>{tier.skulls.length > 0 ? tier.skulls.length : "none"}</dd>
-            {tier.skulls.length > 0 && (
-              <dd class="bs-gs">{skullPlaces(tier.skulls.map((x) => x.at))}</dd>
-            )}
+            {tier.skulls.length > 0 && <dd class="bs-gs">{skullPlaces(tier.skulls.map((x) => x.at))}</dd>}
           </div>
           <div>
             <Spr family="ui" k="FasterBoss" size={32} optional />
@@ -747,257 +559,183 @@ function StatsBody(props: {
       </Section>
 
       <div class="bs-grid">
-          <Section
-            tone="green"
-            class="bs-plate bs-health"
-            title={
-              <>
-                <Spr family="ui" k="BossTier" size={34} />
-                Health per tier
-              </>
-            }
-            aside={pBadge || undefined}
-          >
-            <div class={`bs-th${kill ? " has-kt" : ""}`} aria-hidden="true">
-              <span>Tier</span>
-              <span>Health</span>
-              <span title="Bars scaled to T5">Bar</span>
-              <span>Speed</span>
-              {kill && <span title="Minimum kill time">Kill</span>}
-            </div>
-            <ol class="bs-tiers">
-              {TIERS.map((n) => {
-                const t = tiers[n - 1];
-                const h = hpOf(t);
-                const k = killTime(t, skips);
-                const full = killTime(t);
-                const saved = k && full ? +(full.total - k.total).toFixed(3) : 0;
-                return (
-                  <li key={n}>
-                    <button
-                      type="button"
-                      class={`bs-tier${kill ? " has-kt" : ""}${n === r.t ? " on" : ""}`}
-                      aria-pressed={n === r.t}
-                      onClick={() => go({ t: n })}
-                    >
-                      <span class="bs-tl">T{n}</span>
-                      <span class="bs-hp num">
-                        {fmtInt(h)}
-                        {scaled && <small class="bs-base">{baseHp(t.health)}</small>}
-                      </span>
-                      <span class="bs-hbar" aria-hidden="true">
-                        <i
-                          style={{ width: `${Math.max(1, (h / top) * 100)}%` }}
-                        />
-                      </span>
-                      <span class="bs-sp num">
-                        {speedVal(modSpeed(t.speed, mods))}
-                        {mods.speed !== 1 && (
-                          <small class="bs-base">
-                            before modifier {speedVal(t.speed)}
-                          </small>
-                        )}
-                      </span>
-                      {kill && (
-                        <span class="bs-sp bs-kv num">
-                          {k ? `${+k.total.toFixed(2)} s` : "–"}
-                          {k && k.warps > 0 && (
-                            <small class="bs-base">
-                              + {k.warps} warp{k.warps > 1 ? "s" : ""}
-                            </small>
-                          )}
-                          {skips > 0 && saved > 0 && (
-                            <small class="bs-base">−{saved} s</small>
-                          )}
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-            {kill && (
-              <div class="bs-kt">
-                <p class="bs-kt-h">
-                  <Spr family="ui" k="GameTime" size={22} />
-                  <span>
-                    <strong>Minimum kill time T{r.t}:</strong>{" "}
-                    {killParts(kill).join(" + ")} ={" "}
-                    <strong class="num">{killText(kill)}</strong>
-                  </span>
-                </p>
-                <div class="bs-checks">
-                  {SKIPPERS.map((s, i) => (
-                    <label class="bs-check" key={s.paragon}>
-                      <input
-                        type="checkbox"
-                        checked={skip[i]}
-                        onChange={() =>
-                          setSkip(skip.map((v, j) => (j === i ? !v : v)))
-                        }
-                      />
-                      Skip 1 skull: {s.paragon}
-                      <span class="quiet">{s.ability}</span>
-                    </label>
-                  ))}
-                </div>
-                <details class="bs-kt-why quiet">
-                  <summary>How it's counted</summary>
-                  <ul>
-                    <li>
-                      Instant damage between phases, so only what damage can't
-                      shorten is left: the entrance, the invulnerable time at
-                      each skull and the defeat animation (all from the game
-                      data).
-                    </li>
-                    {tier.shield && (
-                      <li>
-                        The {shieldLabel(tier.shield)} breaks instantly and adds
-                        no time.
-                      </li>
-                    )}
-                    {tier.passives?.some((p) => p.kind === "ethereal") && (
-                      <li>
-                        Ethereal at each skull until its Lych souls are popped;
-                        with instant damage they pop as they appear.
-                      </li>
-                    )}
-                    {kill.warps > 0 && (
-                      <li>
-                        Also invulnerable while it warps
-                        {warp !== undefined &&
-                          ` ${mult(warp)} of the path forward`}
-                        : that depends on the map's path length, so it isn't in
-                        the seconds.
-                      </li>
-                    )}
-                    <li>
-                      Skips: Herald of Everfrost's Eclipse of Fimbulwinter
-                      cancels one skull per tier; S.P.I.D.E.R. Monkey's Single
-                      Out deals the damage to the next skull and cancels it (not
-                      while a shield is up; its charge time isn't counted). One
-                      of each per tier here (game code, Bloons Wiki).
-                      {backInv !== undefined &&
-                        ` Assumed here to include the ${backInv} s invulnerability; the wiki doesn't say.`}
-                    </li>
-                  </ul>
-                </details>
-              </div>
-            )}
-            <p class="bs-note quiet">Elite T5 = {ratio}× Normal T5.</p>
-            <p class="bs-note quiet">
-              Co-op: boss health and shields{" "}
-              {coopKeys.map((k) => `×${coop[k]}`).join(" / ")} for{" "}
-              {coopKeys.join(" / ")} players (NK's server settings).
-            </p>
-            <p class="bs-note quiet">
-              Speed T{r.t}: {speedVal(modSpeed(tier.speed, mods))} —{" "}
-              {speedCompare(modSpeed(tier.speed, mods), data.speed)}. Game
-              units.
-            </p>
-          </Section>
-        <div class="bs-stack">
         <Section
-          tone="crimson"
-          class="bs-plate bs-skulls-plate"
+          tone="green"
+          class="bs-plate bs-health"
           title={
             <>
-              <Skull size={34} />
-              Skulls
+              <Spr family="ui" k="BossTier" size={34} />
+              Health per tier
             </>
           }
-          aside={`${elite ? "Elite" : "Normal"} T${r.t}`}
+          aside={pBadge || undefined}
         >
-          <BossBar
-            type={r.type}
-            name={boss.name}
-            elite={elite}
-            rows={rows.filter((x) => x.n)}
-            triggers={tier.triggers}
-          />
-          {tier.shield && (
-            <p class="bs-every">
-              <strong>{shieldLabel(tier.shield)}:</strong>{" "}
-              <span class="num">{fmtInt(shHp(tier.shield))}</span> HP,
-              up at spawn and rebuilt at every skull
-              {scaled && (
-                <small class="bs-base"> ({baseHp(tier.shield.health)})</small>
-              )}
-            </p>
-          )}
-          {same && anyFx && (
-            <p class="bs-every">
-              <strong>Every skull:</strong> <Effects list={fx[0]} />
-            </p>
-          )}
-          {common && (
-            <p class="bs-every">
-              <strong>
-                Every skull
-                {tier.skulls.length > 0 ? " and the last stretch" : ""}:
-              </strong>{" "}
-              <ToGo
-                row={common.row}
-                approx={common.approx}
-                label={tier.shield ? shieldWord(tier.shield) : ""}
-              />
-            </p>
-          )}
-          {!anyFx && tier.triggers.length === 0 && (
-            <p class="bs-note">Skull effects not listed in the game data.</p>
-          )}
-          {!common && (
-            <ol
-              class={`bs-skull-list${hasImm ? " has-imm" : ""}${perSkullFx ? " has-fx" : ""}`}
-            >
-              {rows.map((x, i) => (
-                <li key={x.n} class={x.n ? undefined : "bs-end"}>
-                  <span class="bs-skull sm">
-                    {x.n ? (
-                      <Skull size={24} />
-                    ) : (
-                      <span class="bs-ko" aria-hidden="true" />
-                    )}
-                  </span>
-                  <span class="bs-sk-main">
-                    <span class="bs-sk-n">
-                      <strong>{x.n ? `Skull ${x.n}` : "Defeat"}</strong> ·{" "}
-                      {mult(x.at)}
+          <div class={`bs-th${kill ? " has-kt" : ""}`} aria-hidden="true">
+            <span>Tier</span>
+            <span>Health</span>
+            <span title="Bars scaled to T5">Bar</span>
+            <span>Speed</span>
+            {kill && <span title="Minimum kill time">Kill</span>}
+          </div>
+          <ol class="bs-tiers">
+            {TIERS.map((n) => {
+              const t = tiers[n - 1];
+              const h = hpOf(t);
+              const k = killTime(t, skips);
+              const full = killTime(t);
+              const saved = k && full ? +(full.total - k.total).toFixed(3) : 0;
+              return (
+                <li key={n}>
+                  <button
+                    type="button"
+                    class={`bs-tier${kill ? " has-kt" : ""}${n === r.t ? " on" : ""}`}
+                    aria-pressed={n === r.t}
+                    onClick={() => go({ t: n })}
+                  >
+                    <span class="bs-tl">T{n}</span>
+                    <span class="bs-hp num">
+                      {fmtInt(h)}
+                      {scaled && <small class="bs-base">{baseHp(t.health)}</small>}
                     </span>
-                    {!common && (
-                      <span class="bs-go">
-                        <ToGo
-                          row={x}
-                          label={tier.shield ? shieldWord(tier.shield) : ""}
-                        />
+                    <span class="bs-hbar" aria-hidden="true">
+                      <i style={{ width: `${Math.max(1, (h / top) * 100)}%` }} />
+                    </span>
+                    <span class="bs-sp num">
+                      {speedVal(modSpeed(t.speed, mods))}
+                      {mods.speed !== 1 && <small class="bs-base">before modifier {speedVal(t.speed)}</small>}
+                    </span>
+                    {kill && (
+                      <span class="bs-sp bs-kv num">
+                        {k ? `${+k.total.toFixed(2)} s` : "–"}
+                        {k && k.warps > 0 && (
+                          <small class="bs-base">
+                            + {k.warps} warp{k.warps > 1 ? "s" : ""}
+                          </small>
+                        )}
+                        {skips > 0 && saved > 0 && <small class="bs-base">−{saved} s</small>}
                       </span>
                     )}
-                  </span>
-                  {hasImm && (
-                    <span class="bs-imm">
-                      {tier.immunity?.[i] && (
-                        <>
-                          <Spr
-                            family="boss"
-                            k={`immunity:${tier.immunity[i]}`}
-                            size={24}
-                            optional
-                          />
-                          Immune to {tier.immunity[i]}
-                        </>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          {kill && (
+            <div class="bs-kt">
+              <p class="bs-kt-h">
+                <Spr family="ui" k="GameTime" size={22} />
+                <span>
+                  <strong>Minimum kill time T{r.t}:</strong> {killParts(kill).join(" + ")} = <strong class="num">{killText(kill)}</strong>
+                </span>
+              </p>
+              <div class="bs-checks">
+                {SKIPPERS.map((s, i) => (
+                  <label class="bs-check" key={s.paragon}>
+                    <input type="checkbox" checked={skip[i]} onChange={() => setSkip(skip.map((v, j) => (j === i ? !v : v)))} />
+                    Skip 1 skull: {s.paragon}
+                    <span class="quiet">{s.ability}</span>
+                  </label>
+                ))}
+              </div>
+              <details class="bs-kt-why quiet">
+                <summary>How it's counted</summary>
+                <ul>
+                  <li>
+                    Instant damage between phases, so only what damage can't shorten is left: the entrance, the invulnerable time at each skull and the defeat
+                    animation (all from the game data).
+                  </li>
+                  {tier.shield && <li>The {shieldLabel(tier.shield)} breaks instantly and adds no time.</li>}
+                  {tier.passives?.some((p) => p.kind === "ethereal") && (
+                    <li>Ethereal at each skull until its Lych souls are popped; with instant damage they pop as they appear.</li>
+                  )}
+                  {kill.warps > 0 && (
+                    <li>
+                      Also invulnerable while it warps
+                      {warp !== undefined && ` ${mult(warp)} of the path forward`}: that depends on the map's path length, so it isn't in the seconds.
+                    </li>
+                  )}
+                  <li>
+                    Skips: Herald of Everfrost's Eclipse of Fimbulwinter cancels one skull per tier; S.P.I.D.E.R. Monkey's Single Out deals the damage to the
+                    next skull and cancels it (not while a shield is up; its charge time isn't counted). One of each per tier here (game code, Bloons Wiki).
+                    {backInv !== undefined && ` Assumed here to include the ${backInv} s invulnerability; the wiki doesn't say.`}
+                  </li>
+                </ul>
+              </details>
+            </div>
+          )}
+          <p class="bs-note quiet">Elite T5 = {ratio}× Normal T5.</p>
+          <p class="bs-note quiet">
+            Co-op: boss health and shields {coopKeys.map((k) => `×${coop[k]}`).join(" / ")} for {coopKeys.join(" / ")} players (NK's server settings).
+          </p>
+          <p class="bs-note quiet">
+            Speed T{r.t}: {speedVal(modSpeed(tier.speed, mods))} — {speedCompare(modSpeed(tier.speed, mods), data.speed)}. Game units.
+          </p>
+        </Section>
+        <div class="bs-stack">
+          <Section
+            tone="crimson"
+            class="bs-plate bs-skulls-plate"
+            title={
+              <>
+                <Skull size={34} />
+                Skulls
+              </>
+            }
+            aside={`${elite ? "Elite" : "Normal"} T${r.t}`}
+          >
+            <BossBar type={r.type} name={boss.name} elite={elite} rows={rows.filter((x) => x.n)} triggers={tier.triggers} />
+            {tier.shield && (
+              <p class="bs-every">
+                <strong>{shieldLabel(tier.shield)}:</strong> <span class="num">{fmtInt(shHp(tier.shield))}</span> HP, up at spawn and rebuilt at every skull
+                {scaled && <small class="bs-base"> ({baseHp(tier.shield.health)})</small>}
+              </p>
+            )}
+            {same && anyFx && (
+              <p class="bs-every">
+                <strong>Every skull:</strong> <Effects list={fx[0]} />
+              </p>
+            )}
+            {common && (
+              <p class="bs-every">
+                <strong>
+                  Every skull
+                  {tier.skulls.length > 0 ? " and the last stretch" : ""}:
+                </strong>{" "}
+                <ToGo row={common.row} approx={common.approx} label={tier.shield ? shieldWord(tier.shield) : ""} />
+              </p>
+            )}
+            {!anyFx && tier.triggers.length === 0 && <p class="bs-note">Skull effects not listed in the game data.</p>}
+            {!common && (
+              <ol class={`bs-skull-list${hasImm ? " has-imm" : ""}${perSkullFx ? " has-fx" : ""}`}>
+                {rows.map((x, i) => (
+                  <li key={x.n} class={x.n ? undefined : "bs-end"}>
+                    <span class="bs-skull sm">{x.n ? <Skull size={24} /> : <span class="bs-ko" aria-hidden="true" />}</span>
+                    <span class="bs-sk-main">
+                      <span class="bs-sk-n">
+                        <strong>{x.n ? `Skull ${x.n}` : "Defeat"}</strong> · {mult(x.at)}
+                      </span>
+                      {!common && (
+                        <span class="bs-go">
+                          <ToGo row={x} label={tier.shield ? shieldWord(tier.shield) : ""} />
+                        </span>
                       )}
                     </span>
-                  )}
-                  {perSkullFx && (
-                    <span class="bs-do">
-                      {x.n > 0 && <Effects list={fx[i]} />}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
-        </Section>
+                    {hasImm && (
+                      <span class="bs-imm">
+                        {tier.immunity?.[i] && (
+                          <>
+                            <Spr family="boss" k={`immunity:${tier.immunity[i]}`} size={24} optional />
+                            Immune to {tier.immunity[i]}
+                          </>
+                        )}
+                      </span>
+                    )}
+                    {perSkullFx && <span class="bs-do">{x.n > 0 && <Effects list={fx[i]} />}</span>}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </Section>
           {active.length > 0 && (
             <Section
               tone="violet"
@@ -1014,62 +752,50 @@ function StatsBody(props: {
                 {active.map((l) => (
                   <li key={l.text}>
                     {l.text}
-                    {l.internal && (
-                      <small class="bs-int"> (internal name)</small>
-                    )}
+                    {l.internal && <small class="bs-int"> (internal name)</small>}
                   </li>
                 ))}
               </ul>
             </Section>
           )}
-        {spawns.length > 0 && (
-          <Section
-            tone="teal"
-            class="bs-plate bs-spawns-plate"
-            title={
-              <>
-                <Spr family="ui" k="BloonBoost" size={34} />
-                Spawns
-              </>
-            }
-          >
-            <ul class="bs-spawns">
-              {spawns.map(({ s, levels }) => {
-                const nm = spawnName(s);
-                const key =
-                  elite && hasArt("boss", `spawn:${s.key}:elite`)
-                    ? `spawn:${s.key}:elite`
-                    : `spawn:${s.key}`;
-                return (
-                  <li key={s.key} class="bs-spawn">
-                    <span class="bs-sprite">
-                      {hasArt("boss", key) ? (
-                        <Spr family="boss" k={key} size={48} name={nm} label />
-                      ) : (
-                        <span class="bs-chip">{nm}</span>
-                      )}
-                    </span>
-                    <span class="bs-spawn-b">
-                      <strong class="bs-spawn-n">{nm}</strong>
-                      <span class="bs-lv">
-                        {levels.map((l) => (
-                          <span key={l.lv} class={l.lv === r.t ? "on" : undefined}>
-                            <small>T{l.lv}</small>
-                            <b class="num">{fmtInt(l.health)}</b>
-                          </span>
-                        ))}
+          {spawns.length > 0 && (
+            <Section
+              tone="teal"
+              class="bs-plate bs-spawns-plate"
+              title={
+                <>
+                  <Spr family="ui" k="BloonBoost" size={34} />
+                  Spawns
+                </>
+              }
+            >
+              <ul class="bs-spawns">
+                {spawns.map(({ s, levels }) => {
+                  const nm = spawnName(s);
+                  const key = elite && hasArt("boss", `spawn:${s.key}:elite`) ? `spawn:${s.key}:elite` : `spawn:${s.key}`;
+                  return (
+                    <li key={s.key} class="bs-spawn">
+                      <span class="bs-sprite">
+                        {hasArt("boss", key) ? <Spr family="boss" k={key} size={48} name={nm} label /> : <span class="bs-chip">{nm}</span>}
                       </span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-            <p class="bs-note quiet">
-              HP of one, by the boss tier that spawns it.
-            </p>
-          </Section>
-        )}
-
+                      <span class="bs-spawn-b">
+                        <strong class="bs-spawn-n">{nm}</strong>
+                        <span class="bs-lv">
+                          {levels.map((l) => (
+                            <span key={l.lv} class={l.lv === r.t ? "on" : undefined}>
+                              <small>T{l.lv}</small>
+                              <b class="num">{fmtInt(l.health)}</b>
+                            </span>
+                          ))}
+                        </span>
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p class="bs-note quiet">HP of one, by the boss tier that spawns it.</p>
+            </Section>
+          )}
         </div>
 
         <details class="sec gp gp-blue gp-fold bs-plate wide bs-past-plate">
@@ -1106,9 +832,7 @@ function StatsBody(props: {
                 );
               }
               const e = x.live;
-              const mp = body<ChallengeDocument>(
-                bossMetaKey(e.id, "standard"),
-              )?.map;
+              const mp = body<ChallengeDocument>(bossMetaKey(e.id, "standard"))?.map;
               return (
                 <li key={e.id} class={e.id === opening?.id ? "on" : undefined}>
                   <A href={eventHref("boss", e.id)} class="bs-ev">
@@ -1145,27 +869,17 @@ function StatsBody(props: {
           {wiki > 0 && (all || pastAll.length <= PAST_SHOWN) && (
             <p class="bs-src quiet">
               Events older than this site's archive: from the{" "}
-              <a
-                href={BOSS_HISTORY_SOURCE}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={BOSS_HISTORY_SOURCE} target="_blank" rel="noopener noreferrer">
                 Bloons Wiki
               </a>{" "}
               (and the{" "}
-              <a
-                href={BOSS_HISTORY_FANDOM}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={BOSS_HISTORY_FANDOM} target="_blank" rel="noopener noreferrer">
                 old one
               </a>
               ), no longer on Ninja Kiwi's servers.
             </p>
           )}
-          {!peek(historyKey("boss")) && (
-            <p class="quiet">Loading older events…</p>
-          )}
+          {!peek(historyKey("boss")) && <p class="quiet">Loading older events…</p>}
         </details>
       </div>
 
@@ -1182,13 +896,9 @@ function StatsBody(props: {
           ))}
         </ul>
         <p class="bs-foot quiet">
-          From the game files, version {data.v}. Not in the game data: leak
-          damage, the round each tier appears. Stun
-          times are the game's values in seconds (unit confirmed from play).
-          Skull effects are the game's internal action names in plain words;
-          only counts, intervals and amounts the data states are shown. Times in
-          seconds; speed in the game's own units. Shields are up at spawn (from
-          play; the game data has no flag for it).
+          From the game files, version {data.v}. Not in the game data: leak damage, the round each tier appears. Stun times are the game's values in seconds
+          (unit confirmed from play). Skull effects are the game's internal action names in plain words; only counts, intervals and amounts the data states are
+          shown. Times in seconds; speed in the game's own units. Shields are up at spawn (from play; the game data has no flag for it).
         </p>
       </details>
     </div>

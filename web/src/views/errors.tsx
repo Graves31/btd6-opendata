@@ -90,7 +90,11 @@ export function errorKind(p: { status?: number; code?: string; message?: string 
     /with that ID exists|^invalid\b.*\bid\b|no such|not found/i.test(msg)
   )
     return "notfound";
-  if ((p.status ?? 0) >= 500 || /upstream|unavailable|timeout|internal|warming/.test(code) || /upstream|unavailable|internal error|warming up|timed? ?out/i.test(msg))
+  if (
+    (p.status ?? 0) >= 500 ||
+    /upstream|unavailable|timeout|internal|warming/.test(code) ||
+    /upstream|unavailable|internal error|warming up|timed? ?out/i.test(msg)
+  )
     return "upstream";
   return "other";
 }
@@ -134,8 +138,8 @@ export function ErrorPanel(p: { status?: number; message?: string; code?: string
       return (
         <Panel art={["bloon", "lead"]} kicker="Private" heading={heading} title="This profile can't be shown" actions={home}>
           <p>
-            That link isn't a public player ID. It may be a private Open Access Key (OAK) — those stay between you and Ninja Kiwi and never go
-            through this site. Open players from a leaderboard or a team page instead.
+            That link isn't a public player ID. It may be a private Open Access Key (OAK) — those stay between you and Ninja Kiwi and never go through this
+            site. Open players from a leaderboard or a team page instead.
           </p>
         </Panel>
       );
@@ -152,7 +156,8 @@ export function ErrorPanel(p: { status?: number; message?: string; code?: string
       return (
         <Panel
           art={["bloon", "ddt"]}
-          kicker="Unavailable" heading={heading}
+          kicker="Unavailable"
+          heading={heading}
           title="Ninja Kiwi's data service isn't answering"
           tone="warn"
           actions={
@@ -169,7 +174,8 @@ export function ErrorPanel(p: { status?: number; message?: string; code?: string
       return (
         <Panel
           art={["bloon", "black"]}
-          kicker="Unavailable" heading={heading}
+          kicker="Unavailable"
+          heading={heading}
           title="This couldn't be loaded"
           tone="warn"
           actions={

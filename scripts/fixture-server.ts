@@ -18,7 +18,12 @@ const origin = makeOrigin();
 function statsFixture(): string {
   const j = JSON.parse(readFileSync(new URL("../docs/api/stats-graphql.json", import.meta.url), "utf8"));
   const groups = Object.values(j.data.viewer.accounts[0]).flat() as { dimensions: { date: string } }[];
-  const last = Date.parse(groups.map((g) => g.dimensions.date).sort().at(-1)!);
+  const last = Date.parse(
+    groups
+      .map((g) => g.dimensions.date)
+      .sort()
+      .at(-1)!,
+  );
   const shift = Math.floor(Date.now() / 86_400_000) * 86_400_000 - last;
   for (const g of groups) g.dimensions.date = new Date(Date.parse(g.dimensions.date) + shift).toISOString().slice(0, 10);
   return JSON.stringify(j);

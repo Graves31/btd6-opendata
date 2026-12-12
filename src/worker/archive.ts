@@ -129,9 +129,7 @@ async function archiveRun(deps: Deps, budget: number, result: ArchiveResult): Pr
 }
 
 function enqueue(deps: Deps, key: string, kind: EventKind, eventId: string, now: number) {
-  return deps.db
-    .prepare("INSERT OR IGNORE INTO archive_queue (key, kind, event_id, added_at) VALUES (?, ?, ?, ?)")
-    .bind(key, kind, eventId, now);
+  return deps.db.prepare("INSERT OR IGNORE INTO archive_queue (key, kind, event_id, added_at) VALUES (?, ?, ?, ?)").bind(key, kind, eventId, now);
 }
 
 /** After fetching page 1 of a leaderboard, queue pages 2..maxPages. */

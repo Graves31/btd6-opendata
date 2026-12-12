@@ -31,7 +31,10 @@ const persist: Persist = {
     return all;
   },
   async save(batch) {
-    await setMany(batch.map((e) => [e.key, e]), idb);
+    await setMany(
+      batch.map((e) => [e.key, e]),
+      idb,
+    );
   },
 };
 
@@ -47,7 +50,7 @@ function warmImages(e: ClientEntry): void {
 
 export const store = new Store({ fetch: (u, i) => fetch(u, i), persist, onEntry: warmImages });
 
-const peekBody = <T,>(k: string): T | undefined => {
+const peekBody = <T>(k: string): T | undefined => {
   const e = store.peek(k);
   return e?.ok ? (e.data?.body as T) : undefined;
 };
@@ -170,7 +173,11 @@ export function routeCommitted(): void {
 function keepFocus(section?: Element | null): void {
   const a = document.activeElement;
   const lost = !a || a === document.body || !a.isConnected;
-  const target = section?.isConnected ? (section as HTMLElement) : lost ? (document.querySelector<HTMLElement>("main h1") ?? document.getElementById("main")) : null;
+  const target = section?.isConnected
+    ? (section as HTMLElement)
+    : lost
+      ? (document.querySelector<HTMLElement>("main h1") ?? document.getElementById("main"))
+      : null;
   if (!target) return;
   if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
   target.focus({ preventScroll: true });
@@ -229,11 +236,14 @@ const rowObserver = canObserve
         if (pending) continue;
         dwell.set(
           it.target,
-          setTimeout(() => {
-            dwell.delete(it.target);
-            const h = hrefOf.get(it.target);
-            if (h) void store.want(needsForHref(h)); // rows landing together still share one batch
-          }, hrefOf.get(it.target)?.startsWith("/challenge/") ? CARD_DWELL_MS : ROW_DWELL_MS),
+          setTimeout(
+            () => {
+              dwell.delete(it.target);
+              const h = hrefOf.get(it.target);
+              if (h) void store.want(needsForHref(h)); // rows landing together still share one batch
+            },
+            hrefOf.get(it.target)?.startsWith("/challenge/") ? CARD_DWELL_MS : ROW_DWELL_MS,
+          ),
         );
       }
     })

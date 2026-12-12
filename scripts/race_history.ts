@@ -39,7 +39,7 @@ function templates(t: string): Record<string, string>[] {
     let depth = 0;
     let j = i;
     for (; j < t.length; j++) {
-      if (t.startsWith("{{", j)) (depth++, j++);
+      if (t.startsWith("{{", j)) depth++, j++;
       else if (t.startsWith("}}", j) && (j++, --depth === 0)) break;
     }
     const body = t.slice(i + 2, j - 1);
@@ -54,9 +54,9 @@ function templates(t: string): Record<string, string>[] {
     };
     for (let k = 0; k < body.length; k++) {
       const two = body.slice(k, k + 2);
-      if (two === "{{" || two === "[[") (d++, (cur += two), k++);
-      else if (two === "}}" || two === "]]") (d--, (cur += two), k++);
-      else if (body[k] === "|" && d === 0) (put(cur), (cur = ""));
+      if (two === "{{" || two === "[[") d++, (cur += two), k++;
+      else if (two === "}}" || two === "]]") d--, (cur += two), k++;
+      else if (body[k] === "|" && d === 0) put(cur), (cur = "");
       else cur += body[k];
     }
     put(cur);
@@ -78,7 +78,14 @@ for (const title of titles) {
   for (const p of templates(j.parse.wikitext)) {
     const what = p.name ?? p.id ?? "?";
     if (!p.start || !p.end || !p.map || !p.name) throw new Error(`race ${what}: missing start/end/map/name`);
-    rows.push([p.name, mapId(p.map, what), instant(p.start), instant(p.end), ...(p.mode && p.mode !== "Standard" ? [p.mode] : p.difficulty && p.difficulty !== "Medium" ? [""] : []), ...(p.difficulty && p.difficulty !== "Medium" ? [p.difficulty] : [])]);
+    rows.push([
+      p.name,
+      mapId(p.map, what),
+      instant(p.start),
+      instant(p.end),
+      ...(p.mode && p.mode !== "Standard" ? [p.mode] : p.difficulty && p.difficulty !== "Medium" ? [""] : []),
+      ...(p.difficulty && p.difficulty !== "Medium" ? [p.difficulty] : []),
+    ]);
   }
   console.log(`${title}: ${rows.length} races so far`);
 }
@@ -86,14 +93,18 @@ for (const title of titles) {
 type Pt = { id: string; name: string; start: number; end: number; mapName?: string };
 let added = 0;
 for (let page = 1, pages = EVENT_LIST ? 1 : 0; page <= pages; page++) {
-  const j = (await (await fetch(`${EVENT_LIST}?page=${page}&limit=100&sortBy=start_time&order=asc`, { headers: { "user-agent": UA } })).json()) as { data: Pt[]; pagination: { total_pages: number } };
+  const j = (await (await fetch(`${EVENT_LIST}?page=${page}&limit=100&sortBy=start_time&order=asc`, { headers: { "user-agent": UA } })).json()) as {
+    data: Pt[];
+    pagination: { total_pages: number };
+  };
   pages = j.pagination.total_pages;
   await wait(1500);
   for (const p of j.data.filter((x) => x.start > 0)) {
     const hit = rows.find((x) => Math.abs(Date.parse(x[2]) - p.start) < 1.5 * 864e5);
     if (hit) {
       // Cross-check only (bloonswiki wins): same start, same map.
-      if (Math.abs(Date.parse(hit[2]) - p.start) > 6e4 || Math.abs(Date.parse(hit[3]) - p.end) > 6e4) console.log(`list time: ${p.name} list ${instant(String(p.start / 1000))} vs ${hit[2]}`);
+      if (Math.abs(Date.parse(hit[2]) - p.start) > 6e4 || Math.abs(Date.parse(hit[3]) - p.end) > 6e4)
+        console.log(`list time: ${p.name} list ${instant(String(p.start / 1000))} vs ${hit[2]}`);
       if (p.mapName && hit[1] !== p.mapName) console.log(`list map: ${p.name} list ${p.mapName} vs ${hit[1]}`);
       continue;
     }

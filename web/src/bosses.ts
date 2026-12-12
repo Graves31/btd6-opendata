@@ -192,7 +192,10 @@ export interface Effect {
 }
 /** "RockTimer" → "Rock timer" (CamelCase split into words). */
 export function words(name: string): string {
-  const s = name.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2").trim();
+  const s = name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .trim();
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
 }
 /** One action name in plain words; null for names that are only animation / sound / timers. */
@@ -215,7 +218,9 @@ export function bloonName(id: string): string {
 }
 /** "Spawns 30 Ceramic" from the SpawnBloons models of an action (count + bloon type only); null when it has none. */
 function spawnCounts(models: readonly ActionModel[] | undefined): string | null {
-  const parts = (models ?? []).filter((m) => m.model === "SpawnBloons" && typeof m.spawnCount === "number" && typeof m.bloonType === "string").map((m) => `${m.spawnCount} ${bloonName(m.bloonType as string)}`);
+  const parts = (models ?? [])
+    .filter((m) => m.model === "SpawnBloons" && typeof m.spawnCount === "number" && typeof m.bloonType === "string")
+    .map((m) => `${m.spawnCount} ${bloonName(m.bloonType as string)}`);
   return parts.length ? `Spawns ${parts.join(", ")}` : null;
 }
 /**
@@ -256,7 +261,10 @@ export function effects(names: readonly string[], ctx: FxCtx = {}): Effect[] {
 /** True when every skull runs the same effects (shown once as "Every skull: …"). */
 export function sameEffects(skulls: readonly BossAction[], ctx: FxCtx = {}): boolean {
   if (skulls.length < 2) return false;
-  const key = (s: BossAction) => effects(s.do, ctx).map((e) => e.text).join("|");
+  const key = (s: BossAction) =>
+    effects(s.do, ctx)
+      .map((e) => e.text)
+      .join("|");
   return skulls.every((s) => key(s) === key(skulls[0]));
 }
 
@@ -306,14 +314,22 @@ export function passiveLines(tier: Pick<BossTier, "passives" | "actions" | "noMo
     const doNames = Array.isArray(p.do) ? (p.do as unknown[]).filter((x): x is string => typeof x === "string") : [];
     if (p.kind === "everyHealth" && isNum(p.step)) {
       const fx = effects(doNames, ctx);
-      timers.push({ text: `Every ${+(p.step * 100).toFixed(2)}% of health lost${fx.length ? `: ${fx.map((e) => lc(e.text)).join(" · ")}` : ""}`, internal: fx.some((e) => e.internal) });
+      timers.push({
+        text: `Every ${+(p.step * 100).toFixed(2)}% of health lost${fx.length ? `: ${fx.map((e) => lc(e.text)).join(" · ")}` : ""}`,
+        internal: fx.some((e) => e.internal),
+      });
     } else if (p.kind === "timer" && isNum(p.seconds)) {
       const named = typeof p.name === "string" ? LYCH_TIMER[p.name] : undefined;
       const body = named ? { text: named + (isNum(p.first) ? `, first after ${sec(p.first)}` : ""), internal: false } : timerBody(doNames, tier.actions);
-      timers.push({ text: `Every ${sec(p.seconds)}${p.immediately === true ? ", also at spawn" : ""}${body.text ? `: ${body.text}` : ""}`, internal: body.internal });
+      timers.push({
+        text: `Every ${sec(p.seconds)}${p.immediately === true ? ", also at spawn" : ""}${body.text ? `: ${body.text}` : ""}`,
+        internal: body.internal,
+      });
     } else if (p.kind === "damageReduction" && isNum(p.amount)) {
       // game code (DamageReduction.GetModifiedDamage): no reduction while the bloon has armour, i.e. the shell is up
-      stats.push({ text: p.amount === 0 ? "No damage reduction" : `Takes ${+p.amount.toFixed(2)} less damage from every hit, once the Ceramic Armor Shell is broken` });
+      stats.push({
+        text: p.amount === 0 ? "No damage reduction" : `Takes ${+p.amount.toFixed(2)} less damage from every hit, once the Ceramic Armor Shell is broken`,
+      });
     } else if (p.kind === "speedBoost" && isNum(p.speedBoost)) {
       // game code (BuffBloonSpeed): spawned bloons get speed × speedBoost, dropped once they reach the boss
       timers.push({ text: `Slipstream: Bloons move ${+p.speedBoost.toFixed(2)}× faster until they reach Vortex` });
@@ -432,9 +448,11 @@ export function killTime(tier: Pick<BossTier, "skulls" | "passives" | "actions">
         if (m.model === "SetInvulnerable" && m.set === false) return { t, dash };
         const then = Array.isArray(m.then) ? (m.then as string[]) : [];
         const r =
-          m.model === "WaitForSeconds" && isNum(m.delayTime) ? off(then, t + m.delayTime, dash, seen)
-          : m.model === "DashForwards" ? off(then, t, true, seen)
-          : null;
+          m.model === "WaitForSeconds" && isNum(m.delayTime)
+            ? off(then, t + m.delayTime, dash, seen)
+            : m.model === "DashForwards"
+              ? off(then, t, true, seen)
+              : null;
         if (r) return r;
       }
     }
@@ -461,14 +479,19 @@ export function killParts(k: KillTime): string[] {
   const n = k.skulls.length;
   const same = k.skulls.every((x) => x === k.skulls[0]);
   const skulls =
-    n === 0 ? "no skulls left"
-    : k.skulls.every((x) => x === 0) ? `${n} skull${n > 1 ? "s" : ""}, no invulnerable time`
-    : same ? `${n} skull${n > 1 ? "s" : ""} × ${sec(k.skulls[0])} invulnerable`
-    : `skulls ${k.skulls.map(sec).join(" + ")} invulnerable`;
+    n === 0
+      ? "no skulls left"
+      : k.skulls.every((x) => x === 0)
+        ? `${n} skull${n > 1 ? "s" : ""}, no invulnerable time`
+        : same
+          ? `${n} skull${n > 1 ? "s" : ""} × ${sec(k.skulls[0])} invulnerable`
+          : `skulls ${k.skulls.map(sec).join(" + ")} invulnerable`;
   return [`Entrance ${sec(k.spawn)}`, skulls, `Defeat animation ${sec(k.death)}`];
 }
 /** Phayze: the share of the path one warp covers (DashForwards.dashDistance), or undefined. */
 export function warpShare(tier: Pick<BossTier, "actions">): number | undefined {
-  const d = Object.values(tier.actions ?? {}).flat().find((m) => m.model === "DashForwards")?.dashDistance;
+  const d = Object.values(tier.actions ?? {})
+    .flat()
+    .find((m) => m.model === "DashForwards")?.dashDistance;
   return isNum(d) ? d : undefined;
 }

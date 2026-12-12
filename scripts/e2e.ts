@@ -93,7 +93,12 @@ function trackApi(page: Page) {
   page.on("requestfailed", done);
   return {
     log,
-    open: { get size() { return open.size; }, [Symbol.iterator]: () => open.values() },
+    open: {
+      get size() {
+        return open.size;
+      },
+      [Symbol.iterator]: () => open.values(),
+    },
     // "Done reading": no API request open for quietMs AND the app's store has nothing queued or in flight
     // (a prefetch can be scheduled by an IntersectionObserver callback after the network went quiet).
     quiet: (quietMs = 600) =>
@@ -194,7 +199,11 @@ async function shoot(page: Page, name: string) {
   await settleSprites(page);
   await page.screenshot({ path: join(SHOTS, `${name}.png`) });
   // Full page too, with lazy images below the fold loaded.
-  await page.evaluate(() => document.querySelectorAll("img[loading=lazy]").forEach((i) => { (i as HTMLImageElement).loading = "eager"; }));
+  await page.evaluate(() =>
+    document.querySelectorAll("img[loading=lazy]").forEach((i) => {
+      (i as HTMLImageElement).loading = "eager";
+    }),
+  );
   await settleImages(page);
   await page.screenshot({ path: join(SHOTS, `${name}-full.png`), fullPage: true });
 }
@@ -220,13 +229,19 @@ async function main() {
     if (!existsSync(join(root, ASSETS, "index.html"))) throw new Error(`run \`npm run build\` first (no ${ASSETS}/index.html)`);
     execSync(`npx wrangler d1 migrations apply btd6-opendata --local --persist-to ${STATE}`, { cwd: root, stdio: "ignore" });
     start(`node scripts/fixture-server.ts ${ORIGIN_PORT}`);
-    start(`npx wrangler dev --local --port ${PORT} --assets ${ASSETS} --persist-to ${STATE} --test-scheduled --var NK_BASE:http://127.0.0.1:${ORIGIN_PORT} --var CF_ANALYTICS_TOKEN:e2e-token --var STATS_GRAPHQL_URL:http://127.0.0.1:${ORIGIN_PORT}/stats-graphql --var DISCORD_WEBHOOK_URL:http://127.0.0.1:${ORIGIN_PORT}/discord-webhook`);
+    start(
+      `npx wrangler dev --local --port ${PORT} --assets ${ASSETS} --persist-to ${STATE} --test-scheduled --var NK_BASE:http://127.0.0.1:${ORIGIN_PORT} --var CF_ANALYTICS_TOKEN:e2e-token --var STATS_GRAPHQL_URL:http://127.0.0.1:${ORIGIN_PORT}/stats-graphql --var DISCORD_WEBHOOK_URL:http://127.0.0.1:${ORIGIN_PORT}/discord-webhook`,
+    );
     await until(async () => (await fetch(`${BASE}/api/health`)).ok, "wrangler dev");
     await fetch(`${BASE}/cdn-cgi/local/scheduled?cron=*+*+*+*+*`);
   }
   await until(async () => (await fetch(`${BASE}/api/now`)).ok, "hot bundle");
 
-  const browser = await puppeteer.launch({ executablePath: exe, headless: true, args: ["--no-first-run", "--host-resolver-rules=MAP *.cloudflareinsights.com ~NOTFOUND, MAP cloudflareinsights.com ~NOTFOUND"] });
+  const browser = await puppeteer.launch({
+    executablePath: exe,
+    headless: true,
+    args: ["--no-first-run", "--host-resolver-rules=MAP *.cloudflareinsights.com ~NOTFOUND, MAP cloudflareinsights.com ~NOTFOUND"],
+  });
   const results: { step: string; renderMs: number; paintMs: number; cached: boolean; prefetchCalls: number; note?: string }[] = [];
   const problems: string[] = [];
   const pages: Record<string, string> = {};
@@ -248,7 +263,11 @@ async function main() {
       cdp.on("Fetch.requestPaused", (ev) => {
         const path = new URL(ev.request.url).pathname;
         nkSeen.push(path);
-        const file = path.startsWith("/btd6/save/") ? "btd6__save__sample.json" : path.startsWith("/btd6/users/") ? "btd6__users__9ce915df8b92f0ac18138b4e5976e77fca0d19b49b46dd6d.json" : "";
+        const file = path.startsWith("/btd6/save/")
+          ? "btd6__save__sample.json"
+          : path.startsWith("/btd6/users/")
+            ? "btd6__users__9ce915df8b92f0ac18138b4e5976e77fca0d19b49b46dd6d.json"
+            : "";
         void cdp.send("Fetch.fulfillRequest", {
           requestId: ev.requestId,
           responseCode: file ? 200 : 404,
@@ -299,7 +318,8 @@ async function main() {
       // A smooth scroll the page started earlier (CT map: picking a relic scrolls the map into view) may still
       // be moving the link; clicking at the old spot misses it. Wait until it holds still.
       await el!.evaluate(async (e) => {
-        let last = NaN, still = 0;
+        let last = NaN,
+          still = 0;
         for (let i = 0; i < 100 && still < 5; i++) {
           await new Promise((r) => requestAnimationFrame(() => r(0)));
           const y = e.getBoundingClientRect().top;
@@ -318,7 +338,8 @@ async function main() {
         const d = (window as any).__debug;
         if (!d) return [];
         const store = d.store();
-        return d.needsForHref(h)
+        return d
+          .needsForHref(h)
           .filter((k: string) => !store.peek(k))
           .map((k: string) => {
             const ls = store.loadState(k) as { retryAt: number; busy: boolean };
@@ -360,13 +381,15 @@ async function main() {
     const home = () => step("→ Home", 'header nav a[href="/"]');
 
     await step("Now → Bosses", 'header nav a[href="/bosses"]', "events");
-    if ((await page.evaluate(() => document.querySelectorAll(".bs-strip a[href^='/bosses/']").length)) !== 7) problems.push("/bosses: the 7-portrait boss stats strip is missing");
+    if ((await page.evaluate(() => document.querySelectorAll(".bs-strip a[href^='/bosses/']").length)) !== 7)
+      problems.push("/bosses: the 7-portrait boss stats strip is missing");
     await step("Bosses → newest boss", "ul.events li:first-child a[href^='/boss/']", "boss");
     const backText = () => page.evaluate(() => document.querySelector("main .backlink")?.textContent?.trim() ?? "");
     if (!/Boss events/.test(await backText())) problems.push(`boss page from the list: no "‹ Boss events" back link (${await backText()})`);
     // The boss stats page, opened from the event page's link (data file + lists + the event's ruleset prefetched).
     await step("Boss → boss stats", "a.bs-link[href^='/bosses/']", "bossstats");
-    if (!(await has(".bs-tiers .bs-tier")) || !(await has(".hb-stage .hb-skull")) || !((await has(".bs-skull-list li")) || (await has(".bs-every")))) problems.push("boss stats: tiers / skull bar / skull stretches missing");
+    if (!(await has(".bs-tiers .bs-tier")) || !(await has(".hb-stage .hb-skull")) || !((await has(".bs-skull-list li")) || (await has(".bs-every"))))
+      problems.push("boss stats: tiers / skull bar / skull stretches missing");
     await step("Boss stats → back to the event", "a.backlink");
     if (!(await here()).startsWith("/boss/")) problems.push(`boss stats back link went to ${await here()}`);
     // The rules' "Max paragons" row links to the paragon calculator (no data to fetch: opens from memory). Live, the
@@ -375,17 +398,21 @@ async function main() {
       await step("Boss rules → Paragon calculator", "a.pg-rlink[href^='/tools/paragon']");
       if (!(await has(".pg-picker")) || !(await has(".pg-res"))) problems.push("boss → paragon calculator: page didn't render");
       await page.goBack();
-      await page.waitForFunction(() => location.pathname.startsWith("/boss/"), { timeout: 3000 }).catch(() => problems.push("paragon calculator: Back didn't return to the boss"));
+      await page
+        .waitForFunction(() => location.pathname.startsWith("/boss/"), { timeout: 3000 })
+        .catch(() => problems.push("paragon calculator: Back didn't return to the boss"));
     } else console.log("  (live: the newest boss allows no paragons; paragon link step skipped)");
     const backBefore = await backText();
     await step("Boss → Elite tab", "nav.tabs a.tab[href*='d=elite']");
-    if (!backBefore || (await backText()) !== backBefore) problems.push(`boss Elite tab: the back link didn't survive the tab switch ("${backBefore}" → "${await backText()}")`);
+    if (!backBefore || (await backText()) !== backBefore)
+      problems.push(`boss Elite tab: the back link didn't survive the tab switch ("${backBefore}" → "${await backText()}")`);
     // The rules' "Round set" row links to the round visualizer with the event applied (set file prefetched).
     await step("Boss rules → See rounds", "a.rs-link[href^='/tools/rounds']");
     if (!(await here()).includes("view=round") || !(await has(".rv-card.focus .rv-lane"))) problems.push("See rounds: didn't land on the focused round view");
     const r0 = await page.evaluate(() => new URLSearchParams(location.search).get("r"));
     await step("Focused round → next round", ".rv-card.focus button.rv-next", "rounds");
-    if ((await page.evaluate(() => new URLSearchParams(location.search).get("r"))) !== String(Number(r0) + 1)) problems.push("focused view: › didn't step to the next round");
+    if ((await page.evaluate(() => new URLSearchParams(location.search).get("r"))) !== String(Number(r0) + 1))
+      problems.push("focused view: › didn't step to the next round");
     await step("Rounds → back to the boss", "a.rv-back");
     if (!(await here()).startsWith("/boss/")) problems.push(`rounds back link went to ${await here()}`);
     const two = await step("Elite → 2 players", "nav.tabs a.tab[href*='n=2']");
@@ -500,7 +527,9 @@ async function main() {
     if ((await page.evaluate(() => document.querySelectorAll(".fm-b img").length)) !== 18) problems.push("farming: want 18 bananas on the spawn chart");
     // Picking a round puts its seconds on the chart (the default round set is prefetched with the page).
     await page.click(".fm-any");
-    await page.waitForFunction(() => location.search.includes("r=1") && document.querySelectorAll(".fm-b i").length === 18, { timeout: 3000 }).catch(() => problems.push("farming: round 1 didn't put seconds on the chart"));
+    await page
+      .waitForFunction(() => location.search.includes("r=1") && document.querySelectorAll(".fm-b i").length === 18, { timeout: 3000 })
+      .catch(() => problems.push("farming: round 1 didn't put seconds on the chart"));
     pages["farming-round"] = await here();
     await shoot(page, "desktop-farming-round");
 
@@ -510,20 +539,34 @@ async function main() {
     const bankAns = await page.$eval(".bk-big .v", (el) => el.textContent).catch(() => "");
     if (bankAns !== "42") problems.push(`bank planner: default answer reads "${bankAns}", want round 42`);
     await page.click(".bk-mode .tab:last-child");
-    await page.waitForFunction(() => location.search.includes("m=dep") && document.querySelectorAll(".bk-ladder tbody tr").length > 0 && /\$/.test(document.querySelector(".bk-big .v")?.textContent ?? ""), { timeout: 3000 }).catch(() => problems.push("bank planner: Deposit planner shows no amount / ladder"));
+    await page
+      .waitForFunction(
+        () =>
+          location.search.includes("m=dep") &&
+          document.querySelectorAll(".bk-ladder tbody tr").length > 0 &&
+          /\$/.test(document.querySelector(".bk-big .v")?.textContent ?? ""),
+        { timeout: 3000 },
+      )
+      .catch(() => problems.push("bank planner: Deposit planner shows no amount / ladder"));
     pages["bank-planner-deposit"] = await here();
     await shoot(page, "desktop-bank-planner-deposit");
 
     // Tools → Hero XP planner: default answer is a placement round; the T1 chip rewrites the URL in place.
     await toolsMenu();
     await step("Tools menu → Hero XP planner", "#tools-dd a[href='/tools/hero-xp']", "hero-xp");
-    if (!/^\d+$/.test(await page.$eval(".bk-big .v", (el) => el.textContent ?? "").catch(() => ""))) problems.push("hero xp: default answer is not a placement round");
-    if ((await page.$$(".hx-track .hx-t")).length !== 20 || (await page.$$(".hx-lv")).length !== 20 || !(await has(".hx-win tbody tr"))) problems.push("hero xp: level track / details / window rows missing");
+    if (!/^\d+$/.test(await page.$eval(".bk-big .v", (el) => el.textContent ?? "").catch(() => "")))
+      problems.push("hero xp: default answer is not a placement round");
+    if ((await page.$$(".hx-track .hx-t")).length !== 20 || (await page.$$(".hx-lv")).length !== 20 || !(await has(".hx-win tbody tr")))
+      problems.push("hero xp: level track / details / window rows missing");
     await page.click(".hx-tiers .bk-chip");
-    await page.waitForFunction(() => location.search.includes("r=40"), { timeout: 3000 }).catch(() => problems.push(`hero xp: tier chip didn't update the URL (${page.url()})`));
+    await page
+      .waitForFunction(() => location.search.includes("r=40"), { timeout: 3000 })
+      .catch(() => problems.push(`hero xp: tier chip didn't update the URL (${page.url()})`));
     // "Placed on round" mode: only the timeline, from the round the goal mode was showing.
     await page.click(".hx-mode .bk-chip:last-child");
-    await page.waitForFunction(() => location.search.includes("mode=placed") && !document.querySelector(".hx-win"), { timeout: 3000 }).catch(() => problems.push(`hero xp: placed mode didn't switch (${page.url()})`));
+    await page
+      .waitForFunction(() => location.search.includes("mode=placed") && !document.querySelector(".hx-win"), { timeout: 3000 })
+      .catch(() => problems.push(`hero xp: placed mode didn't switch (${page.url()})`));
     if ((await page.$$(".hx-track .hx-t")).length !== 20) problems.push("hero xp: placed mode has no level track");
 
     // Tools → Paragon calculator: the URL is the state; changing an input rewrites it in place (no new history entry).
@@ -536,10 +579,15 @@ async function main() {
     await new Promise((r) => setTimeout(r, 150));
     await page.keyboard.type("3");
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => location.search.includes("to=3"), { timeout: 3000 }).catch(() => problems.push(`paragon: totems input didn't update the URL (${location.search})`));
+    await page
+      .waitForFunction(() => location.search.includes("to=3"), { timeout: 3000 })
+      .catch(() => problems.push(`paragon: totems input didn't update the URL (${location.search})`));
     if ((await page.evaluate(() => history.length)) !== hist) problems.push("paragon: an input change added a history entry");
     // A fast drag right then all the way left must end at 0 (the release used to drop the last move).
-    const bar = await page.$eval("#pg-cash ~ .pg-range", (el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y + r.height / 2, w: r.width }; });
+    const bar = await page.$eval("#pg-cash ~ .pg-range", (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y + r.height / 2, w: r.width };
+    });
     await page.mouse.move(bar.x + 2, bar.y);
     await page.mouse.down();
     await page.mouse.move(bar.x + bar.w - 2, bar.y, { steps: 4 });
@@ -549,9 +597,12 @@ async function main() {
     await new Promise((r) => setTimeout(r, 400));
     const slid = await page.evaluate(() => [new URLSearchParams(location.search).get("c"), (document.getElementById("pg-cash") as HTMLInputElement).value]);
     if (slid[0] !== null || slid[1] !== "0") problems.push(`paragon: slider dragged to the left ended at c=${slid[0]}, field ${slid[1]}`);
-    if ((await page.evaluate(() => document.querySelector(".pg-res .stat-v")?.textContent ?? "")) === "1") problems.push("paragon: degree didn't move after 3 totems");
+    if ((await page.evaluate(() => document.querySelector(".pg-res .stat-v")?.textContent ?? "")) === "1")
+      problems.push("paragon: degree didn't move after 3 totems");
     await page.click(".pg-tile[data-k='BombShooter']");
-    await page.waitForFunction(() => location.search.includes("p=bomb"), { timeout: 3000 }).catch(() => problems.push("paragon: picking a tower didn't update the URL"));
+    await page
+      .waitForFunction(() => location.search.includes("p=bomb"), { timeout: 3000 })
+      .catch(() => problems.push("paragon: picking a tower didn't update the URL"));
     await shoot(page, "desktop-paragon-set");
     await api.quiet();
     pages["paragon-set"] = "/tools/paragon?p=dart&d=h&c=85000000&to=2&x=1&adv=1&b=1&po=4500000";
@@ -576,10 +627,17 @@ async function main() {
       await page.waitForSelector(".my-tiles .my-tile", { timeout: 8000 }).catch(() => problems.push("me: no stats after entering a key"));
     };
     await enterKey();
-    for (const [sel, what] of [[".my-medals li", "medal"], [".my-instas > li", "insta"], [".my-xp li", "tower XP"], [".my-hs > li", "hero"], [".my-powers li", "power"]] as const) {
+    for (const [sel, what] of [
+      [".my-medals li", "medal"],
+      [".my-instas > li", "insta"],
+      [".my-xp li", "tower XP"],
+      [".my-hs > li", "hero"],
+      [".my-powers li", "power"],
+    ] as const) {
       if (!(await has(sel))) problems.push(`me: no ${what} rows`);
     }
-    if (nkSeen.length < 2 || nkSeen.some((p) => !/^\/btd6\/(save|users)\/oak_e2etest0000$/.test(p))) problems.push(`me: unexpected NK requests: ${nkSeen.join(", ")}`);
+    if (nkSeen.length < 2 || nkSeen.some((p) => !/^\/btd6\/(save|users)\/oak_e2etest0000$/.test(p)))
+      problems.push(`me: unexpected NK requests: ${nkSeen.join(", ")}`);
     if (!(await page.evaluate(() => document.querySelector("main")?.textContent?.includes("Updated")))) problems.push("me: no 'Updated … ago' line");
     await shoot(page, "desktop-me");
     // Missing lists open one shared panel under the picked card's row: a medal's missing maps, a tower's crosspath grid.
@@ -658,7 +716,10 @@ async function main() {
       // Filters: tap today's bar → the lists cover that day only (the fixture's "/" has 95 of its 190 views today);
       // tap a page → the chart follows it.
       await page.click("svg.st-chart g.st-day:last-of-type").catch(() => problems.push(`stats ${label}: no day to tap`));
-      const today = await page.evaluate(() => [document.querySelector(".st-sum")?.textContent ?? "", document.querySelector(".st-rank .st-n")?.textContent ?? ""]);
+      const today = await page.evaluate(() => [
+        document.querySelector(".st-sum")?.textContent ?? "",
+        document.querySelector(".st-rank .st-n")?.textContent ?? "",
+      ]);
       if (/Last 30/.test(today[0]) || today[1] !== "95") problems.push(`stats ${label}: tapping a day didn't filter the lists (${today.join(" / ")})`);
       await page.click(".st-rank button").catch(() => {});
       if (!(await has(".st-head .st-for"))) problems.push(`stats ${label}: picking a page didn't filter the chart`);
@@ -684,12 +745,16 @@ async function main() {
       await load("/bosses");
       await page.waitForSelector(".bo-btn");
       await page.$eval(".bo-btn", (el) => (el as HTMLElement).click());
-      if ((await page.evaluate(() => document.querySelectorAll(".bo.open .bo-ring li a[href^='/bosses/']").length)) !== 7) problems.push(`${label} /bosses: boss order doesn't open onto 7 bosses`);
+      if ((await page.evaluate(() => document.querySelectorAll(".bo.open .bo-ring li a[href^='/bosses/']").length)) !== 7)
+        problems.push(`${label} /bosses: boss order doesn't open onto 7 bosses`);
       const boOverflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (boOverflow > 0) problems.push(`${label} boss order: page scrolls sideways by ${boOverflow}px`);
       await settleImages(page);
       await page.screenshot({ path: join(SHOTS, `${label}-boss-order.png`) });
-      for (const [kind, path] of [["boss", "/bosses"], ["race", "/races"]] as const) {
+      for (const [kind, path] of [
+        ["boss", "/bosses"],
+        ["race", "/races"],
+      ] as const) {
         await load(path);
         await page.waitForSelector("details.hist");
         await api.quiet();
@@ -703,7 +768,8 @@ async function main() {
         if (!(await has("details.hist .hist-y"))) problems.push(`${label} ${kind} history: no year headers`);
         if (kind === "boss") {
           await page.$eval("details.hist .hist-chips button:nth-child(2)", (el) => (el as HTMLElement).click());
-          if (!(await has("details.hist .hist-chips button[aria-pressed=true]:not(:first-child)"))) problems.push(`${label} boss history: a boss chip does not press`);
+          if (!(await has("details.hist .hist-chips button[aria-pressed=true]:not(:first-child)")))
+            problems.push(`${label} boss history: a boss chip does not press`);
           await page.$eval("details.hist .hist-chips button", (el) => (el as HTMLElement).click());
         }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -747,10 +813,13 @@ async function main() {
       await page.$eval("details.hist .hist-top", (el) => (el as HTMLElement).click());
       if (await has("details.hist[open]")) problems.push(`${label} history: "Back to top of history" leaves the fold open`);
       await page
-        .waitForFunction(() => {
-          const r = document.querySelector("details.hist > summary")!.getBoundingClientRect();
-          return r.top >= 0 && r.bottom <= innerHeight;
-        }, { timeout: 5_000 })
+        .waitForFunction(
+          () => {
+            const r = document.querySelector("details.hist > summary")!.getBoundingClientRect();
+            return r.top >= 0 && r.bottom <= innerHeight;
+          },
+          { timeout: 5_000 },
+        )
         .catch(() => problems.push(`${label} history: the summary is not in view after "Back to top of history"`));
     };
     await history("desktop");
@@ -779,7 +848,10 @@ async function main() {
       const unswept = [...new Set(all)].filter((n) => !swept.has(n as never) && !(REMOTE && n === "stats"));
       if (unswept.length) problems.push(`layout sweep: no page for route(s) ${unswept.join(", ")}: add one to pages in e2e.ts`);
     }
-    for (const [w, h] of [[390, 844], [360, 740]] as const) {
+    for (const [w, h] of [
+      [390, 844],
+      [360, 740],
+    ] as const) {
       await page.setViewport({ width: w, height: h, isMobile: true, hasTouch: true });
       for (const [name, path] of Object.entries(pages)) {
         await load(path);
@@ -802,7 +874,9 @@ async function main() {
     };
     if (!(await planted('<div style="overflow:hidden;width:520px"><span style="white-space:nowrap">Wed 16 Sept, 00:00 → Wed 23 Sept, 00:00 CEST</span></div>')))
       problems.push("layout sweep: missed a clipped timestamp running off a 360 px screen");
-    const ell = await planted('<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:200px">CHEESINGTHEALG0RITHMCHEESINGTHEALG0RITHM</div>');
+    const ell = await planted(
+      '<div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:200px">CHEESINGTHEALG0RITHMCHEESINGTHEALG0RITHM</div>',
+    );
     if (ell) problems.push(`layout sweep: flagged an ellipsis inside the screen: ${ell}`);
     await page.setViewport({ width: 390, height: 844, isMobile: true, hasTouch: true });
 
@@ -815,12 +889,16 @@ async function main() {
       const y0 = await page.evaluate(() => window.scrollY);
       const rowLink = await page.$("ol.rv-list li.rv-row:nth-child(20) a.rv-rb");
       await rowLink?.tap();
-      await page.waitForFunction(() => location.search.includes("view=round"), { timeout: 3000 }).catch(() => problems.push("phone: row tap didn't open the round view"));
+      await page
+        .waitForFunction(() => location.search.includes("view=round"), { timeout: 3000 })
+        .catch(() => problems.push("phone: row tap didn't open the round view"));
       const sticky = await page.evaluate(() => document.querySelector(".rv-sticky")?.getBoundingClientRect().height ?? 0);
       if (sticky > 64) problems.push(`phone: pinned bar is ${Math.round(sticky)} px (max 64)`);
       await shoot(page, "mobile-round-view");
       await page.goBack();
-      await page.waitForFunction(() => !location.search.includes("view=round"), { timeout: 3000 }).catch(() => problems.push("phone: Back didn't return to the list"));
+      await page
+        .waitForFunction(() => !location.search.includes("view=round"), { timeout: 3000 })
+        .catch(() => problems.push("phone: Back didn't return to the list"));
       await new Promise((r) => setTimeout(r, 300));
       const y1 = await page.evaluate(() => window.scrollY);
       if (Math.abs(y1 - y0) > 4) problems.push(`phone: Back restored scrollY ${y1}, was ${y0}`);
@@ -841,21 +919,40 @@ async function main() {
     if (!REMOTE) await statsCheck("mobile");
 
     // Phone navigation: no sideways scroll, bottom bar + "More" sheet (390 and 360 px).
-    for (const [w, h] of [[390, 800], [360, 740]] as const) {
+    for (const [w, h] of [
+      [390, 800],
+      [360, 740],
+    ] as const) {
       await page.setViewport({ width: w, height: h, isMobile: true, hasTouch: true });
       await load("/races");
       await page.waitForSelector(".bar");
       await api.quiet();
       const tag = `phone nav ${w}px`;
       if ((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) > 0) problems.push(`${tag}: page scrolls sideways`);
-      if (!(await page.evaluate(() => { const b = document.querySelector(".bar")?.getBoundingClientRect(); return !!b && b.width > 0 && Math.round(b.bottom) === innerHeight; }))) problems.push(`${tag}: bottom bar not visible at the bottom`);
-      if ((await page.$$eval("nav[aria-label=Sections]", (n) => n.filter((e) => (e as HTMLElement).offsetParent !== null || getComputedStyle(e).position === "fixed").length)) !== 1) problems.push(`${tag}: not exactly one visible Sections landmark`);
+      if (
+        !(await page.evaluate(() => {
+          const b = document.querySelector(".bar")?.getBoundingClientRect();
+          return !!b && b.width > 0 && Math.round(b.bottom) === innerHeight;
+        }))
+      )
+        problems.push(`${tag}: bottom bar not visible at the bottom`);
+      if (
+        (await page.$$eval(
+          "nav[aria-label=Sections]",
+          (n) => n.filter((e) => (e as HTMLElement).offsetParent !== null || getComputedStyle(e).position === "fixed").length,
+        )) !== 1
+      )
+        problems.push(`${tag}: not exactly one visible Sections landmark`);
       if (!(await has('.bar a[href="/races"][aria-current="page"]'))) problems.push(`${tag}: Races has no aria-current on /races`);
       // Two sheets: "More" (the other sections) and Tools (the hub and every tool).
       const openSheet = async (id: string) => {
         await page.tap(`.bar button[aria-controls="${id}"]`);
-        await page.waitForSelector(`.bar button[aria-controls="${id}"][aria-expanded="true"]`, { timeout: 5000 }).catch(() => problems.push(`${tag}: ${id} didn't open`));
-        await page.waitForFunction((id) => document.activeElement?.closest(`#${id}`), { timeout: 2000 }, id).catch(() => problems.push(`${tag}: opening ${id} didn't focus its first link`));
+        await page
+          .waitForSelector(`.bar button[aria-controls="${id}"][aria-expanded="true"]`, { timeout: 5000 })
+          .catch(() => problems.push(`${tag}: ${id} didn't open`));
+        await page
+          .waitForFunction((id) => document.activeElement?.closest(`#${id}`), { timeout: 2000 }, id)
+          .catch(() => problems.push(`${tag}: opening ${id} didn't focus its first link`));
       };
       const sheetOpen = () => has('.bar button[aria-expanded="true"]');
       await openSheet("more-sheet");
@@ -889,8 +986,16 @@ async function main() {
       const bad = await offscreen(page);
       if (bad) problems.push(`1280 px ${name}: ${bad}`);
       const low: string[] = await page.evaluate(() => {
-        const rgb = (s: string) => (s.match(/rgba?\(([^)]+)\)/) || [])[1]?.split(/[ ,/]+/).filter(Boolean).map(Number);
-        const lum = (c: number[]) => c.slice(0, 3).map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const rgb = (s: string) =>
+          (s.match(/rgba?\(([^)]+)\)/) || [])[1]
+            ?.split(/[ ,/]+/)
+            .filter(Boolean)
+            .map(Number);
+        const lum = (c: number[]) =>
+          c
+            .slice(0, 3)
+            .map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+            .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
         const bgOf = (el: Element | null) => {
           for (let e = el; e; e = e.parentElement) {
             const cs = getComputedStyle(e);
@@ -907,10 +1012,12 @@ async function main() {
           const cs = getComputedStyle(el);
           if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.5 || !el.getClientRects().length) continue;
           if (parseFloat(cs.webkitTextStrokeWidth) > 0 || (cs.textShadow.match(/rgb/g) ?? []).length >= 4) continue;
-          const fg = rgb(cs.color), bg = bgOf(el);
+          const fg = rgb(cs.color),
+            bg = bgOf(el);
           if (!fg || !bg) continue;
           const [a, b] = [lum(fg), lum(bg)];
-          if ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < 3) out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join(".")} "${el.textContent!.trim().slice(0, 24)}"`);
+          if ((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) < 3)
+            out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join(".")} "${el.textContent!.trim().slice(0, 24)}"`);
         }
         return [...new Set(out)].slice(0, 5);
       });

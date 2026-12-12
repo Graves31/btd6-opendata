@@ -94,9 +94,7 @@ export function upsertEventStmts(db: D1Like, kind: EventKind, items: ListItem[])
  * or the archive keeps a ghost with no rules. `ids` = NK's current list, which always holds every upcoming event.
  */
 export function dropPulledStmt(db: D1Like, kind: EventKind, ids: string[], now: number) {
-  return db
-    .prepare("DELETE FROM events WHERE kind = ? AND start_at > ? AND id NOT IN (SELECT value FROM json_each(?))")
-    .bind(kind, now, JSON.stringify(ids));
+  return db.prepare("DELETE FROM events WHERE kind = ? AND start_at > ? AND id NOT IN (SELECT value FROM json_each(?))").bind(kind, now, JSON.stringify(ids));
 }
 
 /**
@@ -106,9 +104,7 @@ export function dropPulledStmt(db: D1Like, kind: EventKind, ids: string[], now: 
  */
 export async function listHistoryJson(db: D1Like, kind: EventKind, before: number, limit: number): Promise<string> {
   const { results } = await db
-    .prepare(
-      "SELECT data, archive_state FROM events WHERE kind = ? AND start_at < ? ORDER BY start_at DESC LIMIT ?",
-    )
+    .prepare("SELECT data, archive_state FROM events WHERE kind = ? AND start_at < ? ORDER BY start_at DESC LIMIT ?")
     .bind(kind, before, limit)
     .all<{ data: string; archive_state: number }>();
   const items = results.map((r) => {

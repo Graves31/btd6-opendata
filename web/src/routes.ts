@@ -123,7 +123,21 @@ export interface HeroXpRoute {
   /** placement round the timeline shows (undefined = the plan's latest, or `first` when placed) */
   at?: number;
 }
-export const HERO_XP_DEFAULT = { mode: "goal", hero: "Geraldo", level: 20, round: 100, map: 0, edu: true, taught: true, mts: true, emp: true, boost: 0, en: 0, n: 1, first: 1 } as const;
+export const HERO_XP_DEFAULT = {
+  mode: "goal",
+  hero: "Geraldo",
+  level: 20,
+  round: 100,
+  map: 0,
+  edu: true,
+  taught: true,
+  mts: true,
+  emp: true,
+  boost: 0,
+  en: 0,
+  n: 1,
+  first: 1,
+} as const;
 const HERO_MK = ["edu", "taught", "mts", "emp"] as const;
 
 function parseHeroXp(q: URLSearchParams): HeroXpRoute {
@@ -400,7 +414,11 @@ export function needs(r: Route): string[] {
     case "home":
       return [...new Set([...HOME_LISTS, ...homeExtras()])];
     case "events":
-      return [LIST_KEY[r.kind], historyKey(r.kind), ...(r.kind === "ct" ? [CT_RELICS_KEY, ...(myTeam() ? [teamHistoryKey(myTeam()!.id)] : []), ...ctExtras(r)] : [])];
+      return [
+        LIST_KEY[r.kind],
+        historyKey(r.kind),
+        ...(r.kind === "ct" ? [CT_RELICS_KEY, ...(myTeam() ? [teamHistoryKey(myTeam()!.id)] : []), ...ctExtras(r)] : []),
+      ];
     case "boss":
       return [LIST_KEY.boss, bossMetaKey(r.id, r.d), bossBoardKey(r.id, r.d, r.n, r.p)];
     case "bossstats":
@@ -410,7 +428,9 @@ export function needs(r: Route): string[] {
       return [LIST_KEY.race, raceMetaKey(r.id), raceBoardKey(r.id, r.p)];
     case "ct":
       // Every tab reads the tiles (header, hero map), the relic history and the cut-off trend; ctExtras adds the top teams' emblems.
-      return [...new Set([LIST_KEY.ct, historyKey("ct"), ctKey(r.id, r.tab, r.p), ctKey(r.id, "map"), ctKey(r.id, "teams"), ctCutoffsKey(r.id), ...ctExtras(r)])];
+      return [
+        ...new Set([LIST_KEY.ct, historyKey("ct"), ctKey(r.id, r.tab, r.p), ctKey(r.id, "map"), ctKey(r.id, "teams"), ctCutoffsKey(r.id), ...ctExtras(r)]),
+      ];
     case "ctgroup":
       return [LIST_KEY.ct, ctGroupKey(r.id, r.gid), ...ctExtras(r)];
     case "odyssey":
@@ -472,7 +492,14 @@ export function parse(url: URL): Route {
   if (a === "bosses" && b && !c) {
     if (!(BOSS_TYPES as readonly string[]).includes(b)) return { name: "notfound" };
     const ev = q.get("ev");
-    const r: BossStatsRoute = { name: "bossstats", type: b, d: oneOf(q.get("d"), ["standard", "elite"] as const, "standard"), t: int(q.get("t"), 5, 1, 5), mod: q.get("mod") !== "0", p: int(q.get("p"), 1, 1, 4) };
+    const r: BossStatsRoute = {
+      name: "bossstats",
+      type: b,
+      d: oneOf(q.get("d"), ["standard", "elite"] as const, "standard"),
+      t: int(q.get("t"), 5, 1, 5),
+      mod: q.get("mod") !== "0",
+      p: int(q.get("p"), 1, 1, 4),
+    };
     if (ev && EVENT_ID.test(ev)) r.ev = ev;
     return r;
   }
@@ -482,7 +509,12 @@ export function parse(url: URL): Route {
   }
   if (a === "race" && b && !c) return { name: "race", id: b, p: int(q.get("p"), 1, 1, 20) };
   if (a === "ct" && b && !c) {
-    return { name: "ct", id: b, tab: q.get("tab") === "tiles" ? "map" : oneOf(q.get("tab"), ["players", "teams", "map"] as const, "teams"), p: int(q.get("p"), 1, 1, 40) };
+    return {
+      name: "ct",
+      id: b,
+      tab: q.get("tab") === "tiles" ? "map" : oneOf(q.get("tab"), ["players", "teams", "map"] as const, "teams"),
+      p: int(q.get("p"), 1, 1, 40),
+    };
   }
   if (a === "ct" && b && c === "group" && d && CT_GROUP_ID.test(d)) return { name: "ctgroup", id: b, gid: d };
   if (a === "odyssey" && b && !c) return { name: "odyssey", id: b, d: oneOf(q.get("d"), ["easy", "medium", "hard"] as const, "easy") };
@@ -493,7 +525,15 @@ export function parse(url: URL): Route {
   if (a === "suggest" && !b) return { name: "suggest" };
   if (a === "me" && !b) return { name: "me" };
   if (a === "maps" && !b) {
-    return { name: "maps", q: normMapQ(q.get("q") ?? ""), d: normMapDiff(list(q.get("d")).map(Number)), water: q.get("water") === "1", noBoss: q.get("noboss") === "1", noRace: q.get("norace") === "1", sort: oneOf(q.get("sort"), MAP_SORTS, "game") };
+    return {
+      name: "maps",
+      q: normMapQ(q.get("q") ?? ""),
+      d: normMapDiff(list(q.get("d")).map(Number)),
+      water: q.get("water") === "1",
+      noBoss: q.get("noboss") === "1",
+      noRace: q.get("norace") === "1",
+      sort: oneOf(q.get("sort"), MAP_SORTS, "game"),
+    };
   }
   if (a === "maps" && b && !c && MAP_IDS.has(b)) return { name: "map", id: b }; // other ids: a real 404 (og.ts)
   if (a === "tools" && !b) return ROUNDS_PARAMS.some((k) => q.has(k)) ? parseRounds(q) : { name: "tools" }; // old shared /tools?… links

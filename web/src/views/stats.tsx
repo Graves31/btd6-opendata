@@ -104,7 +104,13 @@ function Chart(p: { days: { date: string; v: number }[]; label: string; from: st
   const last = p.days.length - 1;
   const all = p.from === p.days[0].date && p.to === p.days[last].date;
   return (
-    <svg ref={ref} class="st-chart" viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`${p.label} per day, last 30 days. Busiest day: ${nf.format(max)}. Pick a day to see its lists.`}>
+    <svg
+      ref={ref}
+      class="st-chart"
+      viewBox={`0 0 ${W} ${H}`}
+      role="group"
+      aria-label={`${p.label} per day, last 30 days. Busiest day: ${nf.format(max)}. Pick a day to see its lists.`}
+    >
       {ticks.map((t) => (
         <g key={t}>
           <line class="st-grid" x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} />
@@ -127,11 +133,11 @@ function Chart(p: { days: { date: string; v: number }[]; label: string; from: st
             aria-label={`${dayFmt(d.date)}: ${nf.format(d.v)}`}
             onClick={pick}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") return e.preventDefault(), pick();
+              if (e.key === "Enter" || e.key === " ") return (e.preventDefault(), pick());
               const to = e.key === "ArrowLeft" ? i - 1 : e.key === "ArrowRight" ? i + 1 : e.key === "Home" ? 0 : e.key === "End" ? last : -1;
               if (to < 0 || to > last) return;
               e.preventDefault();
-              (ref.current!.querySelectorAll<SVGGElement>(".st-day")[to]).focus();
+              ref.current!.querySelectorAll<SVGGElement>(".st-day")[to].focus();
             }}
           >
             <title>{`${dayFmt(d.date)}: ${nf.format(d.v)} ${p.label.toLowerCase()}`}</title>
@@ -155,7 +161,16 @@ function Chart(p: { days: { date: string; v: number }[]; label: string; from: st
   );
 }
 
-function Rank(p: { title: string; tone: Tone; icon: string; rows: Row[]; by: Metric; label: (n: string) => string; picked?: string; onPick: (n: string) => void }) {
+function Rank(p: {
+  title: string;
+  tone: Tone;
+  icon: string;
+  rows: Row[];
+  by: Metric;
+  label: (n: string) => string;
+  picked?: string;
+  onPick: (n: string) => void;
+}) {
   const max = Math.max(1, ...p.rows.map((r) => r[p.by]));
   return (
     <Section
@@ -296,7 +311,8 @@ function Board(p: { s: Stats }) {
         {rank("devices", "Devices", "bronze", "Towers")}
       </div>
       <p class="quiet st-foot">
-        Page views per row; entry pages count the visits that started there. Tap a bar for that day, a row to chart it. Cloudflare Web Analytics, sampled; updated every 15 minutes.
+        Page views per row; entry pages count the visits that started there. Tap a bar for that day, a row to chart it. Cloudflare Web Analytics, sampled;
+        updated every 15 minutes.
       </p>
     </>
   );
@@ -344,7 +360,13 @@ export function StatsPage() {
   else content = <Board s={st.s} />;
   return (
     <>
-      <ToolHero tone="blue" art={<Spr family="ui" k="GamesPlayed" size={96} />} eyebrow="Owner only" title="Site stats" sub="Visitors from Cloudflare Web Analytics." />
+      <ToolHero
+        tone="blue"
+        art={<Spr family="ui" k="GamesPlayed" size={96} />}
+        eyebrow="Owner only"
+        title="Site stats"
+        sub="Visitors from Cloudflare Web Analytics."
+      />
       {content}
     </>
   );

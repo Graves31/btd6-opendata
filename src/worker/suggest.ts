@@ -40,8 +40,7 @@ const bad = () => jsonResponse(errorBody("bad_request"), 400, "no-store");
 const ok = () => jsonResponse(JSON.stringify({ success: true }), 200, "no-store");
 
 /** Optional string field ≤ max chars: undefined when absent, null when invalid. */
-const optStr = (v: unknown, max: number): string | undefined | null =>
-  v === undefined ? undefined : typeof v === "string" && v.length <= max ? v : null;
+const optStr = (v: unknown, max: number): string | undefined | null => (v === undefined ? undefined : typeof v === "string" && v.length <= max ? v : null);
 
 function parse(raw: string): Input | null {
   let j: Record<string, unknown>;
@@ -60,7 +59,17 @@ function parse(raw: string): Input | null {
   if (pageUrl !== undefined && !pageUrl!.startsWith("/")) return null;
   if (j.kind !== undefined && (typeof j.kind !== "string" || !Object.hasOwn(KINDS, j.kind))) return null;
   for (const n of [j.width, j.t]) if (n !== undefined && !(typeof n === "number" && Number.isFinite(n))) return null;
-  return { text: j.text.trim(), kind: j.kind as string | undefined, page, pageUrl, discord, version, hp, width: j.width as number | undefined, t: j.t as number | undefined } as Input;
+  return {
+    text: j.text.trim(),
+    kind: j.kind as string | undefined,
+    page,
+    pageUrl,
+    discord,
+    version,
+    hp,
+    width: j.width as number | undefined,
+    t: j.t as number | undefined,
+  } as Input;
 }
 
 /** Inline-code safe: no backticks or line breaks. */
@@ -75,13 +84,15 @@ export function formatSuggestion(s: Input, host: string): Message {
   if (s.width !== undefined) fields.push({ name: "Screen width", value: inline(String(s.width)), inline: true });
   if (s.version) fields.push({ name: "Version", value: inline(s.version), inline: true });
   return {
-    embeds: [{
-      title: s.kind ? `Suggestion: ${KINDS[s.kind]}` : "Suggestion",
-      color: 0x27ae60,
-      // A code block shows the text literally (no markdown, links or mentions); ``` inside it can't close the block.
-      description: "```\n" + s.text.replaceAll("```", "'''") + "\n```",
-      fields,
-    }],
+    embeds: [
+      {
+        title: s.kind ? `Suggestion: ${KINDS[s.kind]}` : "Suggestion",
+        color: 0x27ae60,
+        // A code block shows the text literally (no markdown, links or mentions); ``` inside it can't close the block.
+        description: "```\n" + s.text.replaceAll("```", "'''") + "\n```",
+        fields,
+      },
+    ],
     allowed_mentions: { parse: [] },
     // Each suggestion is its own forum post: "Bug: first words of the text…".
     thread_name: clip(`${s.kind ? KINDS[s.kind] : "Suggestion"}: ${s.text.replace(/\s+/g, " ")}`, 100),
@@ -130,7 +141,16 @@ export async function handleSuggest(deps: Deps, request: Request): Promise<Respo
   try {
     await deps.db
       .prepare("INSERT INTO suggestions (created_at, kind, text, page, page_url, discord, width, version) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(now, s.kind ?? null, s.text, s.page ?? null, s.pageUrl ?? null, s.discord ?? null, s.width === undefined ? null : Math.round(s.width), s.version ?? null)
+      .bind(
+        now,
+        s.kind ?? null,
+        s.text,
+        s.page ?? null,
+        s.pageUrl ?? null,
+        s.discord ?? null,
+        s.width === undefined ? null : Math.round(s.width),
+        s.version ?? null,
+      )
       .run();
   } catch (err) {
     console.warn("suggest: D1 write failed", String(err));
@@ -142,7 +162,11 @@ export async function handleSuggest(deps: Deps, request: Request): Promise<Respo
     const channel = discordChannel(deps.fetch, hook);
     const msgs = [formatSuggestion(s, url.host)];
     if (count + 1 === DAILY_CAP) {
-      msgs.push({ embeds: [{ description: `Daily suggestion cap (${DAILY_CAP}) reached; new suggestions are refused until 00:00 UTC.`, color: 0xe67e22 }], allowed_mentions: { parse: [] }, thread_name: "Daily suggestion cap reached" });
+      msgs.push({
+        embeds: [{ description: `Daily suggestion cap (${DAILY_CAP}) reached; new suggestions are refused until 00:00 UTC.`, color: 0xe67e22 }],
+        allowed_mentions: { parse: [] },
+        thread_name: "Daily suggestion cap reached",
+      });
     }
     deps.waitUntil(
       (async () => {

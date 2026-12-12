@@ -1,7 +1,19 @@
 // Bank & IMF Loan planner maths: per-round rule, collect timing, deposit ladder, deposit clicks.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { BANK, MAX_ROUND, roundsToFill, step, capacity, collectPlan, depositClicks, depositLadder, depositRows, income, type BankInput } from "../web/src/bank.ts";
+import {
+  BANK,
+  MAX_ROUND,
+  roundsToFill,
+  step,
+  capacity,
+  collectPlan,
+  depositClicks,
+  depositLadder,
+  depositRows,
+  income,
+  type BankInput,
+} from "../web/src/bank.ts";
 
 const mk: BankInput = { tier: 3, path: 1, bb: true, mvb: true, ben: 0, city: false, oc: false, half: false };
 const near = (a: number, b: number, d = 0.01) => assert.ok(Math.abs(a - b) <= d, `${a} ≉ ${b}`);
@@ -9,8 +21,14 @@ const near = (a: number, b: number, d = 0.01) => assert.ok(Math.abs(a - b) <= d,
 describe("bank maths", () => {
   it("income per round matches the wiki (225 / 275 / 325, 234 / 286 / 338 with MK)", () => {
     const none = { ...mk, mvb: false };
-    assert.deepEqual([0, 1, 2].map((p) => +income({ ...none, path: p as 0 }).toFixed(6)), [225, 275, 325]);
-    assert.deepEqual([0, 1, 2].map((p) => +income({ ...mk, path: p as 0 }).toFixed(6)), [234, 286, 338]);
+    assert.deepEqual(
+      [0, 1, 2].map((p) => +income({ ...none, path: p as 0 }).toFixed(6)),
+      [225, 275, 325],
+    );
+    assert.deepEqual(
+      [0, 1, 2].map((p) => +income({ ...mk, path: p as 0 }).toFixed(6)),
+      [234, 286, 338],
+    );
     near(income({ ...mk, ben: 9 }), 220 * 1.42);
   });
   it("capacity: 7,000 / 10,000, +2,500 with Bigger Banks", () => {
@@ -27,7 +45,10 @@ describe("bank maths", () => {
     near(p.rows[10].b, 8008.48);
     assert.equal(p.rows[p.hit].r, 41);
     assert.equal(p.rows[p.hit].b, 9500);
-    assert.deepEqual(p.cycles.slice(0, 2).map((c) => c.r), [53, 65]);
+    assert.deepEqual(
+      p.cycles.slice(0, 2).map((c) => c.r),
+      [53, 65],
+    );
   });
   it("collect now when the bank is (almost) full; a last round shortens the plan", () => {
     assert.equal(collectPlan(30, 9500, 286, 9500).hit, -1);
@@ -64,7 +85,10 @@ describe("deposit clicks with plenty of cash", () => {
     const { clickOptions, bestCycle } = await import("../web/src/bank.ts");
     const P = income({ ...mk, tier: 4, path: 2 });
     const o = clickOptions(30, 0, P, 12500);
-    assert.deepEqual(o.map((x) => x.deposit), [0, 6250, 9375, 10937, 11718]);
+    assert.deepEqual(
+      o.map((x) => x.deposit),
+      [0, 6250, 9375, 10937, 11718],
+    );
     near(o[0].perRound, bestCycle(P, 12500).avg);
     for (const x of o) assert.equal(x.r, 30 + x.rounds - 1);
   });
@@ -85,7 +109,10 @@ describe("overdeposit", () => {
 describe("bank constants and helpers", () => {
   it("packets per round are 4/6/8 (the farming page shows the same counts, at $20 per banana: 80/120/160)", () => {
     assert.deepEqual(BANK.packets, [4, 6, 8]);
-    assert.deepEqual(BANK.packets.map((n) => n * 20), [80, 120, 160]);
+    assert.deepEqual(
+      BANK.packets.map((n) => n * 20),
+      [80, 120, 160],
+    );
   });
   it("roundsToFill counts the rounds to reach the cap, at most 300", () => {
     assert.equal(roundsToFill(10000, 100, 10000), 0);

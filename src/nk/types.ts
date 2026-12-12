@@ -58,28 +58,86 @@ export type BossType = Open<"bloonarius" | "lych" | "vortex" | "dreadbloon" | "p
 export type ScoringType = Open<"LeastCash" | "GameTime" | "LeastTiers">;
 export type ChallengeFilterType = "newest" | "trending" | "daily";
 export type MapFilterType = "newest" | "trending" | "mostLiked";
-export type EventType = Open<
-  "bossBloon" | "bossRush" | "collectableEvent" | "ct" | "odysseyEvent" | "raceEvent" | "socialseason"
->;
+export type EventType = Open<"bossBloon" | "bossRush" | "collectableEvent" | "ct" | "odysseyEvent" | "raceEvent" | "socialseason">;
 export type GameMode = Open<"Standard" | "Reverse" | "Impoppable" | "DoubleMoabHealth" | "Apopalypse">;
 export type GameDifficulty = Open<"Easy" | "Medium" | "Hard">;
 
 export type TowerId = Open<
-  | "DartMonkey" | "BoomerangMonkey" | "BombShooter" | "TackShooter" | "IceMonkey" | "GlueGunner" | "Desperado"
-  | "SniperMonkey" | "MonkeySub" | "MonkeyBuccaneer" | "MonkeyAce" | "HeliPilot" | "MortarMonkey" | "DartlingGunner"
-  | "WizardMonkey" | "SuperMonkey" | "NinjaMonkey" | "Alchemist" | "Druid" | "Mermonkey" | "Skywarden"
-  | "BananaFarm" | "SpikeFactory" | "MonkeyVillage" | "EngineerMonkey" | "BeastHandler" | "Bloonscrapper"
+  | "DartMonkey"
+  | "BoomerangMonkey"
+  | "BombShooter"
+  | "TackShooter"
+  | "IceMonkey"
+  | "GlueGunner"
+  | "Desperado"
+  | "SniperMonkey"
+  | "MonkeySub"
+  | "MonkeyBuccaneer"
+  | "MonkeyAce"
+  | "HeliPilot"
+  | "MortarMonkey"
+  | "DartlingGunner"
+  | "WizardMonkey"
+  | "SuperMonkey"
+  | "NinjaMonkey"
+  | "Alchemist"
+  | "Druid"
+  | "Mermonkey"
+  | "Skywarden"
+  | "BananaFarm"
+  | "SpikeFactory"
+  | "MonkeyVillage"
+  | "EngineerMonkey"
+  | "BeastHandler"
+  | "Bloonscrapper"
 >;
 export type HeroId = Open<
-  | "Quincy" | "Gwendolin" | "StrikerJones" | "ObynGreenfoot" | "CaptainChurchill" | "Benjamin" | "Ezili"
-  | "PatFusty" | "Adora" | "AdmiralBrickell" | "Etienne" | "Sauda" | "Psi" | "Geraldo" | "Corvus" | "Rosalia"
-  | "Silas" | "DanDMonke"
+  | "Quincy"
+  | "Gwendolin"
+  | "StrikerJones"
+  | "ObynGreenfoot"
+  | "CaptainChurchill"
+  | "Benjamin"
+  | "Ezili"
+  | "PatFusty"
+  | "Adora"
+  | "AdmiralBrickell"
+  | "Etienne"
+  | "Sauda"
+  | "Psi"
+  | "Geraldo"
+  | "Corvus"
+  | "Rosalia"
+  | "Silas"
+  | "DanDMonke"
 >;
 export type PowerId = Open<
-  | "BananaFarmer" | "BananaFarmerPro" | "BattleCat" | "CamoTrap" | "CashDrop" | "CaveMonkey" | "DartTime"
-  | "EnergisingTotem" | "GlueTrap" | "HealthPotion" | "MoabMine" | "MonkeyBoost" | "MonkeyBoostPro" | "Pontoon"
-  | "PortableLake" | "PortableLakePro" | "RoadSpikes" | "SheRa" | "Skeletor" | "StaminaPotion"
-  | "SuperMonkeyBeacon" | "SuperMonkeyStorm" | "SwordOfPower" | "TechBot" | "TechBotPrime" | "Thrive"
+  | "BananaFarmer"
+  | "BananaFarmerPro"
+  | "BattleCat"
+  | "CamoTrap"
+  | "CashDrop"
+  | "CaveMonkey"
+  | "DartTime"
+  | "EnergisingTotem"
+  | "GlueTrap"
+  | "HealthPotion"
+  | "MoabMine"
+  | "MonkeyBoost"
+  | "MonkeyBoostPro"
+  | "Pontoon"
+  | "PortableLake"
+  | "PortableLakePro"
+  | "RoadSpikes"
+  | "SheRa"
+  | "Skeletor"
+  | "StaminaPotion"
+  | "SuperMonkeyBeacon"
+  | "SuperMonkeyStorm"
+  | "SwordOfPower"
+  | "TechBot"
+  | "TechBotPrime"
+  | "Thrive"
 >;
 export type MedalTier = Open<
   "Bronze" | "Silver" | "DoubleSilver" | "GoldSilver" | "DoubleGold" | "GoldDiamond" | "BlueDiamond" | "RedDiamond" | "BlackDiamond"
@@ -379,8 +437,14 @@ export interface UserSave {
 
 // ─────────────────────────────── challenges & maps (player-made)
 
-export interface ChallengeFilter { type: ChallengeFilterType; challenges: NKUrl }
-export interface MapFilter { type: MapFilterType; maps: NKUrl }
+export interface ChallengeFilter {
+  type: ChallengeFilterType;
+  challenges: NKUrl;
+}
+export interface MapFilter {
+  type: MapFilterType;
+  maps: NKUrl;
+}
 
 export interface ChallengeSummary {
   name: string;
@@ -440,9 +504,16 @@ export interface CTTile {
   gameType: Open<"LeastCash" | "LeastTiers" | "Race" | "Boss" | "TeamStart">;
 }
 
-export interface CTTiles { id: string; tiles: CTTile[] }
+export interface CTTiles {
+  id: string;
+  tiles: CTTile[];
+}
 
-export interface CTPlayerEntry { displayName: string; score: number; profile: NKUrl }
+export interface CTPlayerEntry {
+  displayName: string;
+  score: number;
+  profile: NKUrl;
+}
 
 export interface CTTeamEntry {
   displayName: string;
@@ -497,30 +568,30 @@ export interface NKEvent {
 // ─────────────────────────────── endpoint → body map
 
 export interface EndpointBodies {
-  "races": Race[];
+  races: Race[];
   "race.leaderboard": RaceLeaderboardEntry[];
   "race.metadata": ChallengeDocument;
-  "bosses": Boss[];
+  bosses: Boss[];
   "boss.leaderboard": BossLeaderboardEntry[];
   "boss.metadata": ChallengeDocument;
-  "user": UserProfile;
-  "guild": Guild;
-  "save": UserSave;
-  "challenges": ChallengeFilter[];
+  user: UserProfile;
+  guild: Guild;
+  save: UserSave;
+  challenges: ChallengeFilter[];
   "challenges.filter": ChallengeSummary[];
-  "challenge": ChallengeDocument;
-  "ct": CT[];
+  challenge: ChallengeDocument;
+  ct: CT[];
   "ct.tiles": CTTiles;
   "ct.leaderboard.player": CTPlayerEntry[];
   "ct.leaderboard.team": CTTeamEntry[];
   "ct.leaderboard.group": CTTeamEntry[];
-  "odyssey": Odyssey[];
+  odyssey: Odyssey[];
   "odyssey.metadata": OdysseyMetadata;
   "odyssey.maps": ChallengeDocument[];
-  "maps": MapFilter[];
+  maps: MapFilter[];
   "maps.filter": MapSummary[];
-  "map": MapDocument;
-  "events": NKEvent[];
+  map: MapDocument;
+  events: NKEvent[];
 }
 
 export type RouteName = keyof EndpointBodies | "map.preview";

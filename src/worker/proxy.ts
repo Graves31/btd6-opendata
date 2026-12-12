@@ -12,13 +12,7 @@
 // Degradation: KV and D1 failures (daily quota exhausted, transient errors) never fail a request. A failed
 // read is treated as a miss, a failed write is skipped; the origin still answers.
 
-import {
-  browserCacheControl,
-  errorTtlMs,
-  matchRoute,
-  policyFor,
-  type CachePolicy,
-} from "../nk/routes.ts";
+import { browserCacheControl, errorTtlMs, matchRoute, policyFor, type CachePolicy } from "../nk/routes.ts";
 import type { Deps } from "./deps.ts";
 import { errorBody } from "./errors.ts";
 import { CT_API, ctApi } from "./ct.ts";
@@ -64,13 +58,7 @@ export interface Resolved {
   retryAfterS?: number;
 }
 
-export async function resolveKey(
-  deps: Deps,
-  gate: OriginGate,
-  upstreamPath: string,
-  search: string,
-  pre?: Lookup,
-): Promise<Resolved> {
+export async function resolveKey(deps: Deps, gate: OriginGate, upstreamPath: string, search: string, pre?: Lookup): Promise<Resolved> {
   const m = matchRoute(upstreamPath, search);
   if (!m.ok) return plain(m.status, errorBody(m.code), 3600, "REJECTED");
 
@@ -120,13 +108,7 @@ export async function resolveKey(
 
 // ─────────────────────────────── single key
 
-export async function handleNk(
-  deps: Deps,
-  gate: OriginGate,
-  upstreamPath: string,
-  search: string,
-  request: Request,
-): Promise<Response> {
+export async function handleNk(deps: Deps, gate: OriginGate, upstreamPath: string, search: string, request: Request): Promise<Response> {
   const m = matchRoute(upstreamPath, search);
   if (m.ok && m.route.cache === "image") {
     return passthroughImage(deps, gate, m.cacheKey, policyFor(m.route, undefined, deps.now()));
@@ -193,7 +175,10 @@ export async function handleBatch(deps: Deps, gate: OriginGate, keys: string[]):
     const image = m.ok && m.route.cache === "image";
     return { k, bad: false as const, path, search, image, key: m.ok && !image ? m.cacheKey : null };
   });
-  const pre = await lookupMany(deps, items.flatMap((i) => (!i.bad && i.key ? [i.key] : [])));
+  const pre = await lookupMany(
+    deps,
+    items.flatMap((i) => (!i.bad && i.key ? [i.key] : [])),
+  );
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
@@ -207,11 +192,11 @@ export async function handleBatch(deps: Deps, gate: OriginGate, keys: string[]):
         : "ct" in it && it.ct
           ? await ctLine(deps, it.path)
           : "team" in it && it.team
-          ? await teamHistoryLine(deps, it.team)
-          : it.image
-          ? plain(400, errorBody("bad_request"), 3600, "REJECTED") // images aren't batchable
-          : // Invalid keys still go through resolveKey, which answers with the route's own 403/404.
-            await resolveKey(deps, gate, it.path, it.search, pre);
+            ? await teamHistoryLine(deps, it.team)
+            : it.image
+              ? plain(400, errorBody("bad_request"), 3600, "REJECTED") // images aren't batchable
+              : // Invalid keys still go through resolveKey, which answers with the route's own 403/404.
+                await resolveKey(deps, gate, it.path, it.search, pre);
     } catch (err) {
       console.error("batch: key failed", it.k, String(err));
       r = { ...plain(502, errorBody("internal"), 0, "ERROR"), cacheControl: "no-store" };
@@ -326,14 +311,7 @@ async function revalidate(deps: Deps, key: string, entry: Entry, source: Source,
  * and a refused caller never registers in `inflight`, so other clients joining the key aren't refused too.
  * `degraded`: D1 couldn't be read, so we don't know what it holds — don't freeze or remember an error.
  */
-async function refresh(
-  deps: Deps,
-  key: string,
-  prev: Entry | null,
-  policy: CachePolicy,
-  degraded: boolean,
-  admit?: () => Promise<void>,
-): Promise<Entry> {
+async function refresh(deps: Deps, key: string, prev: Entry | null, policy: CachePolicy, degraded: boolean, admit?: () => Promise<void>): Promise<Entry> {
   const running = inflight.get(key);
   if (running) return running;
   if (admit) {
@@ -392,13 +370,7 @@ async function d1Write(fn: () => Promise<unknown>): Promise<void> {
 
 // ─────────────────────────────── response shaping
 
-function fromEntry(
-  entry: Entry,
-  policy: CachePolicy,
-  source: Source,
-  ageMs: number,
-  state?: "STALE" | "STALE-IF-ERROR",
-): Resolved {
+function fromEntry(entry: Entry, policy: CachePolicy, source: Source, ageMs: number, state?: "STALE" | "STALE-IF-ERROR"): Resolved {
   let maxAgeS: number;
   let cacheControl: string;
   if (state === "STALE-IF-ERROR") {
@@ -442,7 +414,8 @@ async function passthroughImage(deps: Deps, gate: OriginGate, key: string, polic
     return jsonResponse(errorBody("upstream"), 502, "no-store");
   }
   const ct = res.headers.get("content-type") ?? "";
-  if (!res.ok || !/^image\/(png|jpeg|webp)\b/.test(ct)) { // never SVG from our own origin
+  if (!res.ok || !/^image\/(png|jpeg|webp)\b/.test(ct)) {
+    // never SVG from our own origin
     await res.body?.cancel();
     return res.status >= 500
       ? jsonResponse(errorBody("upstream"), 502, "no-store")
@@ -451,12 +424,7 @@ async function passthroughImage(deps: Deps, gate: OriginGate, key: string, polic
   return new Response(res.body, { status: 200, headers: { "Content-Type": ct, "Cache-Control": browserCacheControl(policy) } });
 }
 
-export function jsonResponse(
-  body: string | null,
-  status: number,
-  cacheControl: string,
-  extra: Record<string, string> = {},
-): Response {
+export function jsonResponse(body: string | null, status: number, cacheControl: string, extra: Record<string, string> = {}): Response {
   return new Response(body, {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": cacheControl, ...extra },

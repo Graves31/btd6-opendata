@@ -43,7 +43,17 @@ const ERR: Record<OakError, string> = {
 };
 
 const PersonIcon = () => (
-  <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <svg
+    width="72"
+    height="72"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
     <circle cx="12" cy="8" r="4" />
     <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
   </svg>
@@ -90,7 +100,9 @@ function KeyForm() {
         </button>
       </div>
       <p id="my-key-h" class={bad ? "my-msg err" : "my-msg"} role={bad ? "alert" : undefined}>
-        {bad ? "That doesn't look like an Open Access Key. It starts with oak_ followed by letters and numbers." : "The key stays in this browser and is sent only to Ninja Kiwi, never to this site's server."}
+        {bad
+          ? "That doesn't look like an Open Access Key. It starts with oak_ followed by letters and numbers."
+          : "The key stays in this browser and is sent only to Ninja Kiwi, never to this site's server."}
       </p>
     </form>
   );
@@ -99,18 +111,18 @@ function KeyForm() {
 function Intro() {
   return (
     <Section tone="blue" class="my-intro-sec" title={<Lbl k="Search">Connect your save</Lbl>}>
-    <div class="my-intro">
-      <p>
-        An Open Access Key (OAK) is a private key from Ninja Kiwi that lets this page read <strong>your own</strong> BTD6 save: medals, instas, tower XP and more. Anyone with your key can read your save, so don't share
-        it.
-      </p>
-      <p>
-        <a href={OAK_FAQ} target="_blank" rel="noopener noreferrer">
-          How to get your key (Ninja Kiwi's Open Data FAQ)
-        </a>
-      </p>
-      <KeyForm />
-    </div>
+      <div class="my-intro">
+        <p>
+          An Open Access Key (OAK) is a private key from Ninja Kiwi that lets this page read <strong>your own</strong> BTD6 save: medals, instas, tower XP and
+          more. Anyone with your key can read your save, so don't share it.
+        </p>
+        <p>
+          <a href={OAK_FAQ} target="_blank" rel="noopener noreferrer">
+            How to get your key (Ninja Kiwi's Open Data FAQ)
+          </a>
+        </p>
+        <KeyForm />
+      </div>
     </Section>
   );
 }
@@ -150,7 +162,10 @@ const Meter = (p: { o: number; t: number }) => (
   </span>
 );
 type Count = { owned: number; total: number };
-const add = (...xs: (Count | null | undefined)[]): Count => ({ owned: xs.reduce((n, x) => n + (x?.owned ?? 0), 0), total: xs.reduce((n, x) => n + (x?.total ?? 0), 0) });
+const add = (...xs: (Count | null | undefined)[]): Count => ({
+  owned: xs.reduce((n, x) => n + (x?.owned ?? 0), 0),
+  total: xs.reduce((n, x) => n + (x?.total ?? 0), 0),
+});
 /**
  * A game panel that folds, its header tab the toggle; the summary rings scroll to it by id. A finished section
  * starts folded; folded, a line filled to the section's completion stands in for the body.
@@ -236,7 +251,12 @@ function Summary(p: { s: UserSave }) {
         {rings.map((r) => (
           <li key={r.id}>
             {/* skins live in the heroes section */}
-            <a href={`#my-${r.id}`} onClick={go(r.id === "skins" ? "heroes" : r.id)} class={pct(r.owned, r.total) === 100 ? "done" : undefined} style={{ "--p": pct(r.owned, r.total) }}>
+            <a
+              href={`#my-${r.id}`}
+              onClick={go(r.id === "skins" ? "heroes" : r.id)}
+              class={pct(r.owned, r.total) === 100 ? "done" : undefined}
+              style={{ "--p": pct(r.owned, r.total) }}
+            >
               <span class="my-ring">
                 <b>{pct(r.owned, r.total)}%</b>
               </span>
@@ -313,7 +333,14 @@ function Pick(p: { name: ComponentChildren; part: Part; unit?: string; on: boole
  * The one open "what's missing" panel of a card grid: a full-width row placed right after the picked card. The grid
  * packs densely, so the rest of that card's row moves back up beside it and the panel sits under the row.
  */
-function Panel(p: { id: string; title: ComponentChildren; art?: ComponentChildren; note: ComponentChildren; onClose: () => void; children: ComponentChildren }) {
+function Panel(p: {
+  id: string;
+  title: ComponentChildren;
+  art?: ComponentChildren;
+  note: ComponentChildren;
+  onClose: () => void;
+  children: ComponentChildren;
+}) {
   return (
     <li class="my-panel" id={p.id}>
       <div class="my-ph">
@@ -335,7 +362,9 @@ function Medals(p: { s: UserSave }) {
   const rows = medalCounts(p.s);
   const [sel, setSel] = useState<string | null>(null); // "<difficulty>:<mode>:solo" / ":coop": one open panel
   const medalName = (r: MedalRow, co: boolean) => `${r.mode === "Standard" ? r.difficulty : (MODE_NAME[r.mode] ?? r.mode)} ${co ? "co-op" : "solo"}`;
-  const medal = (r: MedalRow, co: boolean, size: number) => <Spr family="modeMedal" k={co ? `coop:${r.medal}` : r.medal} size={size} name={medalName(r, co)} label />;
+  const medal = (r: MedalRow, co: boolean, size: number) => (
+    <Spr family="modeMedal" k={co ? `coop:${r.medal}` : r.medal} size={size} name={medalName(r, co)} label />
+  );
   const side = (r: MedalRow, co: boolean) => {
     const n = co ? r.coop : r.solo;
     const key = `${r.difficulty}:${r.mode}:${co ? "coop" : "solo"}`;
@@ -350,7 +379,9 @@ function Medals(p: { s: UserSave }) {
       total: r.total,
       missing: co ? r.coopMissing : r.soloMissing,
     };
-    return <Pick name={name} part={part} on={sel === key} panel="my-medal-panel" onPick={() => setSel(sel === key ? null : key)} class={n ? undefined : "dim"} />;
+    return (
+      <Pick name={name} part={part} on={sel === key} panel="my-medal-panel" onPick={() => setSel(sel === key ? null : key)} class={n ? undefined : "dim"} />
+    );
   };
   const panel = (r: MedalRow) => {
     const co = sel === `${r.difficulty}:${r.mode}:coop`;
@@ -436,7 +467,13 @@ function Instas(p: { s: UserSave }) {
   // Every crosspath an insta can have, in the same order for every tower.
   const tiers = instaPossible().map((k) => k.split("").join("-"));
   return (
-    <Fold id="instas" tone="amber" title={<Lbl k="Tier5">Insta Monkeys</Lbl>} part={{ owned: sets, total: possible }} aside={`${fmtInt(sets)} / ${fmtInt(possible)} sets · ${fmtInt(all)} in total`}>
+    <Fold
+      id="instas"
+      tone="amber"
+      title={<Lbl k="Tier5">Insta Monkeys</Lbl>}
+      part={{ owned: sets, total: possible }}
+      aside={`${fmtInt(sets)} / ${fmtInt(possible)} sets · ${fmtInt(all)} in total`}
+    >
       <ul class="my-instas my-dense">
         {parts.flatMap((r) => {
           const o = owned.get(r.tower);
@@ -597,7 +634,13 @@ function Collection(p: { s: UserSave }) {
     );
   return (
     <>
-      <Fold id="mk" tone="blue" title={<Lbl k="KnowledgePoints">Monkey Knowledge</Lbl>} aside={`${fmtInt(add(...mk).owned)} / ${fmtInt(add(...mk).total)} owned`} part={add(...mk)}>
+      <Fold
+        id="mk"
+        tone="blue"
+        title={<Lbl k="KnowledgePoints">Monkey Knowledge</Lbl>}
+        aside={`${fmtInt(add(...mk).owned)} / ${fmtInt(add(...mk).total)} owned`}
+        part={add(...mk)}
+      >
         <div class="my-misses">
           {mk.map((t) => (
             <Miss key={t.tree} name={<span class="my-in">{t.tree}</span>} part={t} label={human} />
@@ -625,7 +668,13 @@ function Powers(p: { s: UserSave }) {
     .sort((a, b) => b[1].quantity - a[1].quantity);
   if (!pw && !stock.length) return null;
   return (
-    <Fold id="powerups" tone="blue" title={<Lbl k="Powers">Powers</Lbl>} aside={pw && `${fmtInt(pw.owned)} / ${fmtInt(pw.total)} Pro upgrades`} part={pw ?? undefined}>
+    <Fold
+      id="powerups"
+      tone="blue"
+      title={<Lbl k="Powers">Powers</Lbl>}
+      aside={pw && `${fmtInt(pw.owned)} / ${fmtInt(pw.total)} Pro upgrades`}
+      part={pw ?? undefined}
+    >
       {pw && (
         <div class="my-misses">
           {pw.by.map((t) => (
@@ -695,12 +744,26 @@ function Progress(p: { s: UserSave }) {
         {card("ac", "Achievement", "Achievements", ac)}
         {card("q", "Quest", "Quests", qPart)}
         {sel === "ac" && (
-          <Panel key="ac-panel" id="my-aq-panel" art={<Ico k="Achievement" size={48} />} title="Achievements" note={`${fmtInt(ac.missing.length)} not claimed yet`} onClose={() => setSel(null)}>
+          <Panel
+            key="ac-panel"
+            id="my-aq-panel"
+            art={<Ico k="Achievement" size={48} />}
+            title="Achievements"
+            note={`${fmtInt(ac.missing.length)} not claimed yet`}
+            onClose={() => setSel(null)}
+          >
             <Chips ids={ac.missing} label={human} />
           </Panel>
         )}
         {sel === "q" && (
-          <Panel key="q-panel" id="my-aq-panel" art={<Ico k="Quest" size={48} />} title="Quests" note={`${fmtInt(qOpen.length)} not complete yet`} onClose={() => setSel(null)}>
+          <Panel
+            key="q-panel"
+            id="my-aq-panel"
+            art={<Ico k="Quest" size={48} />}
+            title="Quests"
+            note={`${fmtInt(qOpen.length)} not complete yet`}
+            onClose={() => setSel(null)}
+          >
             <ul class="my-tiers">
               {qOpen.map((x) => (
                 <li key={x.id}>
@@ -749,7 +812,17 @@ const TILE_TYPE: Record<string, string> = {
   boss: "Bosses",
 };
 /** Rogue counters listed as feats (the stats object also carries Frontier Legends counters: not these). */
-const ROGUE_FEATS = ["extractedArtifacts", "totalBoostMonkeys", "fullParty", "perfectAdventure", "perfectTrade", "overgeared", "masterBlacksmith", "trainingWeights", "tomfoolery"];
+const ROGUE_FEATS = [
+  "extractedArtifacts",
+  "totalBoostMonkeys",
+  "fullParty",
+  "perfectAdventure",
+  "perfectTrade",
+  "overgeared",
+  "masterBlacksmith",
+  "trainingWeights",
+  "tomfoolery",
+];
 /** Artifact tier 1..3 in the save id = the game's Common / Rare / Legendary (rarity word in its names, checked). */
 const RARITY = ["Common", "Rare", "Legendary"];
 const mmss = (s: number) => (s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "–");
@@ -777,12 +850,17 @@ function Rogue(p: { s: UserSave }) {
   const heroes = [...(st.rogueHeroStats ?? [])].sort((a, b) => b.lifetimePops - a.lifetimePops);
   const starters = Object.values(p.s.rogueUnlockedStarterArtifacts ?? {});
   const feats = ROGUE_FEATS.filter((k) => typeof st[k] === "number").map((k) => [k, st[k]] as const);
-  const towers = (k: string) => (Array.isArray(st[k]) ? (st[k] as string[]).filter((t) => hasArt("tower", t)) : []) // also lists powers (SuperMonkeyBeacon);
+  const towers = (k: string) => (Array.isArray(st[k]) ? (st[k] as string[]).filter((t) => hasArt("tower", t)) : []); // also lists powers (SuperMonkeyBeacon);
   const split = (a: string, b: string, c: string) => `${fmtInt(n(a))} common · ${fmtInt(n(b))} rare · ${fmtInt(n(c))} legendary`;
   return (
     <Fold tone="crimson" title={<Lbl k="rogue:Legends">Rogue Legends</Lbl>}>
       <dl class="my-tiles">
-        <Tile k="Tiles captured" ico="rogue:Legends" v={n("tilesCaptured")} note={st.tilesCapturedWithinCampaign !== undefined ? `${fmtInt(num(st.tilesCapturedWithinCampaign))} in campaign` : undefined} />
+        <Tile
+          k="Tiles captured"
+          ico="rogue:Legends"
+          v={n("tilesCaptured")}
+          note={st.tilesCapturedWithinCampaign !== undefined ? `${fmtInt(num(st.tilesCapturedWithinCampaign))} in campaign` : undefined}
+        />
         <Tile k="Bosses defeated" art={<Spr family="boss" k="skull" size={40} label />} v={n("bossesDefeated")} />
         <Tile k="Campaigns won" ico="Trophy" v={n("campaignMapsWon")} />
         <Tile k="Loops" ico="HighestRound" v={n("loops")} />
@@ -819,7 +897,11 @@ function Rogue(p: { s: UserSave }) {
             {heroes.map((h) => (
               <li key={h.heroName}>
                 <div class="my-hsh">
-                  {h.skinName && h.skinName !== h.heroName ? <Spr family="skin" k={h.skinName} size={56} name={unitName(h.heroName)} label /> : <Spr family="hero" k={h.heroName} size={56} label />}
+                  {h.skinName && h.skinName !== h.heroName ? (
+                    <Spr family="skin" k={h.skinName} size={56} name={unitName(h.heroName)} label />
+                  ) : (
+                    <Spr family="hero" k={h.heroName} size={56} label />
+                  )}
                   <span class="my-in">{unitName(h.heroName)}</span>
                   <span class="my-ic">{fmtInt(h.lifetimePops)} pops</span>
                 </div>
@@ -1030,7 +1112,11 @@ export function MePage() {
       {o.key && !mine && o.loading && <p class="my-note">Loading your stats from Ninja Kiwi…</p>}
       {mine && (
         <>
-          {!o.playerId && <p class="my-note">Your public profile isn't linked: it's found by name only if you've been on an event leaderboard. Open your player page and press "This is me".</p>}
+          {!o.playerId && (
+            <p class="my-note">
+              Your public profile isn't linked: it's found by name only if you've been on an event leaderboard. Open your player page and press "This is me".
+            </p>
+          )}
           <Fold tone="blue" title={<Lbl k="Trophy">Overview</Lbl>}>
             <Summary s={mine.save} />
             <Overview s={mine.save} />

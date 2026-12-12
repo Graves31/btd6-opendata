@@ -98,13 +98,11 @@ for (const f of readdirSync(fixtureDir).sort()) {
 
 // ─── report
 let missing = 0;
-const has = (family: string, key: string): boolean =>
-  family === "map" ? key in manifest.maps : keysOf(family).has(key);
+const has = (family: string, key: string): boolean => (family === "map" ? key in manifest.maps : keysOf(family).has(key));
 
 console.log("Sheets:");
 for (const [f, i] of Object.entries(manifest.families)) {
-  console.log(`  ${f.padEnd(10)} ${String(i.keys.length).padStart(3)} keys  ${i.cols}x${i.rows} @ ${i.cell}px  ` +
-    `${(i.bytes / 1024).toFixed(1)} KB`);
+  console.log(`  ${f.padEnd(10)} ${String(i.keys.length).padStart(3)} keys  ${i.cols}x${i.rows} @ ${i.cell}px  ` + `${(i.bytes / 1024).toFixed(1)} KB`);
 }
 console.log(`  total      ${(manifest.totalSheetBytes / 1024).toFixed(1)} KB; maps: ${Object.keys(manifest.maps).length}`);
 
@@ -120,8 +118,7 @@ for (const [type, family, toKey] of typeChecks) {
   const lits = unionLiterals(type);
   const miss = lits.filter((l) => !has(family, toKey(l)));
   missing += miss.length;
-  console.log(`  ${type.padEnd(9)} ${lits.length - miss.length}/${lits.length} found` +
-    (miss.length ? `  MISSING: ${miss.join(", ")}` : ""));
+  console.log(`  ${type.padEnd(9)} ${lits.length - miss.length}/${lits.length} found` + (miss.length ? `  MISSING: ${miss.join(", ")}` : ""));
 }
 
 console.log("\nFixture keys (docs/api/fixtures):");
@@ -133,8 +130,10 @@ for (const id of [...seen.keys()].sort()) {
 }
 for (const [family, { found, miss }] of byFamily) {
   missing += miss.length;
-  console.log(`  ${family.padEnd(10)} ${found.length}/${found.length + miss.length} found` +
-    (miss.length ? `  MISSING: ${miss.map((k) => `${k} (${[...seen.get(`${family}\u0000${k}`)!][0]})`).join(", ")}` : ""));
+  console.log(
+    `  ${family.padEnd(10)} ${found.length}/${found.length + miss.length} found` +
+      (miss.length ? `  MISSING: ${miss.map((k) => `${k} (${[...seen.get(`${family}\u0000${k}`)!][0]})`).join(", ")}` : ""),
+  );
 }
 
 console.log(missing ? `\n${missing} missing` : "\nAll keys covered.");

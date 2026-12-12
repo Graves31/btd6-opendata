@@ -268,7 +268,20 @@ export function useTick(ms = 1000): number {
   useEffect(() => {
     const fn = () => set((x) => x + 1);
     let t = tickers.get(ms);
-    if (!t) tickers.set(ms, (t = { subs: new Set(), timer: setInterval(() => tickers.get(ms)?.subs.forEach((f) => { f(); }), ms) }));
+    if (!t)
+      tickers.set(
+        ms,
+        (t = {
+          subs: new Set(),
+          timer: setInterval(
+            () =>
+              tickers.get(ms)?.subs.forEach((f) => {
+                f();
+              }),
+            ms,
+          ),
+        }),
+      );
     t.subs.add(fn);
     return () => {
       t.subs.delete(fn);
@@ -323,7 +336,10 @@ export function Bug(props: { start: number; end: number; big?: boolean }) {
         {STATUS_WORD[st.s]}
       </span>
       <span class="bug-t" aria-hidden="true">
-        {lead && <span class="bug-l">{lead}</span>} <span class="bug-c"><Digits s={fmtClock(ms)} /></span>
+        {lead && <span class="bug-l">{lead}</span>}{" "}
+        <span class="bug-c">
+          <Digits s={fmtClock(ms)} />
+        </span>
       </span>
     </span>
   );
@@ -351,7 +367,10 @@ export function When(props: { start: number; end: number }) {
   return (
     <span class="when">
       <time dateTime={new Date(props.start).toISOString()}>{fmtWhen(props.start)}</time>
-      <span class="arrow" aria-hidden="true"> → </span>
+      <span class="arrow" aria-hidden="true">
+        {" "}
+        →{" "}
+      </span>
       <span class="vh"> to </span>
       <time dateTime={new Date(props.end).toISOString()}>{fmtWhen(props.end)}</time>
       {tz && <span class="tz"> {tz}</span>}
@@ -361,7 +380,11 @@ export function When(props: { start: number; end: number }) {
 
 // ─────────────────────────────── small components
 
-export function Tabs(props: { label: string; class?: string; items: { href: string; label: ComponentChildren; current: boolean; hint?: string; hintUnit?: string }[] }) {
+export function Tabs(props: {
+  label: string;
+  class?: string;
+  items: { href: string; label: ComponentChildren; current: boolean; hint?: string; hintUnit?: string }[];
+}) {
   return (
     <nav class={props.class ? `tabs ${props.class}` : "tabs"} aria-label={props.label}>
       {props.items.map((t) => (
@@ -399,7 +422,15 @@ export function Pager(props: { page: number; maxPages: number; to: (p: number) =
   const m = pagerLayout(page, maxPages, 3);
   const shown = (l: typeof d, x: number) => (x >= l.from && x <= l.to) || (x === 1 && l.first) || (x === maxPages && l.last);
   const vis = (inD: boolean, inM: boolean) => (inD && inM ? "" : inD ? "pg-d" : "pg-m");
-  const nums = [...new Set([1, d.from, m.from, ...Array.from({ length: maxPages }, (_, i) => i + 1).filter((x) => x >= Math.min(d.from, m.from) && x <= Math.max(d.to, m.to)), maxPages])]
+  const nums = [
+    ...new Set([
+      1,
+      d.from,
+      m.from,
+      ...Array.from({ length: maxPages }, (_, i) => i + 1).filter((x) => x >= Math.min(d.from, m.from) && x <= Math.max(d.to, m.to)),
+      maxPages,
+    ]),
+  ]
     .filter((x) => shown(d, x) || shown(m, x))
     .sort((a, b) => a - b);
   const items: ComponentChildren[] = [];
@@ -410,9 +441,18 @@ export function Pager(props: { page: number; maxPages: number; to: (p: number) =
         {x}
       </A>,
     );
-    if (x === 1 && (d.gapL || m.gapL)) items.push(<span key="gl" class={`gap ${vis(d.gapL, m.gapL)}`} aria-hidden="true">…</span>);
+    if (x === 1 && (d.gapL || m.gapL))
+      items.push(
+        <span key="gl" class={`gap ${vis(d.gapL, m.gapL)}`} aria-hidden="true">
+          …
+        </span>,
+      );
     if (x !== maxPages && nums[nums.indexOf(x) + 1] === maxPages && (d.gapR || m.gapR)) {
-      items.push(<span key="gr" class={`gap ${vis(d.gapR, m.gapR)}`} aria-hidden="true">…</span>);
+      items.push(
+        <span key="gr" class={`gap ${vis(d.gapR, m.gapR)}`} aria-hidden="true">
+          …
+        </span>,
+      );
     }
   }
   return (
@@ -422,7 +462,9 @@ export function Pager(props: { page: number; maxPages: number; to: (p: number) =
           <span aria-hidden="true">‹</span>
         </A>
       ) : (
-        <span class="off" aria-hidden="true">‹</span>
+        <span class="off" aria-hidden="true">
+          ‹
+        </span>
       )}
       {items}
       {page < maxPages ? (
@@ -430,7 +472,9 @@ export function Pager(props: { page: number; maxPages: number; to: (p: number) =
           <span aria-hidden="true">›</span>
         </A>
       ) : (
-        <span class="off" aria-hidden="true">›</span>
+        <span class="off" aria-hidden="true">
+          ›
+        </span>
       )}
     </nav>
   );
@@ -451,12 +495,7 @@ export function Rank(p: { n: number | null; board?: Board; total?: number; appro
           {p.board && (
             <span class="medal-slot">
               {tier && (
-                <Spr
-                  family="eventMedal"
-                  k={medalArt(p.board, tier)}
-                  size={28}
-                  name={`${medalName(p.board, tier)} medal (${bracketLabel(p.board, tier)})`}
-                />
+                <Spr family="eventMedal" k={medalArt(p.board, tier)} size={28} name={`${medalName(p.board, tier)} medal (${bracketLabel(p.board, tier)})`} />
               )}
             </span>
           )}
@@ -531,10 +570,12 @@ export function Parts(props: { parts: ScorePart[]; opt?: string[]; stack?: strin
                 {fmtPart(under)}
               </span>
             )}
-            {props.gap && i === heroAt && <span class={under && i === host ? "gap m-gap" : "gap"} title="Behind #1">
+            {props.gap && i === heroAt && (
+              <span class={under && i === host ? "gap m-gap" : "gap"} title="Behind #1">
                 <span class="vh">behind #1 by </span>
                 {props.gap}
-              </span>}
+              </span>
+            )}
           </td>
         );
       })}
@@ -606,13 +647,19 @@ export function Section(props: { title: ComponentChildren; aside?: ComponentChil
   );
 }
 
-
 /**
  * A tool page's title card (the template for every tool, see CLAUDE.md): its art, a big title, one line on what it
  * does, and an optional strip of game icons or buttons (right of the title on desktop, under it on phones).
  */
 /** A page's title card; with `tone` it gets the game-panel frame (docs/game-ui.md). */
-export function ToolHero(p: { art: ComponentChildren; eyebrow?: string; title: ComponentChildren; sub?: ComponentChildren; children?: ComponentChildren; tone?: Tone }) {
+export function ToolHero(p: {
+  art: ComponentChildren;
+  eyebrow?: string;
+  title: ComponentChildren;
+  sub?: ComponentChildren;
+  children?: ComponentChildren;
+  tone?: Tone;
+}) {
   return (
     <header class={p.tone ? `th gh gp-${p.tone}` : "th"}>
       <span class="th-art">{p.art}</span>

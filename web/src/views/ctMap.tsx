@@ -16,8 +16,7 @@ import { human } from "../format.ts";
 import { hasArt, Spr } from "../sprite.tsx";
 
 /** Flat-top hex corners around (cx,cy), circumradius k. */
-const pts = (k: number, cx = 0, cy = 0) =>
-  [0, 1, 2, 3, 4, 5].map((i) => [cx + k * Math.cos((i * Math.PI) / 3), cy + k * Math.sin((i * Math.PI) / 3)]);
+const pts = (k: number, cx = 0, cy = 0) => [0, 1, 2, 3, 4, 5].map((i) => [cx + k * Math.cos((i * Math.PI) / 3), cy + k * Math.sin((i * Math.PI) / 3)]);
 const str = (p: number[][]) => p.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(" ");
 const corners = (k: number, cx = 0, cy = 0) => str(pts(k, cx, cy));
 const R = 0.95;
@@ -58,7 +57,14 @@ function SheetImg(p: Art & { y: number; s: number }) {
   if (!sheet || i === undefined) return null;
   const c = sheet.cell;
   return (
-    <svg aria-hidden="true" x={-p.s / 2} y={p.y - p.s / 2} width={p.s} height={p.s} viewBox={`${(i % sheet.cols) * c} ${Math.floor(i / sheet.cols) * c} ${c} ${c}`}>
+    <svg
+      aria-hidden="true"
+      x={-p.s / 2}
+      y={p.y - p.s / 2}
+      width={p.s}
+      height={p.s}
+      viewBox={`${(i % sheet.cols) * c} ${Math.floor(i / sheet.cols) * c} ${c} ${c}`}
+    >
       <image href={sheet.url} width={sheet.cols * c} height={sheet.rows * c} />
     </svg>
   );
@@ -81,12 +87,7 @@ function readCodes(): boolean {
   }
 }
 
-export function HexMap(props: {
-  tiles: CTTile[];
-  sel?: string;
-  onSel?: (id: string) => void;
-  filter?: (t: CTTile) => boolean;
-}) {
+export function HexMap(props: { tiles: CTTile[]; sel?: string; onSel?: (id: string) => void; filter?: (t: CTTile) => boolean }) {
   const [codes, setCodes] = useState(readCodes);
   const toggleCodes = () => {
     const v = !codes;

@@ -48,11 +48,11 @@ export function makeD1(): D1Like & { raw: DatabaseSync; fail: Faults } {
     return {
       runSync,
       bind: (...values: unknown[]) => stmt(sql, values),
-      first: async <T,>() => {
+      first: async <T>() => {
         if (fail.reads) throw quotaError("rows read");
         return (raw.prepare(sql).get(...(args as never[])) as T) ?? null;
       },
-      all: async <T,>() => {
+      all: async <T>() => {
         if (fail.reads) throw quotaError("rows read");
         return { results: raw.prepare(sql).all(...(args as never[])) as T[] };
       },
@@ -214,12 +214,16 @@ export function makeEnv(now = CAPTURED_AT): TestEnv {
     limits: { perRequest: MAX_ORIGIN_PER_REQUEST, buckets: new TokenBuckets(CLIENT_ORIGIN_BURST, CLIENT_ORIGIN_PER_MIN) },
   };
   return {
-    deps, db, kv, origin, clock, pending,
+    deps,
+    db,
+    kv,
+    origin,
+    clock,
+    pending,
     settle: async () => {
       while (pending.length) await pending.shift();
     },
   };
 }
 
-export const get = (path: string, headers: Record<string, string> = {}, method = "GET") =>
-  new Request(`https://site.test${path}`, { headers, method });
+export const get = (path: string, headers: Record<string, string> = {}, method = "GET") => new Request(`https://site.test${path}`, { headers, method });

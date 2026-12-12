@@ -16,7 +16,10 @@ describe("splitDaily", () => {
     const list = [C("rot299420261020", 1), C("rot299320261019", 0), C("rot299520261021", 2), C("adv299420261020", 1)];
     const [std, adv, coop] = splitDaily(list, now);
     assert.equal(std.cur?.id, "rot299420261020"); // 21st has not started yet (08:00 UTC)
-    assert.deepEqual(std.items.map((c) => c.id), ["rot299520261021", "rot299320261019"]);
+    assert.deepEqual(
+      std.items.map((c) => c.id),
+      ["rot299520261021", "rot299320261019"],
+    );
     assert.equal(adv.cur?.id, "adv299420261020");
     assert.equal(coop.cur, undefined);
   });
@@ -75,7 +78,10 @@ describe("searchTargets", () => {
     assert.deepEqual(searchTargets("zfvhow", feed), []);
   });
   it("maps a daily number to both numbered series, with or without #", () => {
-    assert.deepEqual(searchTargets("#2992", feed).map((t) => t.id), ["rot299220261018", "adv299220261018"]);
+    assert.deepEqual(
+      searchTargets("#2992", feed).map((t) => t.id),
+      ["rot299220261018", "adv299220261018"],
+    );
     assert.deepEqual(searchTargets("2994", feed)[0], { id: "rot299420261020", daily: true });
     assert.deepEqual(searchTargets("0", feed), []);
     assert.deepEqual(searchTargets("2994", undefined), []);
@@ -103,9 +109,15 @@ describe("ruleChipData", () => {
   });
   it("names a single allowed hero, or no hero", () => {
     const one = ruleChipData(doc({ _towers: towers(TOWER_ORDER.length, { Quincy: -1, Gwendolin: 0 }) }));
-    assert.deepEqual(one.map((c) => [c.key, c.icon]), [["h", "Quincy"]]);
+    assert.deepEqual(
+      one.map((c) => [c.key, c.icon]),
+      [["h", "Quincy"]],
+    );
     const none = ruleChipData(doc({ _towers: towers(TOWER_ORDER.length, { Quincy: 0 }) }));
-    assert.deepEqual(none.map((c) => [c.key, c.icon, c.text]), [["h", "NoHero", "No hero"]]);
+    assert.deepEqual(
+      none.map((c) => [c.key, c.icon, c.text]),
+      [["h", "NoHero", "No hero"]],
+    );
   });
   it("shows no hero chip when your selected hero is on", () => {
     const t = [...towers(TOWER_ORDER.length, { Quincy: 0 }), R("ChosenPrimaryHero", true, -1)];
@@ -113,7 +125,10 @@ describe("ruleChipData", () => {
   });
   it("counts allowed towers, 1 life and disabled powers", () => {
     const chips = ruleChipData(doc({ _towers: towers(10, { Quincy: -1, Gwendolin: -1 }), lives: 1, disablePowers: true }));
-    assert.deepEqual(chips.map((c) => c.key), ["t", "l", "p"]);
+    assert.deepEqual(
+      chips.map((c) => c.key),
+      ["t", "l", "p"],
+    );
     assert.equal(chips[0].text, `10 / ${TOWER_ORDER.length} towers`);
   });
 });

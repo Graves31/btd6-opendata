@@ -40,7 +40,10 @@ describe("ct cut-off snapshots (scheduling)", () => {
       calls.push(t.origin.calls.length - before);
       t.clock.now += 60_000;
     }
-    assert.ok(calls.every((c) => c <= 1), "max one NK page per run");
+    assert.ok(
+      calls.every((c) => c <= 1),
+      "max one NK page per run",
+    );
     const day = Math.floor(T0 / DAY);
     assert.equal(rows(t, day).length, ranks);
     const n = t.origin.calls.length;
@@ -90,7 +93,10 @@ describe("GET /api/ct/:id/cutoffs and /api/ct/relics", () => {
     assert.match(r.headers.get("cache-control")!, /max-age=300/);
     assert.deepEqual(await r.json(), {
       id: LIVE,
-      team: [{ at: 1000, ranks: { 1: 100, 25: 50 } }, { at: 2000, ranks: { 1: 200, 25: 100 } }],
+      team: [
+        { at: 1000, ranks: { 1: 100, 25: 50 } },
+        { at: 2000, ranks: { 1: 200, 25: 100 } },
+      ],
       player: [{ at: 2000, ranks: { 100: 7 } }],
     });
     assert.deepEqual(await (await handleApi(t.deps, get("/api/ct/nothing1/cutoffs"))).json(), { id: "nothing1", team: [], player: [] });
@@ -114,10 +120,28 @@ describe("GET /api/ct/:id/cutoffs and /api/ct/relics", () => {
     ins.run("oldct001", 1000, 2000);
     ins.run("newct001", 3000, 4000);
     ins.run("liveCt01", 5000, 6000);
-    const tiles = (ty: [string, string][]) => JSON.stringify({ success: true, body: { id: "x", tiles: ty.map(([type, gameType]) => ({ id: "A", type, gameType })) } });
+    const tiles = (ty: [string, string][]) =>
+      JSON.stringify({ success: true, body: { id: "x", tiles: ty.map(([type, gameType]) => ({ id: "A", type, gameType })) } });
     const put = t.db.raw.prepare("INSERT INTO responses (key, body, ok, fetched_at, frozen) VALUES (?, ?, 1, 0, ?)");
-    put.run("/btd6/ct/oldct001/tiles", tiles([["Regular", "Race"], ["Relic - Techbot", "Boss"], ["Banner", "Boss"], ["TeamStart", "TeamStart"]]), 1);
-    put.run("/btd6/ct/newct001/tiles", tiles([["Relic - ManaBulwark", "Boss"], ["Relic - Techbot", "LeastCash"], ["Regular", "LeastCash"]]), 1);
+    put.run(
+      "/btd6/ct/oldct001/tiles",
+      tiles([
+        ["Regular", "Race"],
+        ["Relic - Techbot", "Boss"],
+        ["Banner", "Boss"],
+        ["TeamStart", "TeamStart"],
+      ]),
+      1,
+    );
+    put.run(
+      "/btd6/ct/newct001/tiles",
+      tiles([
+        ["Relic - ManaBulwark", "Boss"],
+        ["Relic - Techbot", "LeastCash"],
+        ["Regular", "LeastCash"],
+      ]),
+      1,
+    );
     put.run("/btd6/ct/liveCt01/tiles", tiles([["Relic - Nope", "Boss"]]), 0);
     const r = await handleApi(t.deps, get("/api/ct/relics"));
     assert.equal(r.status, 200);

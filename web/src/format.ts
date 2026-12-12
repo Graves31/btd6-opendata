@@ -49,7 +49,16 @@ export function fmtPart(p: ScorePart): string {
 }
 
 /** Column header for a score part. */
-export const partLabel = (name: string) => (name === "Time after event start" ? "Submitted" : name === "Least Cash" ? "Cash spent" : name === "Least Tiers" ? "Tiers" : name === "Boss Tier" ? "Tier" : name);
+export const partLabel = (name: string) =>
+  name === "Time after event start"
+    ? "Submitted"
+    : name === "Least Cash"
+      ? "Cash spent"
+      : name === "Least Tiers"
+        ? "Tiers"
+        : name === "Boss Tier"
+          ? "Tier"
+          : name;
 
 /** Plain-words scoring rule for a boss event's scoring type. */
 export const SCORING: Record<string, { short: string; long: string }> = {

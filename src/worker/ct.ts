@@ -20,8 +20,26 @@ export type CtBoard = "team" | "player";
 
 // Mirrors BRACKETS ctTeam / ctPlayer in web/src/medals.ts (fixed ranks, top fractions). Keep in sync.
 const BRACKETS: Record<CtBoard, [rank: number | null, pct: number | null][]> = {
-  player: [[25, null], [100, null], [null, 0.01], [null, 0.1], [null, 0.25], [null, 0.5], [null, 0.75]],
-  team: [[1, null], [2, null], [3, null], [25, null], [100, null], [null, 0.01], [null, 0.1], [null, 0.25], [null, 0.75]],
+  player: [
+    [25, null],
+    [100, null],
+    [null, 0.01],
+    [null, 0.1],
+    [null, 0.25],
+    [null, 0.5],
+    [null, 0.75],
+  ],
+  team: [
+    [1, null],
+    [2, null],
+    [3, null],
+    [25, null],
+    [100, null],
+    [null, 0.01],
+    [null, 0.1],
+    [null, 0.25],
+    [null, 0.75],
+  ],
 };
 
 /** The cut-off ranks of a board (<= 1000, ascending, unique) for `total` entries (unknown/0: fixed ranks only). */
@@ -63,7 +81,9 @@ export async function ctCutoffStep(deps: Deps, ctId: string, day: number, since:
   if (finished.has(tag) || now < (backoff.get(tag) ?? 0)) return 0;
   try {
     const t = await deps.db
-      .prepare("SELECT json_extract(data,'$.totalScores_team') AS team, json_extract(data,'$.totalScores_player') AS player FROM events WHERE kind = 'ct' AND id = ?")
+      .prepare(
+        "SELECT json_extract(data,'$.totalScores_team') AS team, json_extract(data,'$.totalScores_player') AS player FROM events WHERE kind = 'ct' AND id = ?",
+      )
       .bind(ctId)
       .first<{ team: number | null; player: number | null }>();
     const { results } = await deps.db

@@ -1,11 +1,5 @@
 import { Fragment, type ComponentChildren } from "preact";
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type {
   Boss,
   BossLeaderboardEntry,
@@ -50,16 +44,7 @@ import { MAP_LIST } from "../data/names.ts";
 import { BOSS_HISTORY_FANDOM, BOSS_HISTORY_SOURCE } from "../data/bossHistory.ts";
 import { RACE_HISTORY_SOURCE } from "../data/raceHistory.ts";
 import { Freshness } from "../fresh.tsx";
-import {
-  BOARD_CAP,
-  cutoffs,
-  medalArt,
-  medalName,
-  medalTier,
-  PAGE_SIZE,
-  type Board,
-  type Cutoff,
-} from "../medals.ts";
+import { BOARD_CAP, cutoffs, medalArt, medalName, medalTier, PAGE_SIZE, type Board, type Cutoff } from "../medals.ts";
 import { eventGap, eventHistory, mapMetaKeys, type HistEvent } from "../maps.ts";
 import { onRoute, store } from "../nav.ts";
 import type { Envelope } from "../store.ts";
@@ -84,18 +69,7 @@ import {
   type OdyDiff,
   type Route,
 } from "../routes.ts";
-import {
-  Crew,
-  hasBans,
-  heroRule,
-  HeroRule,
-  HideBannedToggle,
-  MapLine,
-  modeIcon,
-  PowerGrid,
-  Ruleset,
-  TowerRoster,
-} from "../rules.tsx";
+import { Crew, hasBans, heroRule, HeroRule, HideBannedToggle, MapLine, modeIcon, PowerGrid, Ruleset, TowerRoster } from "../rules.tsx";
 import { drawCard, ShareButton, type CardSpec } from "../share.tsx";
 import { hasArt, MapArt, mapH, MODE_NAME, Spr } from "../sprite.tsx";
 import {
@@ -164,15 +138,11 @@ const KIND_BLURB: Partial<Record<EventKind, string>> = {
   boss: "This week's boss, the boss rotation, past events, and each boss's health and skulls.",
   ct: "This week's CT and every past one: map, relics, team and player leaderboards.",
   race: "This week's race and every past race, each with its leaderboard, map and rules.",
-  odyssey:
-    "This week's odyssey and every past one: each island's map, rules and rewards.",
+  odyssey: "This week's odyssey and every past one: each island's map, rules and rewards.",
 };
 
 /** Event from NK's live list, else from our archive (events NK no longer lists). */
-export function findEvent<T extends AnyEvent>(
-  kind: EventKind,
-  id: string,
-): T | undefined {
+export function findEvent<T extends AnyEvent>(kind: EventKind, id: string): T | undefined {
   const live = body<T[]>(LIST_KEY[kind])?.find((e) => e.id === id);
   return live ?? body<T[]>(historyKey(kind))?.find((e) => e.id === id);
 }
@@ -180,19 +150,12 @@ export function findEvent<T extends AnyEvent>(
 export function allEvents(kind: EventKind): AnyEvent[] {
   const seen = new Map<string, AnyEvent>();
   for (const e of body<AnyEvent[]>(historyKey(kind)) ?? []) seen.set(e.id, e);
-  for (const e of body<AnyEvent[]>(LIST_KEY[kind]) ?? [])
-    seen.set(e.id, { ...seen.get(e.id), ...e });
+  for (const e of body<AnyEvent[]>(LIST_KEY[kind]) ?? []) seen.set(e.id, { ...seen.get(e.id), ...e });
   return [...seen.values()].sort((a, b) => b.start - a.start);
 }
 
 export const eventHref = (kind: EventKind, id: string) =>
-  kind === "boss"
-    ? href.boss(id)
-    : kind === "race"
-      ? href.race(id)
-      : kind === "ct"
-        ? href.ct(id)
-        : href.odyssey(id);
+  kind === "boss" ? href.boss(id) : kind === "race" ? href.race(id) : kind === "ct" ? href.ct(id) : href.odyssey(id);
 
 const EVENT_KIND: Record<string, EventKind> = {
   bossBloon: "boss",
@@ -205,12 +168,10 @@ const EVENT_KIND: Record<string, EventKind> = {
  * Boss display name from the list's bossType + the number in NK's name ("Dreadbloon #37"). Never NK's `name`
  * itself (misspelled at times: "Blastapopolous19"), never the id prefix (ids can be bare: "msi6n2qi").
  */
-export const bossLabel = (b: Pick<Boss, "bossType" | "name">) =>
-  bossTitle(b.bossType, bossNum(b.name));
+export const bossLabel = (b: Pick<Boss, "bossType" | "name">) => bossTitle(b.bossType, bossNum(b.name));
 
 /** Boss type for a boss event id, from the lists (not the id: bare ids have no prefix). For the page tint. */
-export const bossTypeFor = (id: string): string | undefined =>
-  findEvent<Boss>("boss", id)?.bossType;
+export const bossTypeFor = (id: string): string | undefined => findEvent<Boss>("boss", id)?.bossType;
 
 /** Browser-tab title for a boss page: "Dreadbloon #37" once the lists know the id, else undefined. */
 export const bossTitleFor = (id: string): string | undefined => {
@@ -224,45 +185,23 @@ export function isMissing(...keys: string[]): boolean {
     const e = peek(k);
     if (!e || e.ok) return false;
     const msg = String(e.data?.error ?? "");
-    return (
-      msg !== "No Scores Available" &&
-      errorKind({ message: msg, code: e.data?.code === undefined ? undefined : String(e.data.code) }) === "notfound"
-    );
+    return msg !== "No Scores Available" && errorKind({ message: msg, code: e.data?.code === undefined ? undefined : String(e.data.code) }) === "notfound";
   });
 }
 
 export const ended = (e?: { end: number }) => !!e && e.end <= Date.now();
 
 /** A medal sprite for a board's placement (nothing outside the brackets). */
-export function Medal(p: {
-  board: Board;
-  rank: number;
-  total?: number;
-  size?: number;
-}) {
+export function Medal(p: { board: Board; rank: number; total?: number; size?: number }) {
   const tier = medalTier(p.board, p.rank, p.total);
   if (!tier) return null;
-  return (
-    <Spr
-      family="eventMedal"
-      k={medalArt(p.board, tier)}
-      size={p.size ?? 24}
-      name={`${medalName(p.board, tier)} medal`}
-    />
-  );
+  return <Spr family="eventMedal" k={medalArt(p.board, tier)} size={p.size ?? 24} name={`${medalName(p.board, tier)} medal`} />;
 }
 
 /** The score part that tells the story for a scoring type (cash for Least Cash, time for Fastest Time). */
 function keyPart(raw: ScorePart[], scoring?: string): ScorePart | undefined {
   const parts = fixParts(raw, scoring);
-  const want =
-    scoring === "LeastCash"
-      ? "Least Cash"
-      : scoring === "LeastTiers"
-        ? "Least Tiers"
-        : scoring === "GameTime"
-          ? "Game Time"
-          : "";
+  const want = scoring === "LeastCash" ? "Least Cash" : scoring === "LeastTiers" ? "Least Tiers" : scoring === "GameTime" ? "Game Time" : "";
   return parts.find((p) => p.name === want) ?? parts[parts.length > 1 ? 1 : 0];
 }
 
@@ -325,7 +264,9 @@ export function Home() {
         </span>
         <div class="hm-ht">
           <h1 class="vh">BTD6 Open Data</h1>
-          <p class="th-sub hm-lede">Live boss, race and Contested Territory leaderboards, plus tools to plan your games. Straight from Ninja Kiwi's Open Data.</p>
+          <p class="th-sub hm-lede">
+            Live boss, race and Contested Territory leaderboards, plus tools to plan your games. Straight from Ninja Kiwi's Open Data.
+          </p>
           <div class="hm-btns">
             <button type="button" class="gbtn go" onClick={scrollToNow}>
               What's on now
@@ -589,7 +530,17 @@ function HmRow(props: { to?: string; icon: ComponentChildren; tag: string; name:
       <span class="hm-rb">{props.badge}</span>
     </>
   );
-  return <li>{props.to ? <A href={props.to} class="hm-row">{inner}</A> : <span class="hm-row plain">{inner}</span>}</li>;
+  return (
+    <li>
+      {props.to ? (
+        <A href={props.to} class="hm-row">
+          {inner}
+        </A>
+      ) : (
+        <span class="hm-row plain">{inner}</span>
+      )}
+    </li>
+  );
 }
 
 /** Next up: an event that hasn't started (events without a page of their own are plain rows). */
@@ -618,7 +569,13 @@ function HmLastBoss(props: { boss: Boss }) {
   const w = body<BossLeaderboardEntry[]>(bossBoardKey(b.id, "standard", 1))?.[0];
   const kp = w && keyPart(w.scoreParts, b.normalScoringType);
   return (
-    <HmRow to={href.boss(b.id, "standard")} icon={<Spr family="boss" k={b.bossType} size={32} label />} tag="Last boss" name={bossLabel(b)} badge={<EvStatus start={b.start} end={b.end} />}>
+    <HmRow
+      to={href.boss(b.id, "standard")}
+      icon={<Spr family="boss" k={b.bossType} size={32} label />}
+      tag="Last boss"
+      name={bossLabel(b)}
+      badge={<EvStatus start={b.start} end={b.end} />}
+    >
       {w && (
         <>
           Winner <strong>{w.displayName}</strong> · <span class="num">{kp ? fmtPart(kp) : fmtInt(w.score)}</span>{" "}
@@ -648,7 +605,13 @@ function HmLastCt(props: { ct: CT }) {
   const c = props.ct;
   const leader = ctLeader(body, c);
   return (
-    <HmRow to={href.ct(c.id)} icon={<EvIcon k="ct" size={32} />} tag="Last CT" name={`${fmtDay(c.start)} – ${fmtDay(c.end)}`} badge={<EvStatus start={c.start} end={c.end} />}>
+    <HmRow
+      to={href.ct(c.id)}
+      icon={<EvIcon k="ct" size={32} />}
+      tag="Last CT"
+      name={`${fmtDay(c.start)} – ${fmtDay(c.end)}`}
+      badge={<EvStatus start={c.start} end={c.end} />}
+    >
       {leader ? (
         <>
           Winning team <strong>{leader.displayName}</strong> · <span class="num">{fmtInt(leader.score)} pts</span>
@@ -666,15 +629,8 @@ function NoMapFrame(props: { size: number }) {
   const icon = Math.round(props.size * 0.6);
   return (
     <span class="mf">
-      <span
-        class="mf-ph"
-        style={{ width: `${props.size}px`, height: `${mapH(props.size)}px` }}
-      >
-        {hasArt("eventIcon", "ct") ? (
-          <Spr family="eventIcon" k="ct" size={icon} />
-        ) : (
-          <Spr family="ui" k="ContestedTerritory" size={icon} />
-        )}
+      <span class="mf-ph" style={{ width: `${props.size}px`, height: `${mapH(props.size)}px` }}>
+        {hasArt("eventIcon", "ct") ? <Spr family="eventIcon" k="ct" size={icon} /> : <Spr family="ui" k="ContestedTerritory" size={icon} />}
       </span>
     </span>
   );
@@ -688,11 +644,7 @@ function EvStatus(props: { start: number; end: number }) {
   useTick(30_000);
   const now = Date.now();
   const st = status(props.start, props.end, now);
-  return st.s === "ended" ? (
-    <EndedBug ms={now - props.end} sm />
-  ) : (
-    <span class={`st ${st.s}`}>{st.label}</span>
-  );
+  return st.s === "ended" ? <EndedBug ms={now - props.end} sm /> : <span class={`st ${st.s}`}>{st.label}</span>;
 }
 
 // ─────────────────────────────── event lists
@@ -702,20 +654,14 @@ export function EventList(props: { kind: EventKind }) {
   const all = allEvents(kind);
   // First frame: the cards on screen; the rest a frame later (useFullRender, like the boards).
   const full = useFullRender();
-  const events = full
-    ? all
-    : all.slice(0, Math.max(6, Math.ceil(innerHeight / 110)));
+  const events = full ? all : all.slice(0, Math.max(6, Math.ceil(innerHeight / 110)));
   // A row of the list: its card link (the live one gets the big card).
   const row = (e: AnyEvent) => {
     // Cards: the left stripe says live / soon / ended; a live event gets the big card; a boss card wears
     // its boss's tint (styles.css [data-boss]), like its event page.
     const s = status(e.start, e.end).s;
     return (
-      <li
-        key={e.id}
-        class={s === "live" ? "now" : undefined}
-        data-boss={kind === "boss" ? (e as Boss).bossType : undefined}
-      >
+      <li key={e.id} class={s === "live" ? "now" : undefined} data-boss={kind === "boss" ? (e as Boss).bossType : undefined}>
         <A
           href={eventHref(kind, e.id)}
           class={`ev-row st-${s}${noArt(kind, e) ? " no-art" : ""}${(kind === "odyssey" || kind === "race") && s !== "live" ? " gc" : ""}`}
@@ -733,13 +679,7 @@ export function EventList(props: { kind: EventKind }) {
     const soon = rest.some((e) => status(e.start, e.end).s === "upcoming");
     return (
       <>
-        <ToolHero
-          tone="rose"
-          art={<EvIcon k="boss" size={96} />}
-          eyebrow="Event"
-          title={KIND_LABEL.boss}
-          sub={KIND_BLURB.boss}
-        >
+        <ToolHero tone="rose" art={<EvIcon k="boss" size={96} />} eyebrow="Event" title={KIND_LABEL.boss} sub={KIND_BLURB.boss}>
           <Freshness k={LIST_KEY.boss} />
           <BossOrder />
         </ToolHero>
@@ -807,13 +747,7 @@ export function EventList(props: { kind: EventKind }) {
     const soon = rest.some((e) => status(e.start, e.end).s === "upcoming");
     return (
       <>
-        <ToolHero
-          tone={ody ? "teal" : "crimson"}
-          art={<EvIcon k={kind} size={96} />}
-          eyebrow="Weekly event"
-          title={KIND_LABEL[kind]}
-          sub={KIND_BLURB[kind]}
-        >
+        <ToolHero tone={ody ? "teal" : "crimson"} art={<EvIcon k={kind} size={96} />} eyebrow="Weekly event" title={KIND_LABEL[kind]} sub={KIND_BLURB[kind]}>
           <Freshness k={LIST_KEY[kind]} />
         </ToolHero>
         {all.length === 0 && <Gate k={LIST_KEY[kind]} />}
@@ -861,9 +795,7 @@ function BossOrder() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const off = (e: Event) =>
-      (e.type === "keydown" ? (e as KeyboardEvent).key === "Escape" : !ref.current?.contains(e.target as Node)) &&
-      setOpen(false);
+    const off = (e: Event) => (e.type === "keydown" ? (e as KeyboardEvent).key === "Escape" : !ref.current?.contains(e.target as Node)) && setOpen(false);
     addEventListener("pointerdown", off);
     addEventListener("keydown", off);
     return () => {
@@ -898,7 +830,9 @@ function BossOrder() {
         {/* Clockwise arrows between the portraits. */}
         <div class="bo-arrows" aria-hidden="true">
           {BOSS_TYPES.map((t, i) => (
-            <span key={t} style={{ "--i": i + 0.5 }}>›</span>
+            <span key={t} style={{ "--i": i + 0.5 }}>
+              ›
+            </span>
           ))}
         </div>
         <p class="bo-mid">
@@ -931,12 +865,7 @@ function HistoryRow(props: { e: HistEvent }) {
   const link = e.id ? (e.kind === "boss" ? href.boss(e.id) : href.race(e.id)) : "";
   const [a, b] = histDates(e);
   const now = Date.now();
-  const extra =
-    e.kind === "boss"
-      ? e.note
-        ? OLD_NOTE[e.note]
-        : ""
-      : [e.difficulty, e.mode].filter(Boolean).join(" · ");
+  const extra = e.kind === "boss" ? (e.note ? OLD_NOTE[e.note] : "") : [e.difficulty, e.mode].filter(Boolean).join(" · ");
   return (
     <li class={`hist-r${e.id ? "" : " old"}`}>
       <div class={`hist-row k-${e.kind}`}>
@@ -950,7 +879,8 @@ function HistoryRow(props: { e: HistEvent }) {
             <>
               <A href={link}>{title}</A>
               <span class="hist-go" aria-hidden="true">
-                {" "}›
+                {" "}
+                ›
               </span>
             </>
           ) : (
@@ -1018,8 +948,7 @@ function FullHistory(props: { kind: "boss" | "race"; tone?: Tone }) {
     const y = histYear(e);
     (groups[groups.length - 1]?.y === y ? groups[groups.length - 1] : groups[groups.push({ y, rows: [] }) - 1]).rows.push(e);
   }
-  const jump = (y: number) =>
-    document.getElementById(`hist-${kind}-${y}`)?.scrollIntoView({ behavior: scrollBehavior() });
+  const jump = (y: number) => document.getElementById(`hist-${kind}-${y}`)?.scrollIntoView({ behavior: scrollBehavior() });
   // Bring the (closed) summary back under the header and focus it.
   const toSummary = () => {
     const s = ref.current?.querySelector("summary") as HTMLElement | null;
@@ -1108,29 +1037,33 @@ function FullHistory(props: { kind: "boss" | "race"; tone?: Tone }) {
           )}
           {groups.map((g) => (
             <Fragment key={g.y}>
-            {gapRow === g.rows[0] && gapBand}
-            <section id={`hist-${kind}-${g.y}`} class="hist-g">
-              <h3 class="hist-y">
-                {g.y} <small class="num">{g.rows.length} {g.rows.length === 1 ? "event" : "events"}</small>
-              </h3>
-              <ul class="hist-l">
-                {g.rows.map((e) => {
-                  return (
-                    <Fragment key={e.id ?? `${e.start}${e.kind === "boss" ? e.type : ""}`}>
-                      {e === gapRow && e !== g.rows[0] && <li>{gapBand}</li>}
-                      <HistoryRow e={e} />
-                    </Fragment>
-                  );
-                })}
-              </ul>
-            </section>
+              {gapRow === g.rows[0] && gapBand}
+              <section id={`hist-${kind}-${g.y}`} class="hist-g">
+                <h3 class="hist-y">
+                  {g.y}{" "}
+                  <small class="num">
+                    {g.rows.length} {g.rows.length === 1 ? "event" : "events"}
+                  </small>
+                </h3>
+                <ul class="hist-l">
+                  {g.rows.map((e) => {
+                    return (
+                      <Fragment key={e.id ?? `${e.start}${e.kind === "boss" ? e.type : ""}`}>
+                        {e === gapRow && e !== g.rows[0] && <li>{gapBand}</li>}
+                        <HistoryRow e={e} />
+                      </Fragment>
+                    );
+                  })}
+                </ul>
+              </section>
             </Fragment>
           ))}
           <p class="bs-src quiet">
             Older events:{" "}
             <a href={src} target="_blank" rel="noopener noreferrer">
               Bloonswiki
-            </a>{kind === "boss" && (
+            </a>
+            {kind === "boss" && (
               <>
                 {" and the "}
                 <a href={BOSS_HISTORY_FANDOM} target="_blank" rel="noopener noreferrer">
@@ -1151,11 +1084,7 @@ function FullHistory(props: { kind: "boss" | "race"; tone?: Tone }) {
 
 /** An odyssey whose island maps NK no longer serves has no art: its row is plain text, no empty grey well. */
 function noArt(kind: EventKind, e: AnyEvent): boolean {
-  return (
-    kind === "odyssey" &&
-    !!peek(odyMapsKey(e.id, "easy")) &&
-    !body<ChallengeDocument[]>(odyMapsKey(e.id, "easy"))?.length
-  );
+  return kind === "odyssey" && !!peek(odyMapsKey(e.id, "easy")) && !body<ChallengeDocument[]>(odyMapsKey(e.id, "easy"))?.length;
 }
 
 /** The race rounds NK uses unless a race says otherwise; only different rounds get shown in lists. */
@@ -1272,9 +1201,7 @@ function OdyBar(props: { d: number; n: number; meta?: OdysseyMetadata; cta?: boo
   );
 }
 
-const OdyCta = (p: { bar?: boolean }) => (
-  <span class={p.bar ? "gbtn go oy-cta in-bar" : "gbtn go oy-cta"}>Rewards, crew &amp; rules →</span>
-);
+const OdyCta = (p: { bar?: boolean }) => <span class={p.bar ? "gbtn go oy-cta in-bar" : "gbtn go oy-cta"}>Rewards, crew &amp; rules →</span>;
 
 /**
  * An odyssey's list card. Live: the voyage (Hard's islands as one chain, Easy / Medium / Hard as bars under the
@@ -1287,21 +1214,11 @@ function OdyRow(props: { o: Odyssey; st: ComponentChildren; dates: ComponentChil
   useEffect(
     () =>
       void store.want(
-        live
-          ? [
-              odyMetaKey(o.id, "medium"),
-              odyMetaKey(o.id, "hard"),
-              odyMapsKey(o.id, "medium"),
-              odyMapsKey(o.id, "hard"),
-            ]
-          : [odyMapsKey(o.id, "hard")],
+        live ? [odyMetaKey(o.id, "medium"), odyMetaKey(o.id, "hard"), odyMapsKey(o.id, "medium"), odyMapsKey(o.id, "hard")] : [odyMapsKey(o.id, "hard")],
       ),
     [o.id, live],
   );
-  const mp = Object.fromEntries(ODY_DIFFS.map((d) => [d, body<ChallengeDocument[]>(odyMapsKey(o.id, d))])) as Record<
-    OdyDiff,
-    ChallengeDocument[] | undefined
-  >;
+  const mp = Object.fromEntries(ODY_DIFFS.map((d) => [d, body<ChallengeDocument[]>(odyMapsKey(o.id, d))])) as Record<OdyDiff, ChallengeDocument[] | undefined>;
   const title = <span class="ev-title">{o.name}</span>;
   if (!live) {
     // Hard's islands once they've arrived (the chain grows to the right), meanwhile Easy's, meanwhile frames.
@@ -1311,7 +1228,11 @@ function OdyRow(props: { o: Odyssey; st: ComponentChildren; dates: ComponentChil
         <>
           <span class="ev-main">
             {title}
-            {o.description && <span class="ev-desc oy-desc" title={o.description}>{o.description}</span>}
+            {o.description && (
+              <span class="ev-desc oy-desc" title={o.description}>
+                {o.description}
+              </span>
+            )}
             {dates}
           </span>
           <span class="ev-st">{st}</span>
@@ -1332,7 +1253,11 @@ function OdyRow(props: { o: Odyssey; st: ComponentChildren; dates: ComponentChil
         </span>
         <span class="ev-main">
           {title}
-          {o.description && <span class="ev-desc oy-desc" title={o.description}>{o.description}</span>}
+          {o.description && (
+            <span class="ev-desc oy-desc" title={o.description}>
+              {o.description}
+            </span>
+          )}
           {dates}
         </span>
         <span class="ev-st">{st}</span>
@@ -1341,8 +1266,7 @@ function OdyRow(props: { o: Odyssey; st: ComponentChildren; dates: ComponentChil
   }
   const chain = mp.hard ?? mp.easy ?? [];
   const ready = ODY_DIFFS.every((d) => mp[d]);
-  const prefix = (a?: ChallengeDocument[]) =>
-    !!a && !!mp.hard && a.length <= mp.hard.length && a.every((m, i) => m.map === mp.hard![i].map);
+  const prefix = (a?: ChallengeDocument[]) => !!a && !!mp.hard && a.length <= mp.hard.length && a.every((m, i) => m.map === mp.hard![i].map);
   const aligned = { easy: prefix(mp.easy), medium: prefix(mp.medium), hard: !!mp.hard };
   const bars = ready && aligned.easy && aligned.medium;
   // Per island, the modes that aren't Standard and the difficulties they apply to.
@@ -1359,7 +1283,11 @@ function OdyRow(props: { o: Odyssey; st: ComponentChildren; dates: ComponentChil
       <span class="oy-head">
         <span class="oy-pill">{st}</span>
         {title}
-        {o.description && <span class="ev-desc oy-desc" title={o.description}>{o.description}</span>}
+        {o.description && (
+          <span class="ev-desc oy-desc" title={o.description}>
+            {o.description}
+          </span>
+        )}
         {dates}
       </span>
       <OdyHeroes meta={body<OdysseyMetadata>(odyMetaKey(o.id, "easy"))} />
@@ -1390,15 +1318,7 @@ function OdyRow(props: { o: Odyssey; st: ComponentChildren; dates: ComponentChil
             );
           })}
           {bars ? (
-            ODY_DIFFS.map((d, i) => (
-              <OdyBar
-                key={d}
-                d={i}
-                n={mp[d]!.length}
-                meta={body<OdysseyMetadata>(odyMetaKey(o.id, d))}
-                cta={d === "hard"}
-              />
-            ))
+            ODY_DIFFS.map((d, i) => <OdyBar key={d} d={i} n={mp[d]!.length} meta={body<OdysseyMetadata>(odyMetaKey(o.id, d))} cta={d === "hard"} />)
           ) : (
             <span class="oy-bar plain">
               {ready && ODY_DIFFS.map((d) => `${cap(d)} ${mp[d]!.length}`).join(" · ") + " islands"}
@@ -1442,8 +1362,7 @@ function EventRow(props: { kind: EventKind; e: AnyEvent; big?: boolean }) {
         ) : (
           <span class="ev-facts">
             {(["standard", "elite"] as const).map((x) => {
-              const t =
-                x === "elite" ? b.eliteScoringType : b.normalScoringType;
+              const t = x === "elite" ? b.eliteScoringType : b.normalScoringType;
               return (
                 <span key={x} class="ev-mode">
                   <Spr family="ui" k={t} size={24} label optional />
@@ -1451,11 +1370,7 @@ function EventRow(props: { kind: EventKind; e: AnyEvent; big?: boolean }) {
                 </span>
               );
             })}
-            <span class="ev-n">
-              {b.totalScores_standard !== undefined
-                ? `${fmtInt(b.totalScores_standard + b.totalScores_elite)} entries`
-                : "–"}
-            </span>
+            <span class="ev-n">{b.totalScores_standard !== undefined ? `${fmtInt(b.totalScores_standard + b.totalScores_elite)} entries` : "–"}</span>
           </span>
         )}
         <span class="ev-st">{st}</span>
@@ -1469,13 +1384,7 @@ function EventRow(props: { kind: EventKind; e: AnyEvent; big?: boolean }) {
     return (
       <>
         <span class="ev-art well">
-          <MapArt
-            framed
-            map={meta?.map}
-            url={meta?.mapURL}
-            size={well}
-            alt=""
-          />
+          <MapArt framed map={meta?.map} url={meta?.mapURL} size={well} alt="" />
         </span>
         <span class="ev-main">
           <span class="ev-title">{r.name}</span>
@@ -1484,14 +1393,8 @@ function EventRow(props: { kind: EventKind; e: AnyEvent; big?: boolean }) {
         </span>
         <span class="ev-facts">
           {/* Always shown: the round range is a race's key rule (like a boss's scoring). */}
-          <span class="ev-rounds">
-            Rounds {meta ? fmtRounds(meta.startRound, meta.endRound) : "…"}
-          </span>
-          <span>
-            {r.totalScores
-              ? `${fmtInt(r.totalScores)} finishers`
-              : "No finishers"}
-          </span>
+          <span class="ev-rounds">Rounds {meta ? fmtRounds(meta.startRound, meta.endRound) : "…"}</span>
+          <span>{r.totalScores ? `${fmtInt(r.totalScores)} finishers` : "No finishers"}</span>
         </span>
         <span class="ev-st">{st}</span>
       </>
@@ -1512,19 +1415,10 @@ function EventRow(props: { kind: EventKind; e: AnyEvent; big?: boolean }) {
             {fmtDay(c.start)} – {fmtDay(c.end)}
           </span>
           {dates}
-          {!lead && ctGone(c) && (
-            <span class="ev-win gone">
-              Leaderboard no longer published by Ninja Kiwi
-            </span>
-          )}
+          {!lead && ctGone(c) && <span class="ev-win gone">Leaderboard no longer published by Ninja Kiwi</span>}
           {lead && (
             <span class="ev-win">
-              <Spr
-                family="eventMedal"
-                k={medalArt("ctTeam", "BlackDiamond")}
-                size={20}
-                name={done ? "Winner" : "Leader"}
-              />
+              <Spr family="eventMedal" k={medalArt("ctTeam", "BlackDiamond")} size={20} name={done ? "Winner" : "Leader"} />
               <span class="ev-win-k">{done ? "Winner" : "Leading"}</span>
               <strong>{lead.displayName}</strong>
               <span class="num">{fmtInt(lead.score)} pts</span>
@@ -1532,12 +1426,8 @@ function EventRow(props: { kind: EventKind; e: AnyEvent; big?: boolean }) {
           )}
         </span>
         <span class="ev-facts">
-          {c.totalScores_team ? (
-            <span>{fmtInt(c.totalScores_team)} teams</span>
-          ) : null}
-          {c.totalScores_player ? (
-            <span>{fmtInt(c.totalScores_player)} players</span>
-          ) : null}
+          {c.totalScores_team ? <span>{fmtInt(c.totalScores_team)} teams</span> : null}
+          {c.totalScores_player ? <span>{fmtInt(c.totalScores_player)} players</span> : null}
         </span>
         <span class="ev-st">{st}</span>
       </>
@@ -1562,10 +1452,7 @@ function ctGone(c: CT): boolean {
 export function boardGone(e: { ok: boolean; data?: Envelope }): boolean {
   if (e.ok) return !(e.data?.body as unknown[] | undefined)?.length;
   const msg = String(e.data?.error ?? "");
-  return (
-    msg === "No Scores Available" ||
-    errorKind({ message: msg, code: e.data?.code === undefined ? undefined : String(e.data.code) }) === "notfound"
-  );
+  return msg === "No Scores Available" || errorKind({ message: msg, code: e.data?.code === undefined ? undefined : String(e.data.code) }) === "notfound";
 }
 
 /** Column header for the rank column: "#" for eyes, "Rank" for screen readers. */
@@ -1631,9 +1518,7 @@ function BossHero(props: {
   // Art that failed to load: its name in its place. Lists not loaded yet: an empty tinted slot (the name is
   // the text title beside it until then).
   const noArt = <span class="bh-noart">{b ? name : ""}</span>;
-  const art = (
-    <Img src={b?.bossTypeURL} w={1440} h={332} eager alt="" fallback={noArt} />
-  );
+  const art = <Img src={b?.bossTypeURL} w={1440} h={332} eager alt="" fallback={noArt} />;
   const link = (c: ComponentChildren, cls?: string, label?: string) =>
     props.to ? (
       <A href={props.to} class={cls} label={label}>
@@ -1645,11 +1530,7 @@ function BossHero(props: {
   return (
     <header class={`bhero${props.class ? ` ${props.class}` : ""}`}>
       <div class="bh-top">
-        {link(
-          b?.bossTypeURL ? art : noArt,
-          "bh-art",
-          props.to ? `${name}${no ? ` #${no}` : ""} leaderboard` : undefined,
-        )}
+        {link(b?.bossTypeURL ? art : noArt, "bh-art", props.to ? `${name}${no ? ` #${no}` : ""} leaderboard` : undefined)}
         <div class="bh-side">
           <p class="eyebrow ti">
             <EvIcon k="boss" size={24} />
@@ -1682,10 +1563,7 @@ function BossHero(props: {
 }
 
 /** The banner's bottom band: the map (art + name, big), its difficulty and mode, and the rounds (the same for Normal and Elite). */
-function BossMapRow(props: {
-  meta?: ChallengeDocument;
-  stats?: { href: string; name: string; type: string };
-}) {
+function BossMapRow(props: { meta?: ChallengeDocument; stats?: { href: string; name: string; type: string } }) {
   const m = props.meta;
   return (
     <div class="bh-maprow">
@@ -1717,8 +1595,7 @@ function BossMapRow(props: {
         <A href={props.stats.href} class="bs-link">
           <Spr family="boss" k={props.stats.type} size={28} label optional />
           <span>
-            More about {props.stats.name} — health, skulls and shields{" "}
-            <span aria-hidden="true">→</span>
+            More about {props.stats.name} — health, skulls and shields <span aria-hidden="true">→</span>
           </span>
         </A>
       )}
@@ -1729,32 +1606,21 @@ function BossMapRow(props: {
 }
 
 /** Normal / Elite, each with its scoring: the top edge of the panel that holds everything tied to the choice. */
-function BossDiffTabs(props: {
-  id: string;
-  boss?: Boss;
-  d: BossDiff;
-  n: number;
-}) {
+function BossDiffTabs(props: { id: string; boss?: Boss; d: BossDiff; n: number }) {
   const b = props.boss;
   return (
     <Tabs
       label="Difficulty"
       class="bh-tabs gh gp-rose"
       items={(["standard", "elite"] as const).map((x) => {
-        const t = b
-          ? x === "elite"
-            ? b.eliteScoringType
-            : b.normalScoringType
-          : undefined;
+        const t = b ? (x === "elite" ? b.eliteScoringType : b.normalScoringType) : undefined;
         return {
           href: href.boss(props.id, x, props.n),
           label: (
             <>
               {t && <Spr family="ui" k={t} size={46} label optional />}
               <span class="bt-t">
-                <span class="bt-d">
-                  {x === "standard" ? "Normal" : "Elite"}
-                </span>
+                <span class="bt-d">{x === "standard" ? "Normal" : "Elite"}</span>
                 {t && <span class="bt-s">{scoringShort(t)}</span>}
               </span>
             </>
@@ -1794,14 +1660,7 @@ export function EventHead(props: {
       <div class="ev-head">
         {props.showMap && (
           <figure class="ev-map">
-            <MapArt
-              framed
-              map={map?.map}
-              url={map?.mapURL}
-              size={200}
-              eager
-              alt={map ? `${mapName(map.map)} map` : ""}
-            />
+            <MapArt framed map={map?.map} url={map?.mapURL} size={200} eager alt={map ? `${mapName(map.map)} map` : ""} />
             {map && (
               <figcaption>
                 <strong class="bh-mapname">{mapName(map.map)}</strong>
@@ -1823,10 +1682,7 @@ export function EventHead(props: {
           </p>
           <h1
             class={`${typeof props.title === "string" && props.title.length > 16 ? "title xl long" : "title xl"}${
-              typeof props.title === "string" &&
-              props.title.split(/\s+/).some((w) => w.length > 12)
-                ? " long-word"
-                : ""
+              typeof props.title === "string" && props.title.split(/\s+/).some((w) => w.length > 12) ? " long-word" : ""
             }`}
           >
             {props.title}
@@ -1876,15 +1732,13 @@ export function CutoffStrip(props: {
   const note = (
     <p class="co-note">
       Score at the last rank that still earns each medal.
-      {props.coop &&
-        " Only rank medals are shown: Ninja Kiwi publishes no entry count for team boards, so % medals can't be placed."}
+      {props.coop && " Only rank medals are shown: Ninja Kiwi publishes no entry count for team boards, so % medals can't be placed."}
     </p>
   );
   // Closed (phones): the top three cut-offs that have a score, each under its medal, in even columns.
   const glimpse: { c: Cutoff; sc: string }[] = [];
   for (const c of cuts) {
-    const sc =
-      !c.coveredBy && c.rank <= BOARD_CAP ? props.scoreAt(c.rank) : undefined;
+    const sc = !c.coveredBy && c.rank <= BOARD_CAP ? props.scoreAt(c.rank) : undefined;
     if (sc && glimpse.length < 3) glimpse.push({ c, sc });
   }
   const list = (
@@ -1900,12 +1754,7 @@ export function CutoffStrip(props: {
                 class="co nil"
                 title={`${medal}: ${c.label} (rank ${fmtInt(c.rank)} or better). Nobody earns it yet: those ranks already get the ${c.coveredBy} medal. It appears once the board grows.`}
               >
-                <Spr
-                  family="eventMedal"
-                  k={medalArt(props.board, c.tier)}
-                  size={32}
-                  name={medal}
-                />
+                <Spr family="eventMedal" k={medalArt(props.board, c.tier)} size={32} name={medal} />
                 <span class="co-t">
                   <span class="co-l">{c.label}</span>
                   <span class="co-r">all within {c.coveredBy}</span>
@@ -1918,20 +1767,11 @@ export function CutoffStrip(props: {
           if (!score && !pct) return null; // a cut-off whose page isn't loaded says nothing: no empty chip
           const medal = `${medalName(props.board, c.tier)} medal`;
           const title = `${medal}: ${c.label}${pct ? ` (rank ${fmtInt(c.rank)} or better)` : ""}${
-            score
-              ? ` · rank ${fmtInt(c.rank)} scored ${score}`
-              : c.rank > BOARD_CAP
-                ? " · NK publishes only the top 1,000"
-                : ""
+            score ? ` · rank ${fmtInt(c.rank)} scored ${score}` : c.rank > BOARD_CAP ? " · NK publishes only the top 1,000" : ""
           }`;
           return (
             <li key={c.tier} class="co" title={title}>
-              <Spr
-                family="eventMedal"
-                k={medalArt(props.board, c.tier)}
-                size={32}
-                name={medal}
-              />
+              <Spr family="eventMedal" k={medalArt(props.board, c.tier)} size={32} name={medal} />
               <span class="co-t">
                 <span class="co-l">{c.label}</span>
                 {pct && <span class="co-r">to #{fmtInt(c.rank)}</span>}
@@ -1970,13 +1810,7 @@ export function CutoffStrip(props: {
     );
   }
   return (
-    <details
-      class="cutoffs co-fold"
-      open={cutoffsOpen}
-      onToggle={(e) =>
-        (cutoffsOpen = (e.currentTarget as HTMLDetailsElement).open)
-      }
-    >
+    <details class="cutoffs co-fold" open={cutoffsOpen} onToggle={(e) => (cutoffsOpen = (e.currentTarget as HTMLDetailsElement).open)}>
       <summary>
         <span class="kicker">Medal cut-offs</span>
         <span class="co-more" aria-hidden="true">
@@ -1987,12 +1821,7 @@ export function CutoffStrip(props: {
           <span class="co-peek">
             {glimpse.map(({ c, sc }) => (
               <span key={c.tier} class="co-pk">
-                <Spr
-                  family="eventMedal"
-                  k={medalArt(props.board, c.tier)}
-                  size={24}
-                  name={`${medalName(props.board, c.tier)} medal`}
-                />
+                <Spr family="eventMedal" k={medalArt(props.board, c.tier)} size={24} name={`${medalName(props.board, c.tier)} medal`} />
                 <span class="co-pk-t">
                   <span class="co-pk-l">{c.label}</span>
                   <span class="co-pk-s">{sc}</span>
@@ -2017,11 +1846,7 @@ export function CutoffStrip(props: {
  * reads as one block. A divider goes after the last row of the rank a bracket ends at (from Top 50 down: the
  * top 3 are their own brackets and already stand out); percentage brackets need the entry count.
  */
-export function lbMeta(
-  rows: { rank: number | null; approx?: boolean }[],
-  board: Board,
-  total?: number,
-) {
+export function lbMeta(rows: { rank: number | null; approx?: boolean }[], board: Board, total?: number) {
   const ends = new Map(
     cutoffs(board, total)
       .filter((c) => !c.coveredBy && c.rank > 3)
@@ -2039,8 +1864,7 @@ export function lbMeta(
     }
     const top = !approx && rank !== null && rank <= 3 ? rank : 0;
     // The medal once per bracket per page (the top 3 always): 22 identical Top 50 medals in a row say nothing.
-    const tier =
-      r.rank !== null && !approx ? medalTier(board, r.rank, total) : undefined;
+    const tier = r.rank !== null && !approx ? medalTier(board, r.rank, total) : undefined;
     const medal = top > 0 || (tier !== undefined && tier !== lastTier);
     if (r.rank !== null) lastTier = tier;
     return {
@@ -2060,23 +1884,13 @@ export function lbMeta(
 }
 
 /** A medal bracket's end, as a row across the table: "▲ Top 50 · cut-off 7:01.116". */
-export function CutRow(props: {
-  board: Board;
-  cut: Cutoff;
-  cols: number;
-  score?: string;
-}) {
+export function CutRow(props: { board: Board; cut: Cutoff; cols: number; score?: string }) {
   const { cut } = props;
   return (
     <tr class="cut">
       <td colSpan={props.cols}>
         <span class="cut-in">
-          <Spr
-            family="eventMedal"
-            k={medalArt(props.board, cut.tier)}
-            size={24}
-            name={`${medalName(props.board, cut.tier)} medal`}
-          />
+          <Spr family="eventMedal" k={medalArt(props.board, cut.tier)} size={24} name={`${medalName(props.board, cut.tier)} medal`} />
           <span class="cut-l">
             <span class="vh">Medal bracket ends: </span>
             {cut.label}
@@ -2091,69 +1905,42 @@ export function CutRow(props: {
 /** Race empty state: "Leaderboard opens in 2h 10m", re-rendered so it moves with the countdown above. */
 function OpensIn(props: { start: number }) {
   useTick(15_000);
-  return (
-    <p class="empty-t">
-      Leaderboard opens in {fmtSpan(props.start - Date.now())}
-    </p>
-  );
+  return <p class="empty-t">Leaderboard opens in {fmtSpan(props.start - Date.now())}</p>;
 }
 
 /** "+0.517", "+7.250", "+1:07.250": a time gap at the board's own precision. */
 function gapMs(ms: number): string {
-  return ms < 60_000
-    ? `+${Math.floor(ms / 1000)}.${String(ms % 1000).padStart(3, "0")}`
-    : `+${fmtMs(ms)}`;
+  return ms < 60_000 ? `+${Math.floor(ms / 1000)}.${String(ms % 1000).padStart(3, "0")}` : `+${fmtMs(ms)}`;
 }
 
 /**
  * How far a boss row is behind #1 (page 1 only): fewer boss tiers first ("−1 tier"), else the key score's gap in
  * its own unit (time or cash). None on Least Tiers boards (few distinct values, mostly ties) or for a tie.
  */
-function bossGap(
-  r: ScorePart[],
-  lead: ScorePart[],
-  scoring?: string,
-): string | undefined {
+function bossGap(r: ScorePart[], lead: ScorePart[], scoring?: string): string | undefined {
   if (scoring === "LeastTiers") return undefined;
-  const tier = (ps: ScorePart[]) =>
-    ps.find((x) => x.name === "Boss Tier")?.score;
+  const tier = (ps: ScorePart[]) => ps.find((x) => x.name === "Boss Tier")?.score;
   const [rt, lt] = [tier(r), tier(lead)];
-  if (rt !== undefined && lt !== undefined && rt < lt)
-    return `−${lt - rt} tier${lt - rt === 1 ? "" : "s"}`;
+  if (rt !== undefined && lt !== undefined && rt < lt) return `−${lt - rt} tier${lt - rt === 1 ? "" : "s"}`;
   const [a, b] = [keyPart(r, scoring), keyPart(lead, scoring)];
   if (!a || !b || a.score <= b.score) return undefined;
   const d = a.score - b.score;
-  return a.type === "time"
-    ? gapMs(d)
-    : /cash/i.test(a.name)
-      ? `+$${fmtInt(d)}`
-      : `+${fmtInt(d)}`;
+  return a.type === "time" ? gapMs(d) : /cash/i.test(a.name) ? `+$${fmtInt(d)}` : `+${fmtInt(d)}`;
 }
 
 /** A boss row's headline score, with its tier when it didn't reach the top row's tier. */
-function bossScore(
-  r: BossLeaderboardEntry,
-  scoring?: string,
-  topTier?: number,
-): string {
+function bossScore(r: BossLeaderboardEntry, scoring?: string, topTier?: number): string {
   const parts = fixParts(r.scoreParts, scoring);
   const kp = keyPart(r.scoreParts, scoring);
   const tier = parts.find((x) => x.name === "Boss Tier")?.score;
   const v = kp ? fmtPart(kp) : fmtInt(r.score);
-  return tier !== undefined && topTier !== undefined && tier < topTier
-    ? `T${tier} · ${v}`
-    : v;
+  return tier !== undefined && topTier !== undefined && tier < topTier ? `T${tier} · ${v}` : v;
 }
 
 // ─────────────────────────────── boss
 
 /** Rows of pages 1…p−1 of a co-op board, in order, if all are in memory (else undefined: ranks get estimated). */
-function earlierPages(
-  id: string,
-  d: BossDiff,
-  n: number,
-  p: number,
-): BossLeaderboardEntry[] | undefined {
+function earlierPages(id: string, d: BossDiff, n: number, p: number): BossLeaderboardEntry[] | undefined {
   const acc: BossLeaderboardEntry[] = [];
   for (let q = 1; q < p; q++) {
     const b = body<BossLeaderboardEntry[]>(bossBoardKey(id, d, n, q));
@@ -2166,105 +1953,53 @@ function earlierPages(
 /** Rows painted in a long board's first frame (the rest follows one frame later, see useFullRender). */
 const firstRows = () => Math.max(10, Math.ceil(innerHeight / 48));
 
-export function BossPage(props: {
-  id: string;
-  d: BossDiff;
-  n: number;
-  p: number;
-}) {
+export function BossPage(props: { id: string; d: BossDiff; n: number; p: number }) {
   const { id, d, n, p } = props;
   const ev = findEvent<Boss>("boss", id);
   const boardKey = bossBoardKey(id, d, n, p);
   const metaKey = bossMetaKey(id, d);
   const rows = body<BossLeaderboardEntry[]>(boardKey);
   const maxPages = peek(boardKey)?.data?.maxPages ?? 1;
-  const scoring = ev
-    ? d === "elite"
-      ? ev.eliteScoringType
-      : ev.normalScoringType
-    : undefined;
+  const scoring = ev ? (d === "elite" ? ev.eliteScoringType : ev.normalScoringType) : undefined;
   const full = useFullRender();
   const rulesRef = useFits<HTMLElement>();
   // Co-op boards list each teammate as a row with the same score: group them under one rank.
   // Exact co-op ranks need every earlier page (teams can be short); pages you paged through are in memory.
   const before = n > 1 && p > 1 ? earlierPages(id, d, n, p) : undefined;
-  const ranked = useMemo(
-    () => rankBossRows(rows ?? [], { n, page: p, scoring, before }),
-    [rows, n, p, scoring, before?.length],
-  );
+  const ranked = useMemo(() => rankBossRows(rows ?? [], { n, page: p, scoring, before }), [rows, n, p, scoring, before?.length]);
   if (!ev && isMissing(metaKey, boardKey)) {
-    return (
-      <NotFound
-        what="boss event"
-        back={{ href: href.events("boss"), label: "All boss events" }}
-      />
-    );
+    return <NotFound what="boss event" back={{ href: href.events("boss"), label: "All boss events" }} />;
   }
   const meta = body<ChallengeDocument>(metaKey);
   // One tier on every visible row: say it once instead of repeating a column of identical numbers.
-  const tiers = new Set(
-    ranked.map(
-      (x) =>
-        fixParts(x.r.scoreParts, scoring).find((q) => q.name === "Boss Tier")
-          ?.score,
-    ),
-  );
-  const oneTier =
-    tiers.size === 1 && [...tiers][0] !== undefined ? [...tiers][0] : undefined;
-  const dropTier = (ps: ScorePart[]) =>
-    oneTier === undefined ? ps : ps.filter((q) => q.name !== "Boss Tier");
+  const tiers = new Set(ranked.map((x) => fixParts(x.r.scoreParts, scoring).find((q) => q.name === "Boss Tier")?.score));
+  const oneTier = tiers.size === 1 && [...tiers][0] !== undefined ? [...tiers][0] : undefined;
+  const dropTier = (ps: ScorePart[]) => (oneTier === undefined ? ps : ps.filter((q) => q.name !== "Boss Tier"));
   const cols = dropTier(fixParts(rows?.[0]?.scoreParts ?? [], scoring));
   // Submission time is secondary (hidden on phones); the last other non-tier part (e.g. Game Time) rides under
   // the lead value on phones instead of taking its own column.
-  const metrics = cols.filter(
-    (c) => c.name !== "Boss Tier" && c.name !== SUBMITTED,
-  );
-  const stack =
-    metrics.length >= 2 ? metrics[metrics.length - 1].name : undefined;
-  const total = ev
-    ? d === "elite"
-      ? ev.totalScores_elite
-      : ev.totalScores_standard
-    : undefined;
+  const metrics = cols.filter((c) => c.name !== "Boss Tier" && c.name !== SUBMITTED);
+  const stack = metrics.length >= 2 ? metrics[metrics.length - 1].name : undefined;
+  const total = ev ? (d === "elite" ? ev.totalScores_elite : ev.totalScores_standard) : undefined;
   const board: Board = d === "elite" ? "bossElite" : "boss";
   // Fallback title while the lists load: "Vortex47_…" ids carry the name; bare ids ("msi6n2qi") don't.
   const pre = /^([A-Za-z]+\d+)_/.exec(id)?.[1];
   // The boss's stats page (carries this event's difficulty and modifiers); the id's prefix until the lists land.
-  const guess = (
-    ev?.bossType ?? (pre ? bossName(pre.replace(/\d+$/, "")) : "")
-  ).toLowerCase();
-  const statsType = (BOSS_TYPES as readonly string[]).includes(guess)
-    ? guess
-    : undefined;
+  const guess = (ev?.bossType ?? (pre ? bossName(pre.replace(/\d+$/, "")) : "")).toLowerCase();
+  const statsType = (BOSS_TYPES as readonly string[]).includes(guess) ? guess : undefined;
 
-  const topTier = fixParts(
-    body<BossLeaderboardEntry[]>(bossBoardKey(id, d, n, 1))?.[0]?.scoreParts ??
-      [],
-    scoring,
-  ).find((x) => x.name === "Boss Tier")?.score;
+  const topTier = fixParts(body<BossLeaderboardEntry[]>(bossBoardKey(id, d, n, 1))?.[0]?.scoreParts ?? [], scoring).find((x) => x.name === "Boss Tier")?.score;
   const lm = lbMeta(ranked, board, n === 1 ? total : undefined);
-  const hero = rows?.[0]
-    ? keyPart(rows[0].scoreParts, scoring)?.name
-    : undefined;
+  const hero = rows?.[0] ? keyPart(rows[0].scoreParts, scoring)?.name : undefined;
   // Gap to #1 on page 1 only: deeper down, the bracket dividers (and their cut-offs) are the useful yardstick.
   const lead = p === 1 ? ranked[0]?.r.scoreParts : undefined;
   const scoreAt = (rank: number): string | undefined => {
     if (n === 1) {
-      const r = body<BossLeaderboardEntry[]>(
-        bossBoardKey(id, d, 1, Math.ceil(rank / PAGE_SIZE[board])),
-      )?.[(rank - 1) % PAGE_SIZE[board]];
+      const r = body<BossLeaderboardEntry[]>(bossBoardKey(id, d, 1, Math.ceil(rank / PAGE_SIZE[board])))?.[(rank - 1) % PAGE_SIZE[board]];
       return r && bossScore(r, scoring, topTier);
     }
     // Co-op ranks count teams, not rows: only the page on screen (and page 1) can be ranked without guessing.
-    const pool = [
-      ...ranked,
-      ...(p === 1
-        ? []
-        : rankBossRows(
-            body<BossLeaderboardEntry[]>(bossBoardKey(id, d, n, 1)) ?? [],
-            { n, page: 1, scoring },
-          )),
-    ];
+    const pool = [...ranked, ...(p === 1 ? [] : rankBossRows(body<BossLeaderboardEntry[]>(bossBoardKey(id, d, n, 1)) ?? [], { n, page: 1, scoring }))];
     const hit = pool.find((x) => x.rank === rank && !x.approx);
     return hit && bossScore(hit.r, scoring, topTier);
   };
@@ -2273,15 +2008,7 @@ export function BossPage(props: {
   const estimated = ranked.some((x) => x.approx);
   return (
     <>
-      <BossHero
-        boss={ev}
-        fallback={pre ? bossTitle(pre) : "Boss event"}
-        heading="h1"
-        class="gh gp-rose"
-        share={
-          ev && meta ? bossCard(ev, meta, d) : undefined
-        }
-      >
+      <BossHero boss={ev} fallback={pre ? bossTitle(pre) : "Boss event"} heading="h1" class="gh gp-rose" share={ev && meta ? bossCard(ev, meta, d) : undefined}>
         <BossMapRow
           meta={meta}
           stats={
@@ -2296,182 +2023,119 @@ export function BossPage(props: {
         />
       </BossHero>
       <BossDiffTabs id={id} boss={ev} d={d} n={n} />
-        <div class="split">
+      <div class="split">
+        <Section
+          tone="blue"
+          class="board-sec"
+          title={
+            <>
+              {scoring && <Spr family="ui" k={scoring} size={34} optional />}
+              Leaderboard
+            </>
+          }
+        >
+          <div class="lb-bar lb-bar-t">
+            <span class="lb-bar-l" aria-hidden="true">
+              Players
+            </span>
+            <Tabs
+              label="Team size"
+              items={[1, 2, 3, 4].map((x) => ({
+                href: href.boss(id, d, x),
+                label: String(x),
+                current: x === n,
+              }))}
+            />
+            <Freshness
+              k={boardKey}
+              ended={ended(ev)}
+              shown={n === 1 && total ? Math.min(total, BOARD_CAP) : undefined}
+              total={n === 1 ? total : undefined}
+              extra={oneTier !== undefined ? `All tier ${oneTier}` : undefined}
+            />
+          </div>
+          {estimated && <ApproxNote />}
+          {rows && rows.length > 0 && (
+            <CutoffStrip variant="fold" board={board} total={n === 1 ? total : undefined} scoreAt={scoreAt} full={full} coop={n > 1} />
+          )}
+          <Gate
+            k={boardKey}
+            rows={25}
+            empty={
+              ev && status(ev.start, ev.end).s === "upcoming" ? (
+                <p>Scores open when the event starts, {fmtWhen(ev.start)}.</p>
+              ) : (
+                <p>No scores on this board yet.</p>
+              )
+            }
+          />
+          {rows && (
+            <div class="board-wrap">
+              <table class="board lb" aria-label={lbName}>
+                <thead>
+                  <tr>
+                    <RankTh />
+                    <th>Player</th>
+                    {cols.map((c) => (
+                      <PartHead
+                        key={c.name}
+                        name={c.name}
+                        sub={
+                          // phones: the stacked part's name under the column it rides in (Parts' host)
+                          c.name === cols.find((x) => x.name !== "Boss Tier" && x.name !== stack)?.name ? stack : undefined
+                        }
+                        class={c.name === stack ? "m-hide" : c.name === SUBMITTED ? "opt" : undefined}
+                        title={c.name === SUBMITTED ? "When the run was submitted (your time); hover a time for the offset from the event start" : undefined}
+                      />
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(full ? ranked : ranked.slice(0, firstRows())).map(({ r, rank, approx }, i) => [
+                    <LinkRow
+                      key={`${r.profile}-${i}`}
+                      href={href.player(idFromUrl(r.profile))}
+                      class={`${rank === null ? "mate" : n > 1 ? "team1" : ""} ${lm[i].cls}`.trim() || undefined}
+                    >
+                      <Rank n={rank} board={board} total={n === 1 ? total : undefined} approx={approx} medal={lm[i].medal} />
+                      <td class="pl">
+                        <A href={href.player(idFromUrl(r.profile))}>{r.displayName}</A>
+                      </td>
+                      <Parts
+                        parts={dropTier(fixParts(r.scoreParts, scoring))}
+                        stack={stack}
+                        opt={[SUBMITTED]}
+                        start={ev?.start}
+                        hero={hero}
+                        topTier={topTier}
+                        gap={lead && rank !== null && rank > 1 && !approx ? bossGap(r.scoreParts, lead, scoring) : undefined}
+                      />
+                    </LinkRow>,
+                    lm[i].cut && <CutRow key={`cut-${i}`} board={board} cut={lm[i].cut!} cols={2 + cols.length} score={bossScore(r, scoring, topTier)} />,
+                  ])}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <Pager page={p} maxPages={maxPages} to={(x) => href.boss(id, d, n, x)} />
+        </Section>
+        <aside class="rules" id="rules" ref={rulesRef}>
+          {rows && rows.length > 0 && (
+            <CutoffStrip variant="side" board={board} total={n === 1 ? total : undefined} scoreAt={scoreAt} full={full} coop={n > 1} tone="bronze" />
+          )}
           <Section
-            tone="blue"
-            class="board-sec"
+            tone="violet"
             title={
               <>
-                {scoring && <Spr family="ui" k={scoring} size={34} optional />}
-                Leaderboard
+                <Spr family="ui" k="Towers" size={34} />
+                {d === "elite" ? "Elite" : "Normal"} rules
               </>
             }
           >
-            <div class="lb-bar lb-bar-t">
-              <span class="lb-bar-l" aria-hidden="true">
-                Players
-              </span>
-              <Tabs
-                label="Team size"
-                items={[1, 2, 3, 4].map((x) => ({
-                  href: href.boss(id, d, x),
-                  label: String(x),
-                  current: x === n,
-                }))}
-              />
-              <Freshness
-                k={boardKey}
-                ended={ended(ev)}
-                shown={
-                  n === 1 && total ? Math.min(total, BOARD_CAP) : undefined
-                }
-                total={n === 1 ? total : undefined}
-                extra={
-                  oneTier !== undefined ? `All tier ${oneTier}` : undefined
-                }
-              />
-            </div>
-            {estimated && <ApproxNote />}
-            {rows && rows.length > 0 && (
-              <CutoffStrip
-                variant="fold"
-                board={board}
-                total={n === 1 ? total : undefined}
-                scoreAt={scoreAt}
-                full={full}
-                coop={n > 1}
-              />
-            )}
-            <Gate
-              k={boardKey}
-              rows={25}
-              empty={
-                ev && status(ev.start, ev.end).s === "upcoming" ? (
-                  <p>Scores open when the event starts, {fmtWhen(ev.start)}.</p>
-                ) : (
-                  <p>No scores on this board yet.</p>
-                )
-              }
-            />
-            {rows && (
-              <div class="board-wrap">
-                <table class="board lb" aria-label={lbName}>
-                  <thead>
-                    <tr>
-                      <RankTh />
-                      <th>Player</th>
-                      {cols.map((c) => (
-                        <PartHead
-                          key={c.name}
-                          name={c.name}
-                          sub={
-                            // phones: the stacked part's name under the column it rides in (Parts' host)
-                            c.name ===
-                            cols.find(
-                              (x) => x.name !== "Boss Tier" && x.name !== stack,
-                            )?.name
-                              ? stack
-                              : undefined
-                          }
-                          class={
-                            c.name === stack
-                              ? "m-hide"
-                              : c.name === SUBMITTED
-                                ? "opt"
-                                : undefined
-                          }
-                          title={
-                            c.name === SUBMITTED
-                              ? "When the run was submitted (your time); hover a time for the offset from the event start"
-                              : undefined
-                          }
-                        />
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(full ? ranked : ranked.slice(0, firstRows())).map(
-                      ({ r, rank, approx }, i) => [
-                        <LinkRow
-                          key={`${r.profile}-${i}`}
-                          href={href.player(idFromUrl(r.profile))}
-                          class={
-                            `${rank === null ? "mate" : n > 1 ? "team1" : ""} ${lm[i].cls}`.trim() ||
-                            undefined
-                          }
-                        >
-                          <Rank
-                            n={rank}
-                            board={board}
-                            total={n === 1 ? total : undefined}
-                            approx={approx}
-                            medal={lm[i].medal}
-                          />
-                          <td class="pl">
-                            <A href={href.player(idFromUrl(r.profile))}>
-                              {r.displayName}
-                            </A>
-                          </td>
-                          <Parts
-                            parts={dropTier(fixParts(r.scoreParts, scoring))}
-                            stack={stack}
-                            opt={[SUBMITTED]}
-                            start={ev?.start}
-                            hero={hero}
-                            topTier={topTier}
-                            gap={
-                              lead && rank !== null && rank > 1 && !approx
-                                ? bossGap(r.scoreParts, lead, scoring)
-                                : undefined
-                            }
-                          />
-                        </LinkRow>,
-                        lm[i].cut && (
-                          <CutRow
-                            key={`cut-${i}`}
-                            board={board}
-                            cut={lm[i].cut!}
-                            cols={2 + cols.length}
-                            score={bossScore(r, scoring, topTier)}
-                          />
-                        ),
-                      ],
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <Pager
-              page={p}
-              maxPages={maxPages}
-              to={(x) => href.boss(id, d, n, x)}
-            />
+            {!full ? null : meta ? <Ruleset doc={meta} noPowers game /> : <Gate k={metaKey} rows={4} />}
           </Section>
-          <aside class="rules" id="rules" ref={rulesRef}>
-            {rows && rows.length > 0 && (
-              <CutoffStrip
-                variant="side"
-                board={board}
-                total={n === 1 ? total : undefined}
-                scoreAt={scoreAt}
-                full={full}
-                coop={n > 1}
-                tone="bronze"
-              />
-            )}
-            <Section
-              tone="violet"
-              title={
-                <>
-                  <Spr family="ui" k="Towers" size={34} />
-                  {d === "elite" ? "Elite" : "Normal"} rules
-                </>
-              }
-            >
-              {!full ? null : meta ? <Ruleset doc={meta} noPowers game /> : <Gate k={metaKey} rows={4} />}
-            </Section>
-          </aside>
-        </div>
+        </aside>
+      </div>
     </>
   );
 }
@@ -2485,12 +2149,7 @@ export function RacePage(props: { id: string; p: number }) {
   const full = useFullRender();
   const rulesRef = useFits<HTMLElement>();
   if (!ev && isMissing(raceMetaKey(id), key)) {
-    return (
-      <NotFound
-        what="race"
-        back={{ href: href.events("race"), label: "All races" }}
-      />
-    );
+    return <NotFound what="race" back={{ href: href.events("race"), label: "All races" }} />;
   }
   const rows = body<RaceLeaderboardEntry[]>(key);
   const maxPages = peek(key)?.data?.maxPages ?? 1;
@@ -2498,9 +2157,7 @@ export function RacePage(props: { id: string; p: number }) {
   const upcoming = ev && status(ev.start, ev.end).s === "upcoming";
   const best = p === 1 ? rows?.[0] : undefined;
   const scoreAt = (rank: number) => {
-    const r = body<RaceLeaderboardEntry[]>(
-      raceBoardKey(id, Math.ceil(rank / PAGE_SIZE.race)),
-    )?.[(rank - 1) % PAGE_SIZE.race];
+    const r = body<RaceLeaderboardEntry[]>(raceBoardKey(id, Math.ceil(rank / PAGE_SIZE.race)))?.[(rank - 1) % PAGE_SIZE.race];
     return r && fmtMs(r.score);
   };
   const first = (p - 1) * PAGE_SIZE.race;
@@ -2523,23 +2180,13 @@ export function RacePage(props: { id: string; p: number }) {
           <>
             <GStat art={<Spr family="ui" k="Race" size={36} />} big={ev ? fmtInt(ev.totalScores) : "–"} small="Finishers" />
             {best && <GStat art={<Spr family="ui" k="GameTime" size={36} />} big={fmtMs(best.score)} small="Best time" acc />}
-            {meta && (
-              <GStat
-                art={<Spr family="ui" k="StartRound" size={36} />}
-                big={fmtRounds(meta.startRound, meta.endRound)}
-                small="Rounds"
-              />
-            )}
+            {meta && <GStat art={<Spr family="ui" k="StartRound" size={36} />} big={fmtRounds(meta.startRound, meta.endRound)} small="Rounds" />}
           </>
         }
       >
         {/* Phones: jumps to the rules below (inside the header, not a row of its own). */}
         <JumpToRules />
-        <ShareButton
-          spec={
-            ev && meta ? raceCard(ev, meta) : undefined
-          }
-        />
+        <ShareButton spec={ev && meta ? raceCard(ev, meta) : undefined} />
       </EventHead>
       <div class="split">
         <Section
@@ -2553,26 +2200,9 @@ export function RacePage(props: { id: string; p: number }) {
           }
         >
           <div class="lb-bar">
-            <Freshness
-              k={key}
-              ended={ended(ev)}
-              shown={
-                ev?.totalScores
-                  ? Math.min(ev.totalScores, BOARD_CAP)
-                  : undefined
-              }
-              total={ev?.totalScores}
-            />
+            <Freshness k={key} ended={ended(ev)} shown={ev?.totalScores ? Math.min(ev.totalScores, BOARD_CAP) : undefined} total={ev?.totalScores} />
           </div>
-          {rows && rows.length > 0 && (
-            <CutoffStrip
-              variant="fold"
-              board="race"
-              total={ev?.totalScores}
-              scoreAt={scoreAt}
-              full={full}
-            />
-          )}
+          {rows && rows.length > 0 && <CutoffStrip variant="fold" board="race" total={ev?.totalScores} scoreAt={scoreAt} full={full} />}
           <Gate
             k={key}
             rows={25}
@@ -2585,8 +2215,7 @@ export function RacePage(props: { id: string; p: number }) {
                     {meta && (
                       <>
                         {" "}
-                        The rules are already out: see Rules{" "}
-                        <span class="m-only-i">below</span>
+                        The rules are already out: see Rules <span class="m-only-i">below</span>
                         <span class="d-only">on the right</span>.
                       </>
                     )}
@@ -2605,30 +2234,15 @@ export function RacePage(props: { id: string; p: number }) {
                     <RankTh />
                     <th>Player</th>
                     <PartHead name="Game Time" />
-                    <PartHead
-                      name={SUBMITTED}
-                      class="opt"
-                      title="When the run was submitted (your time); hover a time for the offset from the race start"
-                    />
+                    <PartHead name={SUBMITTED} class="opt" title="When the run was submitted (your time); hover a time for the offset from the race start" />
                   </tr>
                 </thead>
                 <tbody>
                   {(full ? rows : rows.slice(0, firstRows())).map((r, i) => [
-                    <LinkRow
-                      key={`${r.profile}-${i}`}
-                      href={href.player(idFromUrl(r.profile))}
-                      class={lm[i].cls || undefined}
-                    >
-                      <Rank
-                        n={first + i + 1}
-                        board="race"
-                        total={ev?.totalScores}
-                        medal={lm[i].medal}
-                      />
+                    <LinkRow key={`${r.profile}-${i}`} href={href.player(idFromUrl(r.profile))} class={lm[i].cls || undefined}>
+                      <Rank n={first + i + 1} board="race" total={ev?.totalScores} medal={lm[i].medal} />
                       <td class="pl">
-                        <A href={href.player(idFromUrl(r.profile))}>
-                          {r.displayName}
-                        </A>
+                        <A href={href.player(idFromUrl(r.profile))}>{r.displayName}</A>
                       </td>
                       <td class="num lead hero">
                         {fmtMs(r.score)}
@@ -2639,26 +2253,9 @@ export function RacePage(props: { id: string; p: number }) {
                           </span>
                         )}
                       </td>
-                      <td class="num opt">
-                        {r.scoreParts[1] ? (
-                          <Submitted
-                            offset={r.scoreParts[1].score}
-                            start={ev?.start}
-                          />
-                        ) : (
-                          ""
-                        )}
-                      </td>
+                      <td class="num opt">{r.scoreParts[1] ? <Submitted offset={r.scoreParts[1].score} start={ev?.start} /> : ""}</td>
                     </LinkRow>,
-                    lm[i].cut && (
-                      <CutRow
-                        key={`cut-${i}`}
-                        board="race"
-                        cut={lm[i].cut!}
-                        cols={4}
-                        score={fmtMs(r.score)}
-                      />
-                    ),
+                    lm[i].cut && <CutRow key={`cut-${i}`} board="race" cut={lm[i].cut!} cols={4} score={fmtMs(r.score)} />,
                   ])}
                 </tbody>
               </table>
@@ -2667,16 +2264,7 @@ export function RacePage(props: { id: string; p: number }) {
           <Pager page={p} maxPages={maxPages} to={(x) => href.race(id, x)} />
         </Section>
         <aside class="rules" id="rules" ref={rulesRef}>
-          {rows && rows.length > 0 && (
-            <CutoffStrip
-              variant="side"
-              board="race"
-              total={ev?.totalScores}
-              scoreAt={scoreAt}
-              full={full}
-              tone="bronze"
-            />
-          )}
+          {rows && rows.length > 0 && <CutoffStrip variant="side" board="race" total={ev?.totalScores} scoreAt={scoreAt} full={full} tone="bronze" />}
           <Section
             tone="violet"
             title={
@@ -2731,12 +2319,7 @@ export function OdysseyPage(props: { id: string; d: OdyDiff }) {
   const { id, d } = props;
   const ev = findEvent<Odyssey>("odyssey", id);
   if (!ev && isMissing(odyMetaKey(id, d), odyMapsKey(id, d))) {
-    return (
-      <NotFound
-        what="odyssey"
-        back={{ href: href.events("odyssey"), label: "All odysseys" }}
-      />
-    );
+    return <NotFound what="odyssey" back={{ href: href.events("odyssey"), label: "All odysseys" }} />;
   }
   const meta = body<OdysseyMetadata>(odyMetaKey(id, d));
   const maps = body<ChallengeDocument[]>(odyMapsKey(id, d));
@@ -2752,11 +2335,7 @@ export function OdysseyPage(props: { id: string; d: OdyDiff }) {
           meta && (
             <>
               <GStat art={<Spr family="ui" k="Odyssey" size={36} />} big={maps ? maps.length : "–"} small="Islands" />
-              <GStat
-                art={<Spr family="ui" k="StartingLives" size={36} />}
-                big={fmtInt(meta.startingHealth)}
-                small="Boat health"
-              />
+              <GStat art={<Spr family="ui" k="StartingLives" size={36} />} big={fmtInt(meta.startingHealth)} small="Boat health" />
               <GStat art={<Spr family="ui" k="MaxTowers" size={36} />} big={meta.maxMonkeySeats} small="Monkey seats" />
             </>
           )
@@ -2768,13 +2347,7 @@ export function OdysseyPage(props: { id: string; d: OdyDiff }) {
       <div class="controls oy-ctl">
         <nav class="oy-diffs" aria-label="Difficulty">
           {ODY_DIFFS.map((x) => (
-            <A
-              key={x}
-              href={href.odyssey(id, x)}
-              class={`gc gp-${ODY_TONE[x]} oy-dp${x === d ? " on" : ""}`}
-              current={x === d}
-              keepScroll
-            >
+            <A key={x} href={href.odyssey(id, x)} class={`gc gp-${ODY_TONE[x]} oy-dp${x === d ? " on" : ""}`} current={x === d} keepScroll>
               <i aria-hidden="true" />
               {cap(x)}
             </A>
@@ -2838,9 +2411,7 @@ export function OdysseyPage(props: { id: string; d: OdyDiff }) {
             <div class="rgroup">
               <p class="rhead">
                 <span class="label">Starting crew</span>
-                <span class="rhead-v quiet">
-                  {meta._defaultTowers.reduce((a, t) => a + t.quantity, 0)} monkeys at the start
-                </span>
+                <span class="rhead-v quiet">{meta._defaultTowers.reduce((a, t) => a + t.quantity, 0)} monkeys at the start</span>
               </p>
               <Crew
                 label="Starting crew"

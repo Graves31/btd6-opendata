@@ -31,7 +31,7 @@ function setup(hook: string | undefined) {
     await t.settle();
     return res;
   };
-  const rows = () => (t.db.raw.prepare("SELECT * FROM suggestions").all() as any[]);
+  const rows = () => t.db.raw.prepare("SELECT * FROM suggestions").all() as any[];
   return { t, posts, discord, send, rows, visitor };
 }
 
@@ -54,7 +54,10 @@ describe("suggestions box", () => {
     assert.equal(e.title, "Suggestion: Wrong data");
     assert.equal(s.posts[0].body.thread_name, `Wrong data: ${TEXT}`);
     assert.deepEqual(s.posts[0].body.allowed_mentions, { parse: [] });
-    assert.deepEqual(e.fields.map((f: any) => f.name), ["Page", "Discord name", "Screen width", "Version"]);
+    assert.deepEqual(
+      e.fields.map((f: any) => f.name),
+      ["Page", "Discord name", "Screen width", "Version"],
+    );
     assert.equal(e.fields[0].value, "`Boss`\n`https://site.test/boss/x`");
   });
 

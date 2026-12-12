@@ -23,7 +23,9 @@ export function profileKeysOf(entries: Record<string, HotMetaEntry>): string[] {
   const ranked: { rank: number; key: string }[] = [];
   for (const e of Object.values(entries)) {
     if (!e.ok) continue;
-    e.d?.p?.forEach((key, i) => { ranked.push({ rank: i, key }); });
+    e.d?.p?.forEach((key, i) => {
+      ranked.push({ rank: i, key });
+    });
   }
   ranked.sort((a, b) => a.rank - b.rank);
   return [...new Set(ranked.map((r) => r.key))];
@@ -33,12 +35,7 @@ export function profileKeysOf(entries: Record<string, HotMetaEntry>): string[] {
  * Warm up to `max` stale profiles among `keys`. `idleUntil`: every profile was already fresh, so nothing is
  * due before this time (the cron then skips the lookup until it, unless the board's profiles change).
  */
-export async function warmProfiles(
-  deps: Deps,
-  keys: string[],
-  now: number,
-  max = WARM_PER_RUN,
-): Promise<{ warmed: number; idleUntil: number | null }> {
+export async function warmProfiles(deps: Deps, keys: string[], now: number, max = WARM_PER_RUN): Promise<{ warmed: number; idleUntil: number | null }> {
   if (originCooldownS(now) || !keys.length) return { warmed: 0, idleUntil: null };
 
   // One query for all keys (passed as a JSON array: D1 allows only 100 bound parameters).

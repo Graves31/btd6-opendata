@@ -1,57 +1,15 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import type {
-  CT,
-  CTPlayerEntry,
-  CTTeamEntry,
-  CTTile,
-  CTTiles,
-  Guild,
-} from "../../../src/nk/types.ts";
-import {
-  fmtDay,
-  fmtInt,
-  fmtWhen,
-  human,
-  status,
-} from "../format.ts";
+import type { CT, CTPlayerEntry, CTTeamEntry, CTTile, CTTiles, Guild } from "../../../src/nk/types.ts";
+import { fmtDay, fmtInt, fmtWhen, human, status } from "../format.ts";
 import { ordinal } from "../boards.ts";
-import {
-  cutoffTrend,
-  relicOf,
-  tileStats,
-  type CTCutoffs,
-} from "../ctStats.ts";
+import { cutoffTrend, relicOf, tileStats, type CTCutoffs } from "../ctStats.ts";
 import { RELIC_INFO } from "../data/names.ts";
 import { Freshness } from "../fresh.tsx";
-import {
-  BOARD_CAP,
-  PAGE_SIZE,
-  type Board,
-} from "../medals.ts";
+import { BOARD_CAP, PAGE_SIZE, type Board } from "../medals.ts";
 import { store } from "../nav.ts";
-import {
-  CT_GROUP_PLACEHOLDER,
-  ctCutoffsKey,
-  ctGroupKey,
-  ctKey,
-  guildKey,
-  href,
-  idFromUrl,
-  type CTTab,
-} from "../routes.ts";
+import { CT_GROUP_PLACEHOLDER, ctCutoffsKey, ctGroupKey, ctKey, guildKey, href, idFromUrl, type CTTab } from "../routes.ts";
 import { hasArt, Spr } from "../sprite.tsx";
-import {
-  LinkRow,
-  A,
-  body,
-  Emblem,
-  Gate,
-  GStat,
-  Pager,
-  peek,
-  Rank,
-  Section,
-} from "../ui.tsx";
+import { LinkRow, A, body, Emblem, Gate, GStat, Pager, peek, Rank, Section } from "../ui.tsx";
 import { NotFound } from "./errors.tsx";
 import { boardGone, CutRow, CutoffStrip, ended, EventHead, findEvent, isMissing, lbMeta, Medal, RankTh, useFits } from "./events.tsx";
 import { HexMap, HexThumb, HexTilePanel, TileKey } from "./ctMap.tsx";
@@ -96,28 +54,16 @@ export function CTPage(props: { id: string; tab: CTTab; p: number }) {
   const winner = top?.[0];
   useWant([tilesKey, ctCutoffsKey(id), ...(top ?? []).slice(0, 3).map((r) => guildKey(idFromUrl(r.profile)))]);
   if (!ev && isMissing(key)) {
-    return (
-      <NotFound
-        what="Contested Territory event"
-        back={{ href: href.events("ct"), label: "All CT events" }}
-      />
-    );
+    return <NotFound what="Contested Territory event" back={{ href: href.events("ct"), label: "All CT events" }} />;
   }
   const entry = peek(key);
   const maxPages = entry?.data?.maxPages ?? 1;
   // Old CTs: NK stops serving their boards (totals reset to 0, empty or failing leaderboards).
   const gone = !!ev && done && tab !== "map" && !!entry && boardGone(entry);
-  const total =
-    tab === "players"
-      ? ev?.totalScores_player
-      : tab === "teams"
-        ? ev?.totalScores_team
-        : undefined;
+  const total = tab === "players" ? ev?.totalScores_player : tab === "teams" ? ev?.totalScores_team : undefined;
   const board: Board = tab === "players" ? "ctPlayer" : "ctTeam";
   const scoreAt = (rank: number) => {
-    const r = body<CTTeamEntry[]>(
-      ctKey(id, tab, Math.ceil(rank / PAGE_SIZE[board])),
-    )?.[(rank - 1) % PAGE_SIZE[board]];
+    const r = body<CTTeamEntry[]>(ctKey(id, tab, Math.ceil(rank / PAGE_SIZE[board])))?.[(rank - 1) % PAGE_SIZE[board]];
     return r && `${fmtInt(r.score)} pts`;
   };
   const snaps = live ? (peek(ctCutoffsKey(id))?.data as unknown as CTCutoffs | undefined) : undefined;
@@ -136,9 +82,7 @@ export function CTPage(props: { id: string; tab: CTTab; p: number }) {
       <EventHead
         eyebrow="Contested Territory"
         icon="ct"
-        title={
-          ev ? `${fmtDay(ev.start)} – ${fmtDay(ev.end)}` : "Contested Territory"
-        }
+        title={ev ? `${fmtDay(ev.start)} – ${fmtDay(ev.end)}` : "Contested Territory"}
         ev={ev}
         tone="amber"
         backdrop={tiles && <HexThumb tiles={tiles} size={420} />}
@@ -157,11 +101,7 @@ export function CTPage(props: { id: string; tab: CTTab; p: number }) {
             <>
               {winner && done && !gone && (
                 <A href={href.team(idFromUrl(winner.profile))} class="gc mp-stat ct-winner">
-                  {wg ? (
-                    <Emblem frame={wg.frameURL} icon={wg.iconURL} size={44} eager />
-                  ) : (
-                    <Spr family="ui" k="CtPoints" size={36} />
-                  )}
+                  {wg ? <Emblem frame={wg.frameURL} icon={wg.iconURL} size={44} eager /> : <Spr family="ui" k="CtPoints" size={36} />}
                   <b class="gn">{winner.displayName}</b>
                   <small>Winner · {fmtInt(winner.score)} pts</small>
                 </A>
@@ -182,35 +122,21 @@ export function CTPage(props: { id: string; tab: CTTab; p: number }) {
                 {TAB_LABEL[t]}
               </span>
             ) : (
-              <A
-                key={t}
-                href={href.ct(id, t)}
-                class={t === tab ? "tab gc gp-amber ct-tab on" : "tab gc gp-amber ct-tab"}
-                current={t === tab}
-                keepScroll
-              >
+              <A key={t} href={href.ct(id, t)} class={t === tab ? "tab gc gp-amber ct-tab on" : "tab gc gp-amber ct-tab"} current={t === tab} keepScroll>
                 <Spr family="ui" k={TAB_ICON[t]} size={26} />
                 {TAB_LABEL[t]}
               </A>
             ),
           )}
         </nav>
-        {upcoming && ev && (
-          <p class="quiet small ct-soon">
-            Teams and Players open when the CT starts, {fmtWhen(ev.start)}.
-          </p>
-        )}
+        {upcoming && ev && <p class="quiet small ct-soon">Teams and Players open when the CT starts, {fmtWhen(ev.start)}.</p>}
       </div>
       {gone ? (
         <div class="empty ct-gone">
           <p class="empty-t">Leaderboard no longer published</p>
           <p>
-            Ninja Kiwi removes older Contested Territory leaderboards from its
-            Open Data API, so this CT's {tab === "players" ? "player" : "team"}{" "}
-            ranking can't be shown.{" "}
-            {tab === "teams" && ev
-              ? "Team pages may still list the placement if this site archived it."
-              : ""}
+            Ninja Kiwi removes older Contested Territory leaderboards from its Open Data API, so this CT's {tab === "players" ? "player" : "team"} ranking can't
+            be shown. {tab === "teams" && ev ? "Team pages may still list the placement if this site archived it." : ""}
           </p>
         </div>
       ) : (
@@ -235,58 +161,17 @@ export function CTPage(props: { id: string; tab: CTTab; p: number }) {
                 }
               >
                 <div class="lb-bar">
-                  <Freshness
-                    k={key}
-                    ended={done}
-                    shown={total ? Math.min(total, BOARD_CAP) : undefined}
-                    total={total}
-                  />
+                  <Freshness k={key} ended={done} shown={total ? Math.min(total, BOARD_CAP) : undefined} total={total} />
                 </div>
-                {tab === "teams" && p === 1 && rows && rows.length > 0 && (
-                  <Podium rows={rows as CTTeamEntry[]} />
-                )}
-                {rows && rows.length > 0 && (
-                  <CutoffStrip
-                    variant="fold"
-                    board={board}
-                    total={total}
-                    scoreAt={scoreAt}
-                    trendAt={trendAt}
-                  />
-                )}
+                {tab === "teams" && p === 1 && rows && rows.length > 0 && <Podium rows={rows as CTTeamEntry[]} />}
+                {rows && rows.length > 0 && <CutoffStrip variant="fold" board={board} total={total} scoreAt={scoreAt} trendAt={trendAt} />}
                 <Gate k={key} rows={25} empty={<p>No scores yet.</p>} />
-                {tab === "players" && (
-                  <CTPlayers
-                    rows={body<CTPlayerEntry[]>(key)}
-                    p={p}
-                    total={total}
-                  />
-                )}
-                {tab === "teams" && (
-                  <CTTeams
-                    id={id}
-                    rows={body<CTTeamEntry[]>(key)}
-                    p={p}
-                    total={total}
-                  />
-                )}
-                <Pager
-                  page={p}
-                  maxPages={maxPages}
-                  to={(x) => href.ct(id, tab, x)}
-                />
+                {tab === "players" && <CTPlayers rows={body<CTPlayerEntry[]>(key)} p={p} total={total} />}
+                {tab === "teams" && <CTTeams id={id} rows={body<CTTeamEntry[]>(key)} p={p} total={total} />}
+                <Pager page={p} maxPages={maxPages} to={(x) => href.ct(id, tab, x)} />
               </Section>
               <aside class="co-aside" ref={asideRef}>
-                {rows && rows.length > 0 && (
-                  <CutoffStrip
-                    variant="side"
-                    board={board}
-                    total={total}
-                    scoreAt={scoreAt}
-                    trendAt={trendAt}
-                    tone="bronze"
-                  />
-                )}
+                {rows && rows.length > 0 && <CutoffStrip variant="side" board={board} total={total} scoreAt={scoreAt} trendAt={trendAt} tone="bronze" />}
               </aside>
             </div>
           )}
@@ -320,11 +205,7 @@ function Podium(props: { rows: CTTeamEntry[] }) {
   );
 }
 
-function CTPlayers(props: {
-  rows?: CTPlayerEntry[];
-  p: number;
-  total?: number;
-}) {
+function CTPlayers(props: { rows?: CTPlayerEntry[]; p: number; total?: number }) {
   if (!props.rows) return null;
   const size = PAGE_SIZE.ctPlayer;
   const lm = lbMeta(
@@ -344,31 +225,14 @@ function CTPlayers(props: {
         </thead>
         <tbody>
           {props.rows.map((r, i) => [
-            <LinkRow
-              key={`${r.profile}-${i}`}
-              href={href.player(idFromUrl(r.profile))}
-              class={lm[i].cls || undefined}
-            >
-              <Rank
-                n={(props.p - 1) * size + i + 1}
-                board="ctPlayer"
-                total={props.total}
-                medal={lm[i].medal}
-              />
+            <LinkRow key={`${r.profile}-${i}`} href={href.player(idFromUrl(r.profile))} class={lm[i].cls || undefined}>
+              <Rank n={(props.p - 1) * size + i + 1} board="ctPlayer" total={props.total} medal={lm[i].medal} />
               <td class="pl">
                 <A href={href.player(idFromUrl(r.profile))}>{r.displayName}</A>
               </td>
               <td class="num lead hero">{fmtInt(r.score)}</td>
             </LinkRow>,
-            lm[i].cut && (
-              <CutRow
-                key={`cut-${i}`}
-                board="ctPlayer"
-                cut={lm[i].cut!}
-                cols={3}
-                score={`${fmtInt(r.score)} pts`}
-              />
-            ),
+            lm[i].cut && <CutRow key={`cut-${i}`} board="ctPlayer" cut={lm[i].cut!} cols={3} score={`${fmtInt(r.score)} pts`} />,
           ])}
         </tbody>
       </table>
@@ -388,23 +252,13 @@ function hasGroup(ctId: string, gid: string, shared: number): boolean {
 }
 
 /** A team's place in its CT group ("1st of 4"), once that group's board is in memory (its link prefetches it). */
-function groupPlace(
-  ctId: string,
-  groupUrl: string,
-  teamUrl: string,
-): { rank: number; of: number } | undefined {
+function groupPlace(ctId: string, groupUrl: string, teamUrl: string): { rank: number; of: number } | undefined {
   const grp = body<CTTeamEntry[]>(ctGroupKey(ctId, idFromUrl(groupUrl)));
-  const i =
-    grp?.findIndex((x) => idFromUrl(x.profile) === idFromUrl(teamUrl)) ?? -1;
+  const i = grp?.findIndex((x) => idFromUrl(x.profile) === idFromUrl(teamUrl)) ?? -1;
   return grp && i >= 0 ? { rank: i + 1, of: grp.length } : undefined;
 }
 
-function CTTeams(props: {
-  id: string;
-  rows?: CTTeamEntry[];
-  p: number;
-  total?: number;
-}) {
+function CTTeams(props: { id: string; rows?: CTTeamEntry[]; p: number; total?: number }) {
   if (!props.rows) return null;
   const uses = new Map<string, number>();
   for (const r of props.rows) {
@@ -433,32 +287,18 @@ function CTTeams(props: {
           {props.rows.map((r, i) => {
             const gid = idFromUrl(r.group);
             const linked = hasGroup(props.id, gid, uses.get(gid) ?? 0);
-            const g = linked
-              ? groupPlace(props.id, r.group, r.profile)
-              : undefined;
+            const g = linked ? groupPlace(props.id, r.group, r.profile) : undefined;
             if (!linked) noGroups = true;
             return [
-              <LinkRow
-                key={`${r.profile}-${i}`}
-                href={href.team(idFromUrl(r.profile))}
-                class={lm[i].cls || undefined}
-              >
-                <Rank
-                  n={(props.p - 1) * size + i + 1}
-                  board="ctTeam"
-                  total={props.total}
-                  medal={lm[i].medal}
-                />
+              <LinkRow key={`${r.profile}-${i}`} href={href.team(idFromUrl(r.profile))} class={lm[i].cls || undefined}>
+                <Rank n={(props.p - 1) * size + i + 1} board="ctTeam" total={props.total} medal={lm[i].medal} />
                 <td class="pl">
                   <A href={href.team(idFromUrl(r.profile))}>{r.displayName}</A>
                 </td>
                 <td class="num lead hero">{fmtInt(r.score)}</td>
                 <td class="num grp">
                   {!linked ? (
-                    <span
-                      class="nil"
-                      title="Ninja Kiwi no longer publishes this CT's groups"
-                    >
+                    <span class="nil" title="Ninja Kiwi no longer publishes this CT's groups">
                       n/a
                     </span>
                   ) : (
@@ -467,18 +307,13 @@ function CTTeams(props: {
                       // only the top 5 groups load up front (each is an NK request); the rest on hover / tap
                       watch={i < 5}
                       class="small-link"
-                      label={
-                        g
-                          ? `${r.displayName}: ${ordinal(g.rank)} of ${g.of} in its group`
-                          : `${r.displayName}'s group`
-                      }
+                      label={g ? `${r.displayName}: ${ordinal(g.rank)} of ${g.of} in its group` : `${r.displayName}'s group`}
                     >
                       {g ? (
                         <span class="grp-in">
                           <Medal board="ctGroup" rank={g.rank} size={20} />
                           <span>
-                            {ordinal(g.rank)}{" "}
-                            <span class="grp-of">of {g.of}</span>
+                            {ordinal(g.rank)} <span class="grp-of">of {g.of}</span>
                           </span>
                         </span>
                       ) : (
@@ -488,15 +323,7 @@ function CTTeams(props: {
                   )}
                 </td>
               </LinkRow>,
-              lm[i].cut && (
-                <CutRow
-                  key={`cut-${i}`}
-                  board="ctTeam"
-                  cut={lm[i].cut!}
-                  cols={4}
-                  score={`${fmtInt(r.score)} pts`}
-                />
-              ),
+              lm[i].cut && <CutRow key={`cut-${i}`} board="ctTeam" cut={lm[i].cut!} cols={4} score={`${fmtInt(r.score)} pts`} />,
             ];
           })}
         </tbody>
@@ -506,9 +333,7 @@ function CTTeams(props: {
   return noGroups ? (
     <>
       {table}
-      <p class="quiet small tbl-note">
-        n/a: Ninja Kiwi no longer publishes this CT's groups.
-      </p>
+      <p class="quiet small tbl-note">n/a: Ninja Kiwi no longer publishes this CT's groups.</p>
     </>
   ) : (
     table
@@ -533,8 +358,7 @@ const GAME_ICON: Record<string, string> = {
 const FILTERS = ["LeastCash", "LeastTiers", "Race", "Boss"] as const;
 
 /** Relic name + effect from the game's data (names.ts), else the humanised id. */
-const relicInfo = (id: string) =>
-  RELIC_INFO[id] ?? { name: human(id), description: "" };
+const relicInfo = (id: string) => RELIC_INFO[id] ?? { name: human(id), description: "" };
 
 const GameBadge = (p: { g: string; size: number }) => (
   <span class="ifact">
@@ -570,24 +394,24 @@ function CTMapTab(props: { tiles?: CTTile[] }) {
         }
         aside={`${ts.tiles} tiles`}
       >
-      <div class="ctv-chips" role="group" aria-label="Filter by game type">
-        <button type="button" class={!game ? "gc on" : "gc"} aria-pressed={!game} onClick={() => setGame(undefined)}>
-          All <span class="num">{ts.tiles}</span>
-        </button>
-        {FILTERS.filter((g) => ts.games[g]).map((g) => (
-          <button key={g} type="button" class={game === g ? "gc on" : "gc"} aria-pressed={game === g} onClick={() => setGame(game === g ? undefined : g)}>
-            <GameBadge g={g} size={20} /> <span class="num">{ts.games[g]}</span>
+        <div class="ctv-chips" role="group" aria-label="Filter by game type">
+          <button type="button" class={!game ? "gc on" : "gc"} aria-pressed={!game} onClick={() => setGame(undefined)}>
+            All <span class="num">{ts.tiles}</span>
           </button>
-        ))}
-      </div>
-      <div class="ctv-main" ref={mapRef}>
-        <div class="ctv-map">
-          <HexMap tiles={tiles} sel={sel} onSel={setSel} filter={game ? (t) => t.gameType === game : undefined} />
+          {FILTERS.filter((g) => ts.games[g]).map((g) => (
+            <button key={g} type="button" class={game === g ? "gc on" : "gc"} aria-pressed={game === g} onClick={() => setGame(game === g ? undefined : g)}>
+              <GameBadge g={g} size={20} /> <span class="num">{ts.games[g]}</span>
+            </button>
+          ))}
         </div>
-        <aside class="ctv-side" aria-label="Selected tile">
-          <HexTilePanel tile={tiles.find((t) => t.id === sel)} />
-        </aside>
-      </div>
+        <div class="ctv-main" ref={mapRef}>
+          <div class="ctv-map">
+            <HexMap tiles={tiles} sel={sel} onSel={setSel} filter={game ? (t) => t.gameType === game : undefined} />
+          </div>
+          <aside class="ctv-side" aria-label="Selected tile">
+            <HexTilePanel tile={tiles.find((t) => t.id === sel)} />
+          </aside>
+        </div>
       </Section>
       <Section
         tone="violet"

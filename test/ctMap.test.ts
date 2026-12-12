@@ -22,8 +22,7 @@ const GAME =
   "FCC-5,-3 FCD-4,-2 FCE-3,-1 FDA-5,-9 FDB-4,-8 FDC-3,-7 FDD-2,-6 FEA-7,-3 FEB-6,-2 FEC-5,-1 FFA-4,-10 " +
   "FFB-3,-9 FGA-7,-1";
 const fixture = (id: string) =>
-  JSON.parse(readFileSync(new URL(`../docs/api/fixtures/btd6__ct__${id}__tiles.json`, import.meta.url), "utf8")).body
-    .tiles as { id: string; type: string }[];
+  JSON.parse(readFileSync(new URL(`../docs/api/fixtures/btd6__ct__${id}__tiles.json`, import.meta.url), "utf8")).body.tiles as { id: string; type: string }[];
 
 describe("CT map", () => {
   it("matches the game's tile table for all 169 codes", () => {
@@ -52,8 +51,7 @@ describe("CT map", () => {
       assert.deepEqual(tileHex("MRX"), { q: 0, r: 0 });
       // team starts are the six corners; each team's three first-capture tiles touch its start
       for (const t of tiles.filter((t) => t.type === "TeamStart")) assert.equal(hexDist(tileHex(t.id)!, { q: 0, r: 0 }), 7);
-      for (const t of tiles.filter((t) => t.type === "TeamFirstCapture"))
-        assert.equal(hexDist(tileHex(t.id)!, tileHex(`${t.id[0]}AA`)!), 1, t.id);
+      for (const t of tiles.filter((t) => t.type === "TeamFirstCapture")) assert.equal(hexDist(tileHex(t.id)!, tileHex(`${t.id[0]}AA`)!), 1, t.id);
     });
   }
 });

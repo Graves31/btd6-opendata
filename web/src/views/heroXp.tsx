@@ -80,7 +80,10 @@ export function HeroXpPage(p: { r: HeroXpRoute }) {
     heroes: r.n,
   };
   const input: XpInput = { ...base, hero: r.hero, place: r.first };
-  const pl = useMemo(() => plan(input, r.level, r.round, r.first), [r.hero, r.level, r.round, r.map, r.edu, r.taught, r.mts, r.emp, r.boost, r.en, r.n, r.first]);
+  const pl = useMemo(
+    () => plan(input, r.level, r.round, r.first),
+    [r.hero, r.level, r.round, r.map, r.edu, r.taught, r.mts, r.emp, r.boost, r.en, r.n, r.first],
+  );
   const place = placed ? Math.min(MAX_ROUND, r.at ?? r.first) : Math.max(r.first, Math.min(MAX_ROUND, r.at ?? pl.latest ?? r.first));
   const tl = timeline({ ...input, place }, MAX_ROUND);
   /** "from round 40": the first round played at that level. */
@@ -117,7 +120,12 @@ export function HeroXpPage(p: { r: HeroXpRoute }) {
   return (
     <div class="pg bk hx">
       <ToolBack />
-      <ToolHero tone="teal" art={<img src={heroArt} width={96} height={96} alt="" />} title="Hero XP planner" sub="When to place a hero so it reaches a level by a round, such as a boss tier.">
+      <ToolHero
+        tone="teal"
+        art={<img src={heroArt} width={96} height={96} alt="" />}
+        title="Hero XP planner"
+        sub="When to place a hero so it reaches a level by a round, such as a boss tier."
+      >
         {[
           { art: mkEducation, alt: "Monkey Education" },
           { art: mkTaught, alt: "Self Taught Heroes" },
@@ -240,8 +248,20 @@ export function HeroXpPage(p: { r: HeroXpRoute }) {
               <div class="bk-checks">
                 <Check on={r.edu} set={(v) => set({ edu: v })} art={mkEducation} name="Monkey Education" sub={`+${pct(XP.mk.monkeyEducation)} XP`} />
                 <Check on={r.taught} set={(v) => set({ taught: v })} art={mkTaught} name="Self Taught Heroes" sub={`+${pct(XP.mk.selfTaughtHeroes)} XP`} />
-                <Check on={r.mts} set={(v) => set({ mts: v })} art={mkTogether} name="Monkeys Together Strong" sub={`+${pct(XP.mk.monkeysTogetherStrong)} XP per hero placed`} />
-                <Check on={r.emp} set={(v) => set({ emp: v })} art={mkEmpowered} name="Empowered Heroes" sub={`placed at level ${1 + XP.mk.empoweredHeroesLevels}`} />
+                <Check
+                  on={r.mts}
+                  set={(v) => set({ mts: v })}
+                  art={mkTogether}
+                  name="Monkeys Together Strong"
+                  sub={`+${pct(XP.mk.monkeysTogetherStrong)} XP per hero placed`}
+                />
+                <Check
+                  on={r.emp}
+                  set={(v) => set({ emp: v })}
+                  art={mkEmpowered}
+                  name="Empowered Heroes"
+                  sub={`placed at level ${1 + XP.mk.empoweredHeroesLevels}`}
+                />
               </div>
               {mine && (
                 <p class="pg-hint bk-gap">
@@ -335,7 +355,8 @@ export function HeroXpPage(p: { r: HeroXpRoute }) {
                   </p>
                   {pl.buy && (
                     <p>
-                      Placed on round <strong>{pl.buy.place}</strong>, buying the rest at the start of round {r.round} costs <strong>{money(pl.buy.cash)}</strong>.
+                      Placed on round <strong>{pl.buy.place}</strong>, buying the rest at the start of round {r.round} costs{" "}
+                      <strong>{money(pl.buy.cash)}</strong>.
                     </p>
                   )}
                 </div>
@@ -463,8 +484,9 @@ export function HeroXpPage(p: { r: HeroXpRoute }) {
       )}
 
       <p class="pg-hint hx-note">
-        Game v{GAME_VERSION} code and data; Energizer (+{pct(XP.energizer)}) and Hero Boost (+{pct(XP.heroBoost)}) from bloonswiki. XP comes at the end of each round (the placement
-        round too), split between heroes on the map. A level costs $1 per missing XP. Heroes are grouped by how much XP their levels cost (×1 = Quincy).
+        Game v{GAME_VERSION} code and data; Energizer (+{pct(XP.energizer)}) and Hero Boost (+{pct(XP.heroBoost)}) from bloonswiki. XP comes at the end of each
+        round (the placement round too), split between heroes on the map. A level costs $1 per missing XP. Heroes are grouped by how much XP their levels cost
+        (×1 = Quincy).
       </p>
     </div>
   );

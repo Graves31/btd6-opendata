@@ -4,7 +4,33 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { BAR_EXTRA, bossMods, coopHealth, killParts, killText, killTime, warpShare, passiveLines, speedReference, speedVal, shieldHp, shieldLabel, effect, effects, modHealth, modSpeed, mult, NO_BOSS_MODS, sameEffects, skullPlaces, skullRows, speedShare, spawnName, tierRatio, type BossStatsData } from "../web/src/bosses.ts";
+import {
+  BAR_EXTRA,
+  bossMods,
+  coopHealth,
+  killParts,
+  killText,
+  killTime,
+  warpShare,
+  passiveLines,
+  speedReference,
+  speedVal,
+  shieldHp,
+  shieldLabel,
+  effect,
+  effects,
+  modHealth,
+  modSpeed,
+  mult,
+  NO_BOSS_MODS,
+  sameEffects,
+  skullPlaces,
+  skullRows,
+  speedShare,
+  spawnName,
+  tierRatio,
+  type BossStatsData,
+} from "../web/src/bosses.ts";
 import { BOSS_TYPES, href, needs, parse, setBossStatsUrl } from "../web/src/routes.ts";
 
 const at = (p: string) => parse(new URL(p, "https://x.invalid"));
@@ -22,7 +48,15 @@ describe("co-op health", () => {
 describe("boss stats route", () => {
   it("parses /bosses/<type> with defaults and params", () => {
     assert.deepEqual(at("/bosses/lych"), { name: "bossstats", type: "lych", d: "standard", t: 5, mod: true, p: 1 });
-    assert.deepEqual(at("/bosses/vortex?d=elite&t=3&ev=Vortex47_mu62cmt5&mod=0"), { name: "bossstats", type: "vortex", d: "elite", t: 3, ev: "Vortex47_mu62cmt5", mod: false, p: 1 });
+    assert.deepEqual(at("/bosses/vortex?d=elite&t=3&ev=Vortex47_mu62cmt5&mod=0"), {
+      name: "bossstats",
+      type: "vortex",
+      d: "elite",
+      t: 3,
+      ev: "Vortex47_mu62cmt5",
+      mod: false,
+      p: 1,
+    });
     assert.equal((at("/bosses/lych?p=3") as { p: number }).p, 3);
     assert.equal((at("/bosses/lych?p=9") as { p: number }).p, 1);
     assert.equal((at("/bosses/lych?p=x") as { p: number }).p, 1);
@@ -76,11 +110,15 @@ describe("modifier maths", () => {
 
 describe("skull maths", () => {
   it("HP to each skull, shield on every stretch, and the last stretch to defeat", () => {
-    const rows = skullRows(1_000_000, [
-      { at: 0.75, do: [] },
-      { at: 0.5, do: [] },
-      { at: 0.25, do: [] },
-    ], 400_000);
+    const rows = skullRows(
+      1_000_000,
+      [
+        { at: 0.75, do: [] },
+        { at: 0.5, do: [] },
+        { at: 0.25, do: [] },
+      ],
+      400_000,
+    );
     assert.deepEqual(rows, [
       { n: 1, at: 0.75, hp: 250_000, shield: 400_000 },
       { n: 2, at: 0.5, hp: 250_000, shield: 400_000 },
@@ -116,15 +154,30 @@ describe("skull action wording", () => {
   });
   it("dedupes Lych souls within a skull and keeps order", () => {
     const fx = effects(["EtherealAnim", "SpeedDown", "SpawnLychSoul1", "SpawnLychSoul2", "SpawnLychSoul5", "SkullDelay"]);
-    assert.deepEqual(fx.map((e) => e.text), ["Ethereal phase", "Slows down", "Spawns Lych souls"]);
+    assert.deepEqual(
+      fx.map((e) => e.text),
+      ["Ethereal phase", "Slows down", "Spawns Lych souls"],
+    );
   });
   it("unknown names become words with an internal-name flag", () => {
     assert.deepEqual(effect("SomeNewThing"), { text: "Some new thing", internal: true });
     assert.deepEqual(effect("RockTimer"), { text: "Rock timer" });
   });
   it("sameEffects: identical skulls collapse, differing ones don't", () => {
-    assert.equal(sameEffects([{ at: 0.5, do: ["AttkSpew"] }, { at: 0.25, do: ["AttkSpew", "SkullAnim"] }]), true);
-    assert.equal(sameEffects([{ at: 0.5, do: ["AttkSpew"] }, { at: 0.25, do: ["Fireball"] }]), false);
+    assert.equal(
+      sameEffects([
+        { at: 0.5, do: ["AttkSpew"] },
+        { at: 0.25, do: ["AttkSpew", "SkullAnim"] },
+      ]),
+      true,
+    );
+    assert.equal(
+      sameEffects([
+        { at: 0.5, do: ["AttkSpew"] },
+        { at: 0.25, do: ["Fireball"] },
+      ]),
+      false,
+    );
   });
   it("every action name in the data is mapped or dropped (none falls back)", () => {
     const unknown = new Set<string>();
@@ -141,7 +194,9 @@ describe("skull action wording", () => {
 
 describe("immunity per stretch", () => {
   it("every tier with immunity has skulls + 1 entries, each with an icon key", () => {
-    const manifest = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../web/src/art/manifest.json"), "utf8")) as { families: Record<string, { keys: string[] }> };
+    const manifest = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../web/src/art/manifest.json"), "utf8")) as {
+      families: Record<string, { keys: string[] }>;
+    };
     const keys = new Set(manifest.families.boss.keys);
     let n = 0;
     for (const b of Object.values(data.bosses)) {
@@ -181,7 +236,14 @@ describe("shield line and boss bar art", () => {
     for (const type of Object.keys(data.bosses)) {
       for (const k of [`hud:${type}`, `hud:elite:${type}`]) assert.ok(art.bossBar.hud[k]?.file && art.bossBar.hud[k].w > 0, k);
       const x = BAR_EXTRA[type];
-      const need = x === "armour" ? [`armour:${type}:fill`, `armour:${type}:edge`] : x === "heat" ? ["heat:fill", "heat:frame", "bar:heatGauge"] : x === "tail" ? ["tail:fill", "tail:frame", "bar:tailOn"] : [];
+      const need =
+        x === "armour"
+          ? [`armour:${type}:fill`, `armour:${type}:edge`]
+          : x === "heat"
+            ? ["heat:fill", "heat:frame", "bar:heatGauge"]
+            : x === "tail"
+              ? ["tail:fill", "tail:frame", "bar:tailOn"]
+              : [];
       for (const k of need) assert.ok(art.bossBar.parts[k], `${type}: ${k}`);
     }
     for (const k of ["hp:frame", "hp:fill", "hp:bg", "marker:skull", "marker:line", "hud"]) assert.ok(art.bossBar.parts[k], k);
@@ -203,7 +265,11 @@ describe("always-active wording", () => {
       "Every 24 s: pulls Bloons to Phayze and gives them Camo",
     ]);
     assert.ok(lines("blastapopoulos").includes("Every 2 s: burns off damage-over-time effects"));
-    assert.deepEqual(lines("lych").slice(0, 3), ["Every 12 s: drain, first after 2 s", "Every 9 s: regrow, first after 2 s", "Every 18 s: tombstone, first after 10 s"]);
+    assert.deepEqual(lines("lych").slice(0, 3), [
+      "Every 12 s: drain, first after 2 s",
+      "Every 9 s: regrow, first after 2 s",
+      "Every 18 s: tombstone, first after 10 s",
+    ]);
   });
   it("stat lines: damage reduction, shield speed, heat limit, segments, tombstone HP", () => {
     assert.deepEqual(lines("dreadbloon"), ["Takes 1 less damage from every hit, once the Ceramic Armor Shell is broken"]);
@@ -295,7 +361,10 @@ describe("boss spawns", () => {
   });
   it("Lych tombstone health is each tier's override, not the model's placeholder", () => {
     const t = data.bosses.lych.spawns!.find((s) => s.key === "Tombstone")!;
-    assert.deepEqual(t.normal.map((x) => x.health), [1120, 4200, 17600, 42000, 168000]);
+    assert.deepEqual(
+      t.normal.map((x) => x.health),
+      [1120, 4200, 17600, 42000, 168000],
+    );
   });
 });
 

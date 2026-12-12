@@ -4,9 +4,35 @@ import { MAP_LIST } from "./data/names.ts";
 
 /** Difficulty → [medal key, save mode] in the game's order. "Standard" is the difficulty's own medal; Clicks = CHIMPS. */
 export const MEDAL_GRID: [diff: "Easy" | "Medium" | "Hard", modes: [key: string, mode: string][]][] = [
-  ["Easy", [["Easy", "Standard"], ["PrimaryOnly", "PrimaryOnly"], ["Deflation", "Deflation"]]],
-  ["Medium", [["Medium", "Standard"], ["MilitaryOnly", "MilitaryOnly"], ["Apopalypse", "Apopalypse"], ["Reverse", "Reverse"]]],
-  ["Hard", [["Hard", "Standard"], ["MagicOnly", "MagicOnly"], ["DoubleMoabHealth", "DoubleMoabHealth"], ["HalfCash", "HalfCash"], ["AlternateBloonsRounds", "AlternateBloonsRounds"], ["Impoppable", "Impoppable"], ["Clicks", "Clicks"]]],
+  [
+    "Easy",
+    [
+      ["Easy", "Standard"],
+      ["PrimaryOnly", "PrimaryOnly"],
+      ["Deflation", "Deflation"],
+    ],
+  ],
+  [
+    "Medium",
+    [
+      ["Medium", "Standard"],
+      ["MilitaryOnly", "MilitaryOnly"],
+      ["Apopalypse", "Apopalypse"],
+      ["Reverse", "Reverse"],
+    ],
+  ],
+  [
+    "Hard",
+    [
+      ["Hard", "Standard"],
+      ["MagicOnly", "MagicOnly"],
+      ["DoubleMoabHealth", "DoubleMoabHealth"],
+      ["HalfCash", "HalfCash"],
+      ["AlternateBloonsRounds", "AlternateBloonsRounds"],
+      ["Impoppable", "Impoppable"],
+      ["Clicks", "Clicks"],
+    ],
+  ],
 ];
 
 export interface MedalCell {
@@ -67,7 +93,16 @@ export function medalCounts(save: UserSave): MedalRow[] {
     modes.map(([medal, mode]) => {
       const soloMissing = missing(difficulty, "single", mode);
       const coopMissing = missing(difficulty, "coop", mode);
-      return { difficulty, mode, medal, total: maps.length, soloMissing, coopMissing, solo: maps.length - soloMissing.length, coop: maps.length - coopMissing.length };
+      return {
+        difficulty,
+        mode,
+        medal,
+        total: maps.length,
+        soloMissing,
+        coopMissing,
+        solo: maps.length - soloMissing.length,
+        coop: maps.length - coopMissing.length,
+      };
     }),
   );
 }
@@ -135,7 +170,7 @@ const part = (all: string[], has: (id: string) => boolean): Part => {
 export const heroParts = (s: UserSave, p: Progress) => part(p.heroes, (h) => !!s.unlockedHeroes?.[h]);
 export const towerParts = (s: UserSave, p: Progress) => part(p.towers, (t) => !!s.unlockedTowers?.[t]);
 /** Skins only when the game list is known. */
-export const skinParts = (s: UserSave, p: Progress) => (p.skins ? part(Object.keys(p.skins),(k) => !!s.unlockedSkins?.[k]) : null);
+export const skinParts = (s: UserSave, p: Progress) => (p.skins ? part(Object.keys(p.skins), (k) => !!s.unlockedSkins?.[k]) : null);
 /** Achievements only when the game list is known. */
 export const achievementParts = (s: UserSave, p: Progress) => {
   const got = new Set(s.achievementsClaimed);
@@ -145,7 +180,13 @@ export const achievementParts = (s: UserSave, p: Progress) => {
 /** Monkey Knowledge per tree, in the game's order. */
 export function knowledgeParts(s: UserSave, p: Progress): (Part & { tree: string })[] {
   const trees = [...new Set(p.knowledge.map((k) => k.tree))];
-  return trees.map((tree) => ({ tree, ...part(p.knowledge.filter((k) => k.tree === tree).map((k) => k.id), (id) => !!s.acquiredKnowledge?.[id]) }));
+  return trees.map((tree) => ({
+    tree,
+    ...part(
+      p.knowledge.filter((k) => k.tree === tree).map((k) => k.id),
+      (id) => !!s.acquiredKnowledge?.[id],
+    ),
+  }));
 }
 
 /** Upgrades overall and per tower (or "_" when flat). */

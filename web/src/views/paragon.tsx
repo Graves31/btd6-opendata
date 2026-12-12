@@ -9,7 +9,27 @@ import { ART } from "../art/index.ts";
 import heroArt from "../art/tools/paragon.webp";
 import { fmtInt, unitName } from "../format.ts";
 import { navigate } from "../nav.ts";
-import { degreeData, evaluate, MAX_DEGREE, gameVersion, inputMax, paragonCost, paragonName, paragonTowers, powerForDegree, REF, scaling, waysTo, type Bucket, type Difficulty, type GameVer, type ParagonInput, type ParagonResult, type ParagonTower, type Way } from "../paragon.ts";
+import {
+  degreeData,
+  evaluate,
+  MAX_DEGREE,
+  gameVersion,
+  inputMax,
+  paragonCost,
+  paragonName,
+  paragonTowers,
+  powerForDegree,
+  REF,
+  scaling,
+  waysTo,
+  type Bucket,
+  type Difficulty,
+  type GameVer,
+  type ParagonInput,
+  type ParagonResult,
+  type ParagonTower,
+  type Way,
+} from "../paragon.ts";
 import { href, PG_DIFFS, type ParagonRoute } from "../routes.ts";
 import { TOWER_GROUPS } from "../rules.tsx";
 import { Spr } from "../sprite.tsx";
@@ -219,7 +239,15 @@ type Patch = Partial<Omit<ParagonRoute, "name" | "picked">>;
 type InKey = "cash" | "slider" | "pops" | "income" | "tiers" | "extraT5" | "totems";
 const IN_KEYS: InKey[] = ["cash", "slider", "pops", "income", "tiers", "extraT5", "totems"];
 /** Each input's game icon (ui sheet), and each power source's in the result. */
-const IN_ICON: Record<InKey, string> = { cash: "StartingCash", slider: "CashSpent", pops: "Pops", income: "Income", tiers: "LeastTiersRule", extraT5: "Tier5", totems: "ParagonTotem" };
+const IN_ICON: Record<InKey, string> = {
+  cash: "StartingCash",
+  slider: "CashSpent",
+  pops: "Pops",
+  income: "Income",
+  tiers: "LeastTiersRule",
+  extraT5: "Tier5",
+  totems: "ParagonTotem",
+};
 const BUCKET_ICON: Record<string, string> = { cash: "StartingCash", pops: "Pops", tiers: "LeastTiersRule", t5: "Tier5", totems: "ParagonTotem" };
 type Max = Record<InKey, number>;
 
@@ -234,7 +262,19 @@ export function ParagonPage(props: { r: ParagonRoute }) {
   for (const k of IN_KEYS) s[k] = Math.min(max[k], s[k]);
 
   const go = (patch: Patch) => navigate(href.paragon({ ...s, ...patch }, true), { replace: true, keepScroll: true });
-  const input: ParagonInput = { tower: s.tower, diff: s.diff, ver: s.ver, cash: s.cash, slider: s.slider, pops: s.pops, income: s.income, tiers: s.tiers, extraT5: s.extraT5, totems: s.totems, boost: s.boost };
+  const input: ParagonInput = {
+    tower: s.tower,
+    diff: s.diff,
+    ver: s.ver,
+    cash: s.cash,
+    slider: s.slider,
+    pops: s.pops,
+    income: s.income,
+    tiers: s.tiers,
+    extraT5: s.extraT5,
+    totems: s.totems,
+    boost: s.boost,
+  };
   const res = evaluate(input);
   const defTarget = res.breakpoint?.degree ?? res.next?.degree ?? MAX_DEGREE;
   const target = s.target ?? defTarget;
@@ -323,7 +363,16 @@ function Picker(props: { s: ParagonRoute; go: (p: Patch) => void }) {
         {pickRuns(s.ver).map(([cat, towers]) => (
           <div key={cat} class="pg-run" role="group" aria-label={cat}>
             {towers.map((t) => (
-              <button key={t} type="button" class={`pg-tile c-${cat}`} data-k={t} aria-pressed={t === s.tower} aria-label={`${paragonName(t, s.ver)} (${unitName(t)})`} title={paragonName(t, s.ver)} onClick={() => go({ tower: t })}>
+              <button
+                key={t}
+                type="button"
+                class={`pg-tile c-${cat}`}
+                data-k={t}
+                aria-pressed={t === s.tower}
+                aria-label={`${paragonName(t, s.ver)} (${unitName(t)})`}
+                title={paragonName(t, s.ver)}
+                onClick={() => go({ tower: t })}
+              >
                 <span class="pg-tile-art">{paragonIcon(t, 64)}</span>
                 <span class="pg-tile-ft" aria-hidden="true">
                   <Spr family="tower" k={t} size={24} label />
@@ -535,7 +584,8 @@ function InputsPanel(p: { s: ParagonRoute; res: ParagonResult; max: Max; go: (p:
           {field("income", "pg-income", "Income", "income counters, e.g. merchantmen", true)}
         </>,
       )}
-      {res.buckets.find((x) => x.key === "tiers")!.cap !== 0 && block("tiers", field("tiers", "pg-tiers", "Upgrade tiers", "towers below tier 5 · a 2-0-3 counts 5"))}
+      {res.buckets.find((x) => x.key === "tiers")!.cap !== 0 &&
+        block("tiers", field("tiers", "pg-tiers", "Upgrade tiers", "towers below tier 5 · a 2-0-3 counts 5"))}
       {block("t5", field("extraT5", "pg-t5", "Extra tier 5s", "beyond the three needed · co-op +3 per teammate"))}
       {block("totems", field("totems", "pg-totems", "Power totems", "yours and teammates' · no cap"))}
     </section>
@@ -596,14 +646,36 @@ function ResultCard(p: { res: ParagonResult; ver: GameVer; boost: boolean; copie
         </button>
       </div>
       <dl class="pg-hero">
-        <Stat k={<><FieldIcon k="ParagonDegree" size={24} />Degree</>} v={res.degree} accent note={p.boost ? `${res.base} from power + ${res.degree - res.base} Paragon Boost` : undefined} />
+        <Stat
+          k={
+            <>
+              <FieldIcon k="ParagonDegree" size={24} />
+              Degree
+            </>
+          }
+          v={res.degree}
+          accent
+          note={p.boost ? `${res.base} from power + ${res.degree - res.base} Paragon Boost` : undefined}
+        />
       </dl>
       <A href={href.paragonScaling(res.degree)} class="pg-link">
         See what degree {res.degree} gives ›
       </A>
       <dl class="pg-nums">
-        <Stat k={<><FieldIcon k="ParagonPower" size={24} />Power</>} v={fmtInt(res.power)} />
-        <Stat k="Next degree" v={res.next ? `+${fmtInt(res.next.gap)}` : "Max"} note={res.next ? `degree ${res.next.degree} at ${fmtInt(res.next.power)}` : "degree 100 reached"} />
+        <Stat
+          k={
+            <>
+              <FieldIcon k="ParagonPower" size={24} />
+              Power
+            </>
+          }
+          v={fmtInt(res.power)}
+        />
+        <Stat
+          k="Next degree"
+          v={res.next ? `+${fmtInt(res.next.gap)}` : "Max"}
+          note={res.next ? `degree ${res.next.degree} at ${fmtInt(res.next.power)}` : "degree 100 reached"}
+        />
       </dl>
       {bp && at && (
         <p class="pg-bp">
@@ -616,27 +688,29 @@ function ResultCard(p: { res: ParagonResult; ver: GameVer; boost: boolean; copie
         </p>
       )}
       <ul class="pg-buckets">
-        {res.buckets.filter((b) => b.cap !== 0).map((b) => {
-          const pct = b.cap ? Math.min(100, (b.power / b.cap) * 100) : 0;
-          return (
-            <li key={b.key} class={b.full ? "pg-b full" : "pg-b"}>
-              <div class="pg-b-h">
-                <span class="pg-b-n2">
-                  <FieldIcon k={BUCKET_ICON[b.key]} size={24} />
-                  {BUCKET_NAME[b.key]}
+        {res.buckets
+          .filter((b) => b.cap !== 0)
+          .map((b) => {
+            const pct = b.cap ? Math.min(100, (b.power / b.cap) * 100) : 0;
+            return (
+              <li key={b.key} class={b.full ? "pg-b full" : "pg-b"}>
+                <div class="pg-b-h">
+                  <span class="pg-b-n2">
+                    <FieldIcon k={BUCKET_ICON[b.key]} size={24} />
+                    {BUCKET_NAME[b.key]}
+                  </span>
+                  <b>
+                    {fmtInt(b.power)}
+                    {b.cap !== null ? ` / ${fmtInt(b.cap)}` : ""}
+                  </b>
+                </div>
+                <span class={`gbar${b.full ? " done" : ""}`} aria-hidden="true">
+                  <i style={{ width: `${pct}%` }} />
                 </span>
-                <b>
-                  {fmtInt(b.power)}
-                  {b.cap !== null ? ` / ${fmtInt(b.cap)}` : ""}
-                </b>
-              </div>
-              <span class={`gbar${b.full ? " done" : ""}`} aria-hidden="true">
-                <i style={{ width: `${pct}%` }} />
-              </span>
-              <p class="pg-b-n">{b.cap === null ? "uncapped" : b.full ? "MAX" : `${Math.floor(pct)}% of the cap`}</p>
-            </li>
-          );
-        })}
+                <p class="pg-b-n">{b.cap === null ? "uncapped" : b.full ? "MAX" : `${Math.floor(pct)}% of the cap`}</p>
+              </li>
+            );
+          })}
       </ul>
     </div>
   );
@@ -717,24 +791,32 @@ function MethodFold(p: { s: ParagonRoute; max: Max }) {
       </summary>
       <ul class="pg-how">
         <li>
-          <b>Absorbed towers:</b> every tower of the paragon's type on the map, from any player, is absorbed when the paragon is built. Monkey Knowledge doesn't change the power.
+          <b>Absorbed towers:</b> every tower of the paragon's type on the map, from any player, is absorbed when the paragon is built. Monkey Knowledge doesn't
+          change the power.
         </li>
         <li>
-          <b>Sacrificed cash:</b> the price actually paid (discounts included) for the absorbed towers below tier 5. 1 power per ${+unit.toFixed(2)} (this paragon's cost ÷ {fmtInt(D.moneySpentOverX)}); fills at {fmtInt(D.maxPowerFromMoneySpent)} power, {+(D.maxPowerFromMoneySpent / D.moneySpentOverX).toFixed(2)}× the cost (${fmtInt(max.cash)}), shared with the slider.
+          <b>Sacrificed cash:</b> the price actually paid (discounts included) for the absorbed towers below tier 5. 1 power per ${+unit.toFixed(2)} (this
+          paragon's cost ÷ {fmtInt(D.moneySpentOverX)}); fills at {fmtInt(D.maxPowerFromMoneySpent)} power,{" "}
+          {+(D.maxPowerFromMoneySpent / D.moneySpentOverX).toFixed(2)}× the cost (${fmtInt(max.cash)}), shared with the slider.
         </li>
         <li>
-          <b>Cash slider:</b> paid on top of the price, up to {pct(max.slider, cost)}% of the cost (${fmtInt(max.slider)}, and only the cash you have). {pen}% less efficient than sacrificed cash, rounded up.
+          <b>Cash slider:</b> paid on top of the price, up to {pct(max.slider, cost)}% of the cost (${fmtInt(max.slider)}, and only the cash you have). {pen}%
+          less efficient than sacrificed cash, rounded up.
         </li>
         <li>
-          <b>Pops:</b> damage dealt by all absorbed towers, tier 5s included (their damage counters): 1 power per {fmtInt(D.popsOverX)}. <b>Income</b> (cash generated, the income counters) counts ×{D.cashEarnedContributionModifier} as pops: ${+(D.popsOverX / D.cashEarnedContributionModifier).toFixed(2)} = 1 power. Both share one cap of {fmtInt(D.maxPowerFromPops)} power ({fmtInt(max.pops)} pops).
+          <b>Pops:</b> damage dealt by all absorbed towers, tier 5s included (their damage counters): 1 power per {fmtInt(D.popsOverX)}. <b>Income</b> (cash
+          generated, the income counters) counts ×{D.cashEarnedContributionModifier} as pops: ${+(D.popsOverX / D.cashEarnedContributionModifier).toFixed(2)} =
+          1 power. Both share one cap of {fmtInt(D.maxPowerFromPops)} power ({fmtInt(max.pops)} pops).
         </li>
         {D.maxPowerFromNonTier5Count > 0 && (
           <li>
-            <b>Upgrade tiers</b> of the absorbed towers below tier 5: {fmtInt(D.nonTier5TowersMultByX)} power each; fills at {fmtInt(max.tiers)} tiers ({fmtInt(D.maxPowerFromNonTier5Count)} power).
+            <b>Upgrade tiers</b> of the absorbed towers below tier 5: {fmtInt(D.nonTier5TowersMultByX)} power each; fills at {fmtInt(max.tiers)} tiers (
+            {fmtInt(D.maxPowerFromNonTier5Count)} power).
           </li>
         )}
         <li>
-          <b>Extra tier 5s</b> beyond the three lowest-investment ones the paragon is built from: {fmtInt(D.tier5TowersMultByX)} power each; fills at {fmtInt(max.extraT5)} ({fmtInt(D.maxPowerFromTier5Count)} power).
+          <b>Extra tier 5s</b> beyond the three lowest-investment ones the paragon is built from: {fmtInt(D.tier5TowersMultByX)} power each; fills at{" "}
+          {fmtInt(max.extraT5)} ({fmtInt(D.maxPowerFromTier5Count)} power).
         </li>
         <li>
           <b>Power totems:</b> {fmtInt(REF.totemPower)} power each, no cap; teammates' totems count too (read from the game's code).
@@ -743,10 +825,12 @@ function MethodFold(p: { s: ParagonRoute; max: Max }) {
           <b>Paragon Boost:</b> +{REF.boostDegrees} degrees on the game's first paragon, added after the power (degree 100 at most).
         </li>
         <li>
-          <b>Cost by difficulty:</b> {PG_DIFFS.map((d) => `${d[0].toUpperCase()}${d.slice(1)} $${fmtInt(paragonCost(s.tower, d, s.ver))}`).join(" · ")}. The game's cost mods: Easy ×0.85, Hard ×1.08, Impoppable is Hard then ×1.111; rounded to ${REF.costRounding}.
+          <b>Cost by difficulty:</b> {PG_DIFFS.map((d) => `${d[0].toUpperCase()}${d.slice(1)} $${fmtInt(paragonCost(s.tower, d, s.ver))}`).join(" · ")}. The
+          game's cost mods: Easy ×0.85, Hard ×1.08, Impoppable is Hard then ×1.111; rounded to ${REF.costRounding}.
         </li>
         <li>
-          <b>Degree:</b> the highest degree whose power requirement you meet: degree 2 at {fmtInt(REQS[1])}, degree 100 at {fmtInt(REQS[99])}. Boss damage grows {+(D.bonusBossDamagePercent * 100).toFixed(0)}% every {D.bonusBossDamagePerDegrees} degrees; elites take double.
+          <b>Degree:</b> the highest degree whose power requirement you meet: degree 2 at {fmtInt(REQS[1])}, degree 100 at {fmtInt(REQS[99])}. Boss damage grows{" "}
+          {+(D.bonusBossDamagePercent * 100).toFixed(0)}% every {D.bonusBossDamagePerDegrees} degrees; elites take double.
         </li>
       </ul>
     </details>

@@ -47,7 +47,6 @@ export const MODE_NAME: Record<string, string> = {
   FastTrack: "Fast Track",
 };
 
-
 const UI_NAME: Record<string, string> = {
   GameTime: "Fastest Time",
   MaxTowers: "Max towers",
@@ -114,14 +113,22 @@ export function artName(family: AnyFamily, k: string): string {
 /** Short text for the fallback chip. */
 function tag(family: AnyFamily, k: string, name: string): string {
   const key = family === "modeMedal" ? k.replace(/^coop:/, "") : k;
-  const t =
-    (family === "eventMedal" && MEDAL_TAG[key]) ||
-    (family === "ui" && UI_TAG[key]);
+  const t = (family === "eventMedal" && MEDAL_TAG[key]) || (family === "ui" && UI_TAG[key]);
   if (t) return t;
-  if (family === "hero" || family === "tower") return name.replace(/ Monkey$/, "").slice(0, 4).toUpperCase();
+  if (family === "hero" || family === "tower")
+    return name
+      .replace(/ Monkey$/, "")
+      .slice(0, 4)
+      .toUpperCase();
   if (name.length <= 7) return name;
   const words = name.split(/\s+/);
-  return words.length > 1 ? words.map((w) => w[0]).join("").slice(0, 4).toUpperCase() : name.slice(0, 4);
+  return words.length > 1
+    ? words
+        .map((w) => w[0])
+        .join("")
+        .slice(0, 4)
+        .toUpperCase()
+    : name.slice(0, 4);
 }
 
 // ─────────────────────────────── sheet loading
@@ -296,7 +303,9 @@ export function AnyHero(p: { size: number; banned?: boolean; label?: boolean }) 
       <svg class="spr-i" viewBox="0 0 48 48" aria-hidden="true">
         <circle cx="24" cy="17" r="9" />
         <path d="M8 44c0-10 7-16 16-16s16 6 16 16z" />
-        <text x="37" y="15" class="any-q">?</text>
+        <text x="37" y="15" class="any-q">
+          ?
+        </text>
       </svg>
     </span>
   );
@@ -311,7 +320,16 @@ export const isCustomMap = (map: string | undefined, url: string | null | undefi
 /** Height of a map picture `w` wide: every BTD6 map is 597:400. */
 export const mapH = (w: number) => Math.round((w * 400) / 597);
 
-export function MapArt(p: { map?: string; url?: string | null; custom?: boolean; size: number; eager?: boolean; alt?: string; class?: string; framed?: boolean }) {
+export function MapArt(p: {
+  map?: string;
+  url?: string | null;
+  custom?: boolean;
+  size: number;
+  eager?: boolean;
+  alt?: string;
+  class?: string;
+  framed?: boolean;
+}) {
   const [broken, setBroken] = useState(false);
   const own = p.map ? MAPS[p.map] : undefined;
   const custom = p.custom ?? isCustomMap(p.map, p.url);

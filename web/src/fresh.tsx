@@ -12,7 +12,13 @@ function useMinuteTick(): number {
   useEffect(() => {
     const fn = () => set((x) => x + 1);
     subs.add(fn);
-    timer ??= setInterval(() => subs.forEach((f) => { f(); }), 30_000);
+    timer ??= setInterval(
+      () =>
+        subs.forEach((f) => {
+          f();
+        }),
+      30_000,
+    );
     return () => {
       subs.delete(fn);
       if (!subs.size && timer) {

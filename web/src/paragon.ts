@@ -75,7 +75,11 @@ export interface ParagonInput {
 }
 
 /** Largest useful value of each input: where its source fills (the cash slider: the game's 315% of the cost). */
-export function inputMax(tower: ParagonTower, diff: Difficulty, ver: GameVer): Record<"cash" | "slider" | "pops" | "income" | "tiers" | "extraT5" | "totems", number> {
+export function inputMax(
+  tower: ParagonTower,
+  diff: Difficulty,
+  ver: GameVer,
+): Record<"cash" | "slider" | "pops" | "income" | "tiers" | "extraT5" | "totems", number> {
   const D = DATA[ver].degreeData;
   const cash = (D.maxPowerFromMoneySpent * paragonCost(tower, diff, ver)) / D.moneySpentOverX;
   const pops = D.maxPowerFromPops * D.popsOverX;
@@ -166,7 +170,10 @@ function bossFor(degree: number, ver: GameVer): { normal: number; elite: number 
  * every attack and ability cooldown ÷ (1 + speedPct/100), speedPct = sqrt(X × (degree−1)) rounded to 0.1.
  * At the max degree the game adds one more degree's worth of the damage and pierce values (so +100% and +10).
  */
-export function scaling(degree: number, ver: GameVer): { damagePct: number; damageFlat: number; piercePct: number; pierceFlat: number; speedPct: number; bossNormal: number; bossElite: number } {
+export function scaling(
+  degree: number,
+  ver: GameVer,
+): { damagePct: number; damageFlat: number; piercePct: number; pierceFlat: number; speedPct: number; bossNormal: number; bossElite: number } {
   const D = DATA[ver].degreeData;
   const n = degree - 1;
   const top = degree >= D.degreeCount ? 1 : 0;

@@ -28,7 +28,8 @@ export interface AssetsLike {
 /** The site's one public address: canonical links, link previews, Discord posts, redirects from other hosts. */
 export const SITE = "https://btd6data.com";
 export const SITE_NAME = "BTD6 Open Data";
-const GENERIC_DESCRIPTION = "Live Bloons TD 6 boss, race, CT and odyssey leaderboards, player profiles and dailies, plus the round visualizer, paragon calculator and planners. Unofficial.";
+const GENERIC_DESCRIPTION =
+  "Live Bloons TD 6 boss, race, CT and odyssey leaderboards, player profiles and dailies, plus the round visualizer, paragon calculator and planners. Unofficial.";
 /** Site-wide preview image (absolute path on this site), or null for none. */
 export const SITE_IMAGE: string | null = "/og.jpg";
 const LOOKUP_TIMEOUT_MS = 300;
@@ -137,26 +138,65 @@ const page = (title: string, description: string, image: string | null = null, w
 });
 
 const LISTS: Record<string, [string, string]> = {
-  bosses: ["BTD6 Boss Event Leaderboards", "Bloons TD 6 boss events: live Normal and Elite leaderboards, the boss rotation, every past event, and each boss's health per tier and skulls."],
-  races: ["BTD6 Race Leaderboards", "Bloons TD 6 race events: the live leaderboard of fastest times, each race's rules and map, and the full history of past races."],
-  ct: ["BTD6 Contested Territory (CT): Map, Relics & Leaderboards", "Bloons TD 6 Contested Territory (CT): the live hex map with relics, team and player leaderboards, medal cut-offs and your team's history."],
+  bosses: [
+    "BTD6 Boss Event Leaderboards",
+    "Bloons TD 6 boss events: live Normal and Elite leaderboards, the boss rotation, every past event, and each boss's health per tier and skulls.",
+  ],
+  races: [
+    "BTD6 Race Leaderboards",
+    "Bloons TD 6 race events: the live leaderboard of fastest times, each race's rules and map, and the full history of past races.",
+  ],
+  ct: [
+    "BTD6 Contested Territory (CT): Map, Relics & Leaderboards",
+    "Bloons TD 6 Contested Territory (CT): the live hex map with relics, team and player leaderboards, medal cut-offs and your team's history.",
+  ],
   odyssey: ["BTD6 Odysseys", "Every Bloons TD 6 odyssey, current and past: each island's map, rules, modifiers and the rewards for Easy, Medium and Hard."],
   events: ["Events", "Bloons TD 6 events: this week's bosses, races, Contested Territory and odysseys, with their leaderboards and every past event."],
 };
 
-const TOOLS: [string, string] = ["BTD6 Round Visualizer (RBE & bloons per round)", "Bloons TD 6 round sets from the game's own data: the bloons, RBE and spawn timeline of every round."];
+const TOOLS: [string, string] = [
+  "BTD6 Round Visualizer (RBE & bloons per round)",
+  "Bloons TD 6 round sets from the game's own data: the bloons, RBE and spawn timeline of every round.",
+];
 
-const TOOLS_HUB: [string, string] = ["Tools", "Bloons TD 6 tools from the game's own data: round visualizer, paragon calculator, and bank, hero XP and farming planners."];
-const FARMING: [string, string] = ["BTD6 Farming Resources", "Bloons TD 6 farming resources: when a 0-0-0, 1-0-0 and 2-0-0 Banana Farm drops its bananas during a round."];
-const BANK: [string, string] = ["BTD6 Bank & IMF Loan Planner", "Bloons TD 6 Monkey Bank and IMF Loan planner: the best round to collect a bank, and how much to deposit in an IMF Loan, with Monkey Knowledge."];
-const HERO_XP: [string, string] = ["BTD6 Hero XP Planner", "When to place a Bloons TD 6 hero so it reaches a level by a round (boss tier), with map difficulty, Monkey Knowledge and Energizer."];
-const PARAGON: [string, string] = ["BTD6 Paragon Calculator: Degree & Power", "Bloons TD 6 paragon degree calculator: the degree your sacrificed cash, pops, towers and totems give, what the next degree takes, and the quickest way to the next boss breakpoint."];
-const PARAGON_SCALING: [string, string] = ["BTD6 Paragon Scaling", "How a Bloons TD 6 paragon grows per degree: power needed, damage, pierce, attack speed and boss damage, charted from the game's data."];
+const TOOLS_HUB: [string, string] = [
+  "Tools",
+  "Bloons TD 6 tools from the game's own data: round visualizer, paragon calculator, and bank, hero XP and farming planners.",
+];
+const FARMING: [string, string] = [
+  "BTD6 Farming Resources",
+  "Bloons TD 6 farming resources: when a 0-0-0, 1-0-0 and 2-0-0 Banana Farm drops its bananas during a round.",
+];
+const BANK: [string, string] = [
+  "BTD6 Bank & IMF Loan Planner",
+  "Bloons TD 6 Monkey Bank and IMF Loan planner: the best round to collect a bank, and how much to deposit in an IMF Loan, with Monkey Knowledge.",
+];
+const HERO_XP: [string, string] = [
+  "BTD6 Hero XP Planner",
+  "When to place a Bloons TD 6 hero so it reaches a level by a round (boss tier), with map difficulty, Monkey Knowledge and Energizer.",
+];
+const PARAGON: [string, string] = [
+  "BTD6 Paragon Calculator: Degree & Power",
+  "Bloons TD 6 paragon degree calculator: the degree your sacrificed cash, pops, towers and totems give, what the next degree takes, and the quickest way to the next boss breakpoint.",
+];
+const PARAGON_SCALING: [string, string] = [
+  "BTD6 Paragon Scaling",
+  "How a Bloons TD 6 paragon grows per degree: power needed, damage, pierce, attack speed and boss damage, charted from the game's data.",
+];
 
 const CHALLENGE_LISTS: Record<string, [string, string]> = {
-  daily: ["BTD6 Daily Challenges", "Bloons TD 6 daily challenges: today's standard, advanced and co-op dailies, and past ones by number with each one's rules and win rate."],
-  newest: ["BTD6 Newest Challenges", "The newest Bloons TD 6 player-made challenges: search by name or challenge code, with each one's map, rules and towers allowed."],
-  trending: ["BTD6 Trending Challenges", "Trending Bloons TD 6 player-made challenges: the most played right now, with each one's map, rules and towers allowed."],
+  daily: [
+    "BTD6 Daily Challenges",
+    "Bloons TD 6 daily challenges: today's standard, advanced and co-op dailies, and past ones by number with each one's rules and win rate.",
+  ],
+  newest: [
+    "BTD6 Newest Challenges",
+    "The newest Bloons TD 6 player-made challenges: search by name or challenge code, with each one's map, rules and towers allowed.",
+  ],
+  trending: [
+    "BTD6 Trending Challenges",
+    "Trending Bloons TD 6 player-made challenges: the most played right now, with each one's map, rules and towers allowed.",
+  ],
 };
 
 const DEFAULT_ROUND_LIST = (defaultRounds as unknown as { rounds: Round[] }).rounds;
@@ -167,7 +207,9 @@ function roundPage(n: number): PageMeta | undefined {
   const last = DEFAULT_ROUND_LIST.at(-1)!.n;
   const round = DEFAULT_ROUND_LIST.find((r) => r.n === n);
   if (!round) return undefined;
-  const kinds = distinctBloons(round, NO_MODS).map((b) => `${fmtInt(b.count)} ${bloonLabel(b.key, b.flags).replace(/\b[a-z]/g, (c) => c.toUpperCase())}${b.count === 1 ? "" : "s"}`);
+  const kinds = distinctBloons(round, NO_MODS).map(
+    (b) => `${fmtInt(b.count)} ${bloonLabel(b.key, b.flags).replace(/\b[a-z]/g, (c) => c.toUpperCase())}${b.count === 1 ? "" : "s"}`,
+  );
   const rbe = roundRbe(round, NO_MODS);
   const cash = roundCash(round);
   const tail = [rbe === undefined ? "" : `${fmtInt(rbe)} RBE`, cash ? `${fmtInt(Math.round(cash.pops + cash.bonus))} cash` : ""].filter(Boolean).join(", ");
@@ -178,7 +220,10 @@ function roundPage(n: number): PageMeta | undefined {
     if (desc.length <= 160) break;
   }
   const meta = page(`BTD6 Round ${n}: Bloons, RBE & Cash`, desc);
-  meta.links = [...(n > first ? [[`/tools/rounds/${n - 1}`, `Round ${n - 1}`] as [string, string]] : []), ...(n < last ? [[`/tools/rounds/${n + 1}`, `Round ${n + 1}`] as [string, string]] : [])];
+  meta.links = [
+    ...(n > first ? [[`/tools/rounds/${n - 1}`, `Round ${n - 1}`] as [string, string]] : []),
+    ...(n < last ? [[`/tools/rounds/${n + 1}`, `Round ${n + 1}`] as [string, string]] : []),
+  ];
   return meta;
 }
 
@@ -186,20 +231,23 @@ function roundPage(n: number): PageMeta | undefined {
 const BOSS_TYPES = new Set(["bloonarius", "lych", "vortex", "dreadbloon", "phayze", "blastapopoulos", "diamondback"]);
 
 /** The skull health marks as the page shows them: "25/50/75". */
-const skullMarks = (skulls: number[]) => skulls.map((x) => +(x * 100).toFixed(1)).sort((a, b) => a - b).join("/");
+const skullMarks = (skulls: number[]) =>
+  skulls
+    .map((x) => +(x * 100).toFixed(1))
+    .sort((a, b) => a - b)
+    .join("/");
 
 /** Boss stats page: health per tier and skulls from the small derived bossSummary.json (never hard-coded numbers). */
 function bossStatsPage(type: string): PageMeta {
-  const { coop, bosses } = bossSummary as { coop: Record<string, number>; bosses: Record<string, { name: string; normal: number[]; elite: number[]; skulls: number[] }> };
+  const { coop, bosses } = bossSummary as {
+    coop: Record<string, number>;
+    bosses: Record<string, { name: string; normal: number[]; elite: number[]; skulls: number[] }>;
+  };
   const bo = bosses[type];
   const { name, normal, elite } = bo;
   const players = Object.keys(coop).filter((k) => +k > 1);
   const marks = skullMarks(bo.skulls);
-  const parts = [
-    `${bo.skulls.length} skulls at ${marks}%`,
-    `co-op ×${coop[players[0]]}–×${coop[players[players.length - 1]]}`,
-    "kill time and past events",
-  ];
+  const parts = [`${bo.skulls.length} skulls at ${marks}%`, `co-op ×${coop[players[0]]}–×${coop[players[players.length - 1]]}`, "kill time and past events"];
   const core = `${name} HP in Bloons TD 6: ${fmtInt(normal[0])} (T1) to ${fmtInt(normal[4])} (T5), Elite T5 ${fmtInt(elite[4])}.`;
   let desc = core;
   for (let n = parts.length; n > 0; n--) {
@@ -221,36 +269,62 @@ const withPre = (m: PageMeta, pre: string): PageMeta => ({ ...m, pre });
 const li = (xs: string[]) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 const paragonNames = Object.values((paragonData as { paragons: Record<string, { name: string }> }).paragons).map((p) => p.name);
 
-const HOME_PRE =
-  `<h2>What this site is</h2><p>BTD6 Open Data is an unofficial fan site built on Ninja Kiwi's Open Data API for Bloons TD 6. It shows live boss, race, Contested Territory and odyssey leaderboards, player and team profiles, daily and player-made challenges and every official map. It also has tools made from the game's own data: a round visualizer, paragon tools and bank, hero XP and farming planners. It is not affiliated with Ninja Kiwi.</p>`;
+const HOME_PRE = `<h2>What this site is</h2><p>BTD6 Open Data is an unofficial fan site built on Ninja Kiwi's Open Data API for Bloons TD 6. It shows live boss, race, Contested Territory and odyssey leaderboards, player and team profiles, daily and player-made challenges and every official map. It also has tools made from the game's own data: a round visualizer, paragon tools and bank, hero XP and farming planners. It is not affiliated with Ninja Kiwi.</p>`;
 
 const TOOL_PRE: Record<string, string> = {
   hub:
     `<h2>Tools</h2><p>Calculators and visualizers for Bloons TD 6, made from the game's own data.</p>` +
-    li(["Round visualizer: every round of every round set, with the bloons, RBE and spawn timeline.", "Paragon calculator: what degree your sacrifices make, and the quickest way to reach the next boss breakpoint.", "Paragon scaling: what each paragon degree adds, charted.", "Farming resources: when a banana farm drops its bananas during a round.", "Bank and IMF Loan planner: when to collect a Monkey Bank, and how much to deposit in an IMF Loan.", "Hero XP planner: when to place a hero so it reaches a level by a round."]),
+    li([
+      "Round visualizer: every round of every round set, with the bloons, RBE and spawn timeline.",
+      "Paragon calculator: what degree your sacrifices make, and the quickest way to reach the next boss breakpoint.",
+      "Paragon scaling: what each paragon degree adds, charted.",
+      "Farming resources: when a banana farm drops its bananas during a round.",
+      "Bank and IMF Loan planner: when to collect a Monkey Bank, and how much to deposit in an IMF Loan.",
+      "Hero XP planner: when to place a hero so it reaches a level by a round.",
+    ]),
   rounds:
     `<h2>Round visualizer</h2><p>Shows the bloons, RBE and spawn timing of every round, from the game's own data. Pick a round set and a round to see which bloons spawn, how many, and when each one spawns on the round's timeline, along with the round's RBE and cash.</p>` +
     `<p>Round sets include the default rounds and the sets used by events. Each round also has its own page.</p>`,
   paragon:
     `<h2>Paragon degree calculator</h2><p>Shows how much sacrificed cash, pops, towers and totems each paragon degree takes, from the game's own data.</p>` +
-    li(["Choose the paragon tower.", "Enter your inputs: cash spent, pops, sacrificed towers and totems.", "See the degree they give and what the next degree takes.", "Set a target degree for the quickest way to the next boss breakpoint."]) +
+    li([
+      "Choose the paragon tower.",
+      "Enter your inputs: cash spent, pops, sacrificed towers and totems.",
+      "See the degree they give and what the next degree takes.",
+      "Set a target degree for the quickest way to the next boss breakpoint.",
+    ]) +
     `<h2>Paragons</h2>${li(paragonNames)}`,
   "paragon-scaling":
     `<h2>Paragon scaling</h2><p>What every degree adds to a paragon, from degree 1 to 100, charted from the game's data.</p>` +
     li(["Damage and pierce bonus per degree.", "Flat bonuses.", "Attack speed.", "Boss damage.", "Power needed for each degree.", "Breakpoints."]) +
     `<h2>Paragons</h2>${li(paragonNames)}`,
-  farming:
-    `<h2>Farming resources</h2><p>Banana farm reference charts: when a 0-0-0, 1-0-0 and 2-0-0 farm drops its bananas during a round, and what they are worth.</p><p>Pick a round to see the banana spawn timing within it.</p>`,
+  farming: `<h2>Farming resources</h2><p>Banana farm reference charts: when a 0-0-0, 1-0-0 and 2-0-0 farm drops its bananas during a round, and what they are worth.</p><p>Pick a round to see the banana spawn timing within it.</p>`,
   "bank-planner":
     `<h2>Bank and IMF Loan planner</h2><p>Plans when to collect a Monkey Bank so the cap never eats your cash, and how much to deposit in an IMF Loan.</p>` +
-    li(["When to collect, with the bank balance before each round.", "How much to deposit, with the deposit amounts.", "Monkey Knowledge options that change the numbers.", "Your bank: enter what you have placed."]),
+    li([
+      "When to collect, with the bank balance before each round.",
+      "How much to deposit, with the deposit amounts.",
+      "Monkey Knowledge options that change the numbers.",
+      "Your bank: enter what you have placed.",
+    ]),
   "hero-xp":
     `<h2>Hero XP planner</h2><p>Shows when to place a hero so it reaches a level by a round, such as a boss tier.</p>` +
-    li(["Hero: pick the hero.", "Goal: the level and the round you want it by.", "Map and Knowledge: map difficulty, Monkey Knowledge and Energizer.", "Answer and timeline: the round to place the hero, and its XP across the rounds.", "Every hero, compared."]),
+    li([
+      "Hero: pick the hero.",
+      "Goal: the level and the round you want it by.",
+      "Map and Knowledge: map difficulty, Monkey Knowledge and Energizer.",
+      "Answer and timeline: the round to place the hero, and its XP across the rounds.",
+      "Every hero, compared.",
+    ]),
 };
 
 const MAPS_PRE = ["Beginner", "Intermediate", "Advanced", "Expert"]
-  .map((t, i) => `<h2>${t} maps</h2><ul>${MAP_LIST.filter((m) => m[1] === i).map((m) => `<li><a href="/maps/${esc(m[0])}">${esc(MAP_NAMES[m[0]] ?? spaced(m[0]))}</a></li>`).join("")}</ul>`)
+  .map(
+    (t, i) =>
+      `<h2>${t} maps</h2><ul>${MAP_LIST.filter((m) => m[1] === i)
+        .map((m) => `<li><a href="/maps/${esc(m[0])}">${esc(MAP_NAMES[m[0]] ?? spaced(m[0]))}</a></li>`)
+        .join("")}</ul>`,
+  )
   .join("");
 
 const LIST_INTRO = {
@@ -269,7 +343,9 @@ async function listPre(deps: Deps, a: string): Promise<string> {
   type Row = { id: string; start_at: number; end_at: number; data: string };
   let rows: Row[] = [];
   try {
-    rows = (await deps.db.prepare("SELECT id, start_at, end_at, data FROM events WHERE kind = ? ORDER BY start_at DESC LIMIT 12").bind(kind).all<Row>()).results ?? [];
+    rows =
+      (await deps.db.prepare("SELECT id, start_at, end_at, data FROM events WHERE kind = ? ORDER BY start_at DESC LIMIT 12").bind(kind).all<Row>()).results ??
+      [];
   } catch (err) {
     console.warn("og: event list failed", String(err));
   }
@@ -283,10 +359,18 @@ async function listPre(deps: Deps, a: string): Promise<string> {
     const dates = dateRange(r.start_at, r.end_at).slice(2);
     const n = /(\d+)$/.exec(str(ev.name))?.[1];
     const type = str(ev.bossType);
-    const label = kind === "boss" ? (type ? `${cap(type)}${n ? ` #${n}` : ""}` : str(ev.name) || "Boss event") : kind === "ct" ? "Contested Territory" : str(ev.name) || cap(kind);
+    const label =
+      kind === "boss"
+        ? type
+          ? `${cap(type)}${n ? ` #${n}` : ""}`
+          : str(ev.name) || "Boss event"
+        : kind === "ct"
+          ? "Contested Territory"
+          : str(ev.name) || cap(kind);
     return `<li><a href="/${kind}/${esc(r.id)}">${esc(label)}</a>${dates ? ` (${esc(dates)})` : ""}</li>`;
   });
-  const bosses = k === "bosses" ? `<ul>${[...BOSS_TYPES].map((t) => `<li><a href="/bosses/${t}">${esc(cap(t))} health and skulls</a></li>`).join("")}</ul>` : "";
+  const bosses =
+    k === "bosses" ? `<ul>${[...BOSS_TYPES].map((t) => `<li><a href="/bosses/${t}">${esc(cap(t))} health and skulls</a></li>`).join("")}</ul>` : "";
   return `<h2>${LIST_INTRO[k][0]}</h2><p>${LIST_INTRO[k][1]}</p>${items.length ? `<ul>${items.join("")}</ul>` : ""}${bosses}`;
 }
 
@@ -311,12 +395,19 @@ export async function describe(deps: Deps, pathname: string): Promise<PageMeta> 
   if (a === "tools" && b === "hero-xp" && !c) return withPre(page(...HERO_XP), TOOL_PRE["hero-xp"]!);
   if (a === "tools" && !b) return withPre(page(...TOOLS_HUB), TOOL_PRE["hub"]!);
   if (a === "stats" && !b) return page("Site stats", "How many people use BTD6 Open Data: visits, page views and the most-opened pages."); // old /tools?set=… links are the visualizer, but the hub text is true of both
-  if (a === "maps" && !b) return withPre(page("BTD6 Maps", "Every official Bloons TD 6 map by difficulty, searchable, with the boss events and races played on each, and your medals."), MAPS_PRE);
+  if (a === "maps" && !b)
+    return withPre(
+      page("BTD6 Maps", "Every official Bloons TD 6 map by difficulty, searchable, with the boss events and races played on each, and your medals."),
+      MAPS_PRE,
+    );
   const m = a === "maps" && b && !c ? MAP_LIST.find((x) => x[0] === b) : undefined;
   if (m) {
     const diff = ["Beginner", "Intermediate", "Advanced", "Expert"][m[1]];
     const name = MAP_NAMES[b];
-    return page(`${name} · BTD6 Map`, `${name}, ${/^[AEIOU]/.test(diff) ? "an" : "a"} ${diff} map in Bloons TD 6${m[2] ? " with water" : ""}: every boss event and race played on ${name}, with their dates and leaderboards.`);
+    return page(
+      `${name} · BTD6 Map`,
+      `${name}, ${/^[AEIOU]/.test(diff) ? "an" : "a"} ${diff} map in Bloons TD 6${m[2] ? " with water" : ""}: every boss event and race played on ${name}, with their dates and leaderboards.`,
+    );
   }
   if (a === "challenges" && !c && (!b || Object.hasOwn(CHALLENGE_LISTS, b))) return page(...CHALLENGE_LISTS[b ?? "daily"]);
   if (a === "bosses" && b && BOSS_TYPES.has(b) && !c) {
@@ -337,12 +428,21 @@ export async function describe(deps: Deps, pathname: string): Promise<PageMeta> 
       const normal = SCORING[str(ev.normalScoringType)];
       const elite = SCORING[str(ev.eliteScoringType)];
       const scoring = !normal ? "" : elite && elite !== normal ? ` Normal ranks by ${normal}, Elite by ${elite}.` : ` Ranked by ${normal}.`;
-      return page(title, `Bloons TD 6 ${type ? `${cap(type)}${n ? ` #${n}` : ""} ` : ""}boss event${onMap(meta)}${dates}.${scoring} Normal and Elite leaderboards, rules and top scores.`, asset(ev.bossTypeURL));
+      return page(
+        title,
+        `Bloons TD 6 ${type ? `${cap(type)}${n ? ` #${n}` : ""} ` : ""}boss event${onMap(meta)}${dates}.${scoring} Normal and Elite leaderboards, rules and top scores.`,
+        asset(ev.bossTypeURL),
+      );
     }
     if (kind === "race") {
       const meta = await cachedBody(deps, `/btd6/races/${b}/metadata`);
       const name = str(ev.name) || "Race";
-      return page(`${name} · BTD6 Race`, `${name}, a Bloons TD 6 race event${onMap(meta)}${dates}: the full leaderboard of fastest times, the rules and the modifiers.`, asset(meta?.mapURL), true);
+      return page(
+        `${name} · BTD6 Race`,
+        `${name}, a Bloons TD 6 race event${onMap(meta)}${dates}: the full leaderboard of fastest times, the rules and the modifiers.`,
+        asset(meta?.mapURL),
+        true,
+      );
     }
     if (kind === "ct") {
       const group = c === "group" && d ? " group" : "";
@@ -354,7 +454,10 @@ export async function describe(deps: Deps, pathname: string): Promise<PageMeta> 
     const desc = str(ev.description);
     const blurb = clip(desc, 160);
     const sentence = blurb ? ` ${blurb}${/[.!?…]$/.test(blurb) ? "" : "."}` : "";
-    return page(`${str(ev.name) || "Odyssey"} · BTD6 Odyssey`, `Bloons TD 6 odyssey${dates}.${sentence} Each island's map, rules and modifiers, and the rewards.`);
+    return page(
+      `${str(ev.name) || "Odyssey"} · BTD6 Odyssey`,
+      `Bloons TD 6 odyssey${dates}.${sentence} Each island's map, rules and modifiers, and the rewards.`,
+    );
   }
 
   if (a === "player" && HEX48.test(b)) {
@@ -427,7 +530,9 @@ const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** "EndOfTheRoad" → "End Of The Road". */
-function spaced(s: string) { return s.replace(/([a-z])([A-Z0-9])/g, "$1 $2"); }
+function spaced(s: string) {
+  return s.replace(/([a-z])([A-Z0-9])/g, "$1 $2");
+}
 const SCORING: Record<string, string> = { LeastCash: "Least Cash", LeastTiers: "Least Tiers", GameTime: "fastest time" };
 /** " on Sunset Gulch" from an event's cached metadata, or "". */
 const onMap = (meta: Obj | null) => {

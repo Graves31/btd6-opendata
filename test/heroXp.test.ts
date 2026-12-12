@@ -12,7 +12,10 @@ describe("hero XP maths", () => {
   });
   it("game data: 18 heroes, x1 curve totals 213,560 XP, Adora's level 2 costs 308, MK values", () => {
     assert.equal(Object.keys(HEROES).length, 18);
-    assert.equal(HEROES.Quincy.xp.reduce((a, b) => a + b), 213560);
+    assert.equal(
+      HEROES.Quincy.xp.reduce((a, b) => a + b),
+      213560,
+    );
     assert.equal(HEROES.Adora.xp[0], 308);
     assert.deepEqual(XP.mk, { empoweredHeroesLevels: 2, monkeyEducation: 0.08, monkeysTogetherStrong: 0.05, selfTaughtHeroes: 0.1 });
   });
@@ -30,7 +33,10 @@ describe("hero XP maths", () => {
   it("Geraldo level 20 for round 101 (boss tier 4): place by round 38, one round later is short $1,010", () => {
     const p = plan(base, 20, 101);
     assert.equal(p.latest, 38);
-    assert.deepEqual(p.window.map((w) => w.at), [101, 101, 101, 102, 102]);
+    assert.deepEqual(
+      p.window.map((w) => w.at),
+      [101, 101, 101, 102, 102],
+    );
     assert.deepEqual(p.buy, { place: 39, cash: 1010 });
     assert.equal(shortfall({ ...base, place: 38 }, 20, 101), 0);
   });

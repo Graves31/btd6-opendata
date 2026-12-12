@@ -36,7 +36,6 @@ import { ThemeToggle } from "./theme.tsx";
 /** Site version from package.json (vite.config.ts `define`). */
 declare const __APP_VERSION__: string;
 
-
 function Page(props: { r: Route }) {
   const r = props.r;
   switch (r.name) {
@@ -179,14 +178,14 @@ function tabTitle(r: Route): string {
   if (r.name === "home") return "BTD6 Open Data · Live boss, race & CT leaderboards";
   const s =
     r.name === "events" && r.kind !== "odyssey"
-        ? `BTD6 ${{ boss: "Boss Event", race: "Race", ct: "Contested Territory (CT)" }[r.kind]} Leaderboards`
-        : r.name === "paragon"
-          ? "BTD6 Paragon Degree Calculator"
-          : r.name === "rounds"
-            ? roundPageNo(r) !== undefined
-              ? `BTD6 Round ${r.r}: Bloons, RBE & Cash`
-              : `${roundsTitle(r)} · BTD6 Round Visualizer`
-            : undefined;
+      ? `BTD6 ${{ boss: "Boss Event", race: "Race", ct: "Contested Territory (CT)" }[r.kind]} Leaderboards`
+      : r.name === "paragon"
+        ? "BTD6 Paragon Degree Calculator"
+        : r.name === "rounds"
+          ? roundPageNo(r) !== undefined
+            ? `BTD6 Round ${r.r}: Bloons, RBE & Cash`
+            : `${roundsTitle(r)} · BTD6 Round Visualizer`
+          : undefined;
   return s ? `${s} · BTD6 Open Data` : title(r);
 }
 
@@ -237,7 +236,17 @@ const BAR = [NAV[0], NAV[1], NAV[2]];
 const SHEET = [NAV[3], NAV[4], NAV[5], NAV[6]];
 type Menu = "" | "more" | "tools";
 const ICON: Record<string, string> = { boss: "boss", race: "race", ct: "ct", odyssey: "odyssey", challenges: "daily" };
-const svg = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": true } as const;
+const svg = {
+  width: 24,
+  height: 24,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  "stroke-width": 2,
+  "stroke-linecap": "round",
+  "stroke-linejoin": "round",
+  "aria-hidden": true,
+} as const;
 const MoreIcon = () => (
   // biome-ignore lint/a11y/noSvgWithoutTitle: decorative, aria-hidden comes from the shared props
   <svg {...svg}>
@@ -262,14 +271,23 @@ const toolLinks = (r: Route) => [
   )),
 ];
 const sectionIcon = (sec: string) =>
-  sec === "home" ? <Spr family="ui" k="GamesPlayed" size={24} /> : sec === "maps" ? <MapIcon /> : sec === "tools" ? <ToolsIcon /> : <EvIcon k={ICON[sec]} size={24} />;
+  sec === "home" ? (
+    <Spr family="ui" k="GamesPlayed" size={24} />
+  ) : sec === "maps" ? (
+    <MapIcon />
+  ) : sec === "tools" ? (
+    <ToolsIcon />
+  ) : (
+    <EvIcon k={ICON[sec]} size={24} />
+  );
 function section(r: Route): string {
   const n = r.name;
   if (r.name === "events") return r.kind;
   if (r.name === "ctgroup") return "ct";
   if (r.name === "challenge") return "challenges";
   if (r.name === "map") return "maps";
-  if (r.name === "rounds" || r.name === "paragon" || r.name === "farming" || r.name === "bankPlanner" || r.name === "heroXp" || r.name === "pgscaling") return "tools";
+  if (r.name === "rounds" || r.name === "paragon" || r.name === "farming" || r.name === "bankPlanner" || r.name === "heroXp" || r.name === "pgscaling")
+    return "tools";
   if (r.name === "bossstats") return "boss";
   return n;
 }
@@ -297,8 +315,8 @@ function setArea(r: Route): void {
         : r.name === "bossstats"
           ? r.type
           : r.name === "rounds"
-          ? roundsBoss(r) // a boss's round set wears that boss's tint, like its event pages
-          : undefined;
+            ? roundsBoss(r) // a boss's round set wears that boss's tint, like its event pages
+            : undefined;
   if (boss) el.dataset.boss = boss;
   else delete el.dataset.boss;
 }
@@ -359,15 +377,47 @@ function App() {
           <span class="brand-t">Open Data</span>
         </A>
         <div class="top-tools">
-          <A href="/me" class={r.name === "me" ? "sug-btn me-hdr gbtn gp-blue on" : "sug-btn me-hdr gbtn gp-blue"} current={r.name === "me"} label="My stats" title="My stats">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <A
+            href="/me"
+            class={r.name === "me" ? "sug-btn me-hdr gbtn gp-blue on" : "sug-btn me-hdr gbtn gp-blue"}
+            current={r.name === "me"}
+            label="My stats"
+            title="My stats"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <circle cx="12" cy="8" r="4" />
               <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
             </svg>
             <span class="sug-t">My stats</span>
           </A>
-          <A href="/suggest" class={r.name === "suggest" ? "sug-btn gbtn gp-violet on" : "sug-btn gbtn gp-violet"} current={r.name === "suggest"} label="Suggest an improvement" title="Suggest">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <A
+            href="/suggest"
+            class={r.name === "suggest" ? "sug-btn gbtn gp-violet on" : "sug-btn gbtn gp-violet"}
+            current={r.name === "suggest"}
+            label="Suggest an improvement"
+            title="Suggest"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               <path d="M12 7v6M9 10h6" />
             </svg>
@@ -472,8 +522,8 @@ function App() {
           <A href="/suggest">Suggest an improvement</A>
         </div>
         <p class="ft-fine">
-          Unofficial fan site, not affiliated with Ninja Kiwi. Data and images from the Ninja Kiwi Open Data API; game
-          art © Ninja Kiwi. Times are in your time zone.
+          Unofficial fan site, not affiliated with Ninja Kiwi. Data and images from the Ninja Kiwi Open Data API; game art © Ninja Kiwi. Times are in your time
+          zone.
         </p>
       </footer>
     </>

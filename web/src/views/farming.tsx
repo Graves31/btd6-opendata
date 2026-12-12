@@ -37,7 +37,8 @@ function SpawnChart(p: { r?: number }) {
   const r = p.r === undefined ? undefined : Math.min(set.last, Math.max(set.first, p.r));
   const round = r === undefined ? undefined : data?.rounds.find((x) => x.n === r);
   const len = round ? spawnEnd(round) : undefined;
-  const go = (n: number | undefined) => navigate(href.farming(n === undefined ? undefined : Math.min(set.last, Math.max(set.first, n))), { replace: true, keepScroll: true });
+  const go = (n: number | undefined) =>
+    navigate(href.farming(n === undefined ? undefined : Math.min(set.last, Math.max(set.first, n))), { replace: true, keepScroll: true });
   return (
     <section class="pg-panel fm-panel gp gp-amber" aria-labelledby="fm-spawn">
       <div class="pg-ph">
@@ -49,7 +50,13 @@ function SpawnChart(p: { r?: number }) {
       </div>
       <div class="fm-round">
         <div class="pg-tstep" role="group" aria-label="Round">
-          <button type="button" class="pg-step" aria-label="Previous round" disabled={r !== undefined && r <= set.first} onClick={() => go(r === undefined ? set.first : r - 1)}>
+          <button
+            type="button"
+            class="pg-step"
+            aria-label="Previous round"
+            disabled={r !== undefined && r <= set.first}
+            onClick={() => go(r === undefined ? set.first : r - 1)}
+          >
             −
           </button>
           {r === undefined ? (
@@ -59,13 +66,21 @@ function SpawnChart(p: { r?: number }) {
           ) : (
             <TargetInput value={r} onChange={go} label="Round" />
           )}
-          <button type="button" class="pg-step" aria-label="Next round" disabled={r !== undefined && r >= set.last} onClick={() => go(r === undefined ? set.first : r + 1)}>
+          <button
+            type="button"
+            class="pg-step"
+            aria-label="Next round"
+            disabled={r !== undefined && r >= set.last}
+            onClick={() => go(r === undefined ? set.first : r + 1)}
+          >
             +
           </button>
         </div>
         <p class="pg-hint">
           {r === undefined ? (
-            <>Pick a round to put seconds on the chart (rounds {set.first}–{set.last}).</>
+            <>
+              Pick a round to put seconds on the chart (rounds {set.first}–{set.last}).
+            </>
           ) : len === undefined ? (
             <>Loading round {r}…</>
           ) : (
@@ -88,7 +103,15 @@ function SpawnChart(p: { r?: number }) {
                 <span class="fm-n">{f.bananas} bananas</span>
               </span>
             </span>
-            <span class="fm-track" role="img" aria-label={len === undefined ? `${f.bananas} bananas spread evenly over the round` : `bananas at ${Array.from({ length: f.bananas }, (_, i) => secs(dropAt(i, f.bananas) * len)).join(", ")}`}>
+            <span
+              class="fm-track"
+              role="img"
+              aria-label={
+                len === undefined
+                  ? `${f.bananas} bananas spread evenly over the round`
+                  : `bananas at ${Array.from({ length: f.bananas }, (_, i) => secs(dropAt(i, f.bananas) * len)).join(", ")}`
+              }
+            >
               {Array.from({ length: f.bananas }, (_, i) => {
                 const at = dropAt(i, f.bananas);
                 return (
@@ -114,7 +137,10 @@ function SpawnChart(p: { r?: number }) {
           Round end{len !== undefined && <i>{secs(len)}</i>}
         </span>
       </div>
-      <p class="pg-hint fm-note">Bananas drop at even gaps from the moment the round starts until its last bloon spawns. Times are game time at normal speed: divide by 2 or 3 on fast forward.</p>
+      <p class="pg-hint fm-note">
+        Bananas drop at even gaps from the moment the round starts until its last bloon spawns. Times are game time at normal speed: divide by 2 or 3 on fast
+        forward.
+      </p>
     </section>
   );
 }
@@ -123,7 +149,12 @@ export function FarmingPage(p: { r?: number }) {
   return (
     <div class="pg">
       <ToolBack />
-      <ToolHero tone="green" art={<img src={heroArt} width={96} height={96} alt="" />} title="Farming resources" sub="When Banana Farms drop their bananas during a round, and what they're worth.">
+      <ToolHero
+        tone="green"
+        art={<img src={heroArt} width={96} height={96} alt="" />}
+        title="Farming resources"
+        sub="When Banana Farms drop their bananas during a round, and what they're worth."
+      >
         {FARMS.map((f) => (
           <span key={f.path} class="th-ic">
             <img src={f.art} width={44} height={44} alt={`Banana Farm ${f.path}`} decoding="async" />

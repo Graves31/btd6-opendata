@@ -4,7 +4,22 @@ import { describe, it } from "node:test";
 import type { UserSave } from "../src/nk/types.ts";
 import { MAP_LIST } from "../web/src/data/names.ts";
 import progress from "../web/src/data/progress.json" with { type: "json" };
-import { bankKnowledge, heroKnowledge, completion, heroParts, instaParts, instaPossible, knowledgeParts, mapMedals, medalCounts, powerUpgradeParts, skinParts, towerParts, upgradeParts, type Progress } from "../web/src/oakSave.ts";
+import {
+  bankKnowledge,
+  heroKnowledge,
+  completion,
+  heroParts,
+  instaParts,
+  instaPossible,
+  knowledgeParts,
+  mapMedals,
+  medalCounts,
+  powerUpgradeParts,
+  skinParts,
+  towerParts,
+  upgradeParts,
+  type Progress,
+} from "../web/src/oakSave.ts";
 
 const save = JSON.parse(readFileSync(new URL("../docs/api/fixtures/btd6__save__sample.json", import.meta.url), "utf8")).body as UserSave;
 
@@ -64,8 +79,14 @@ describe("completion readers on the sample save", () => {
     for (const x of [heroParts(save, prog), towerParts(save, prog)]) assert.equal(x.owned + x.missing.length, x.total);
     assert.equal(heroParts(save, prog).owned, prog.heroes.filter((h) => save.unlockedHeroes[h]).length);
     const mk = knowledgeParts(save, prog);
-    assert.equal(mk.reduce((n, t) => n + t.total, 0), prog.knowledge.length);
-    assert.equal(mk.reduce((n, t) => n + t.owned, 0), prog.knowledge.filter((k) => save.acquiredKnowledge[k.id]).length);
+    assert.equal(
+      mk.reduce((n, t) => n + t.total, 0),
+      prog.knowledge.length,
+    );
+    assert.equal(
+      mk.reduce((n, t) => n + t.owned, 0),
+      prog.knowledge.filter((k) => save.acquiredKnowledge[k.id]).length,
+    );
     const up = upgradeParts(save, prog);
     assert.equal(up.owned + up.by.reduce((n, x) => n + x.missing.length, 0), up.total);
     const sk = skinParts(save, prog);

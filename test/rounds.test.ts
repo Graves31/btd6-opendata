@@ -8,7 +8,19 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { ChallengeDocument } from "../src/nk/types.ts";
 import { BLOON_TYPES, BLOONS, ROUND_SET_BY_ID, ROUND_SETS, type RoundSetData } from "../web/src/data/rounds/index.ts";
-import { DEFAULT_ROUNDS, href, needs, NO_MODS, parse, PG_MAX, safeSrc, setRoundKeys, type ParagonRoute, type RoundMods, type RoundsRoute } from "../web/src/routes.ts";
+import {
+  DEFAULT_ROUNDS,
+  href,
+  needs,
+  NO_MODS,
+  parse,
+  PG_MAX,
+  safeSrc,
+  setRoundKeys,
+  type ParagonRoute,
+  type RoundMods,
+  type RoundsRoute,
+} from "../web/src/routes.ts";
 import {
   applyFlags,
   bloonLabel,
@@ -196,7 +208,11 @@ describe("rules panel link (resolveRoundSet)", () => {
     assert.equal((parse(U((ft as { href: string }).href)) as RoundsRoute).from, 35);
   });
   it("every roundSets value in the fixtures resolves (Apopalypse aside)", () => {
-    for (const f of ["btd6__bosses__Vortex47_mu62cmt5__metadata__standard.json", "btd6__challenges__challenge__rot296620260924.json", "btd6__races__Party_Madness_muekt6x6__metadata.json"]) {
+    for (const f of [
+      "btd6__bosses__Vortex47_mu62cmt5__metadata__standard.json",
+      "btd6__challenges__challenge__rot296620260924.json",
+      "btd6__races__Party_Madness_muekt6x6__metadata.json",
+    ]) {
       assert.equal(roundsFor(fixture(f)).kind, "link", f);
     }
   });
@@ -312,7 +328,10 @@ describe("rounds: filters (any of) and boss-set changes", () => {
   it("changed rounds are grouped into runs (one ribbon per run), clipped to the range", () => {
     const info = ROUND_SET_BY_ID.dreadbloon!;
     const runs = changedRuns(setFile("dreadbloon").rounds, info.first, info.last);
-    assert.deepEqual(runs.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i)), info.overrides);
+    assert.deepEqual(
+      runs.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i)),
+      info.overrides,
+    );
     for (let i = 1; i < runs.length; i++) assert.ok(runs[i]![0] > runs[i - 1]![1] + 1, "runs are separated by an unchanged round");
     assert.ok(runs.length < info.overrides!.length, "consecutive changed rounds share a run");
     const v = changedRuns(setFile("vortex").rounds, 35, 60);

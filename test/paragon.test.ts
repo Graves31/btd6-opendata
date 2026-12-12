@@ -4,7 +4,20 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
-import { MAX_DEGREE, cooldownCut, evaluate, inputMax, paragonCost, paragonTowers, powerForDegree, REF, scaling, waysTo, type GameVer, type ParagonInput } from "../web/src/paragon.ts";
+import {
+  MAX_DEGREE,
+  cooldownCut,
+  evaluate,
+  inputMax,
+  paragonCost,
+  paragonTowers,
+  powerForDegree,
+  REF,
+  scaling,
+  waysTo,
+  type GameVer,
+  type ParagonInput,
+} from "../web/src/paragon.ts";
 
 const json = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../web/src/data/paragons.json"), "utf8"));
 const D = json.degreeData;
@@ -114,7 +127,10 @@ describe("paragon maths", () => {
     const bp = Math.min(100, (Math.floor((1 + b) / per) + 1) * per);
     assert.equal(r.breakpoint!.degree, bp);
     assert.equal(r.breakpoint!.gap, reqs[bp - b - 1]);
-    assert.deepEqual(r.boss, { normal: 1 + D.bonusBossDamagePercent * Math.floor((1 + b) / per), elite: 2 * (1 + D.bonusBossDamagePercent * Math.floor((1 + b) / per)) });
+    assert.deepEqual(r.boss, {
+      normal: 1 + D.bonusBossDamagePercent * Math.floor((1 + b) / per),
+      elite: 2 * (1 + D.bonusBossDamagePercent * Math.floor((1 + b) / per)),
+    });
     // Target → power: the boost's degrees come free.
     assert.equal(powerForDegree(1 + b, true, "57"), 0);
     assert.equal(powerForDegree(40, true, "57"), reqs[40 - b - 1]);
@@ -171,7 +187,12 @@ describe("paragon constants and bounds", () => {
     assert.equal(reqs.length, MAX_DEGREE);
   });
   it("REF constants are pinned (not in the data: a change must be deliberate)", () => {
-    assert.deepEqual(REF, { totemPower: 2000, costMods: { easy: [0.85], medium: [], hard: [1.08], impoppable: [1.08, 1.1111111640930176] }, costRounding: 5, boostDegrees: 25 });
+    assert.deepEqual(REF, {
+      totemPower: 2000,
+      costMods: { easy: [0.85], medium: [], hard: [1.08], impoppable: [1.08, 1.1111111640930176] },
+      costRounding: 5,
+      boostDegrees: 25,
+    });
   });
   it("costs on every difficulty are 5-multiples, ordered easy < medium < hard < impoppable, near cost x mods", () => {
     for (const ver of ["57", "56"] as GameVer[]) {

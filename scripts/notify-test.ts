@@ -21,10 +21,22 @@ if (!url) {
 
 const newest = async (kind: "boss" | "race", file: string): Promise<NewEventPayload> => {
   const body: Record<string, unknown>[] = cfg.browserToken
-    ? JSON.parse((await (await fetch(`https://btd6data.com/api/batch?k=${encodeURIComponent(`/btd6/${kind === "boss" ? "bosses" : "races"}`)}`)).text()).split("\n")[0]).b.body
+    ? JSON.parse(
+        (await (await fetch(`https://btd6data.com/api/batch?k=${encodeURIComponent(`/btd6/${kind === "boss" ? "bosses" : "races"}`)}`)).text()).split("\n")[0],
+      ).b.body
     : (JSON.parse(readFileSync(new URL(`docs/api/fixtures/${file}`, root), "utf8")) as { body: Record<string, unknown>[] }).body;
   const it = body.reduce((a, b) => ((b.start as number) > (a.start as number) ? b : a));
-  return { kind, id: it.id, name: it.name, bossType: it.bossType, bossTypeURL: it.bossTypeURL, normalScoringType: it.normalScoringType, eliteScoringType: it.eliteScoringType, start: it.start, end: it.end } as NewEventPayload;
+  return {
+    kind,
+    id: it.id,
+    name: it.name,
+    bossType: it.bossType,
+    bossTypeURL: it.bossTypeURL,
+    normalScoringType: it.normalScoringType,
+    eliteScoringType: it.eliteScoringType,
+    start: it.start,
+    end: it.end,
+  } as NewEventPayload;
 };
 const doc = (file: string) => (JSON.parse(readFileSync(new URL(`docs/api/fixtures/${file}`, root), "utf8")) as { body: EventDoc }).body;
 const DOCS = { boss: doc("btd6__bosses__Vortex47_mu62cmt5__metadata__standard.json"), race: doc("btd6__races__Party_Madness_muekt6x6__metadata.json") };

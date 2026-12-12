@@ -3,16 +3,7 @@
 
 import type { RouteName } from "./types.ts";
 
-export type CacheClass =
-  | "static"
-  | "list"
-  | "feed"
-  | "event-doc"
-  | "leaderboard"
-  | "ugc-doc"
-  | "profile"
-  | "image"
-  | "private";
+export type CacheClass = "static" | "list" | "feed" | "event-doc" | "leaderboard" | "ugc-doc" | "profile" | "image" | "private";
 
 /** Which list endpoint holds the start/end timing for an event-scoped route. */
 export type EventKind = "race" | "boss" | "ct" | "odyssey";
@@ -47,46 +38,102 @@ const r = (s: string) => new RegExp(`^${s}$`);
 export const ROUTES: readonly RouteDef[] = [
   // races
   { name: "races", pattern: r("/btd6/races"), params: [], cache: "list" },
-  { name: "race.leaderboard", pattern: r(`/btd6/races/(${EVENT_ID})/leaderboard`), params: ["raceID"],
-    cache: "leaderboard", event: { kind: "race", idParam: "raceID" }, paging: { size: 50, maxPages: 20 } },
-  { name: "race.metadata", pattern: r(`/btd6/races/(${EVENT_ID})/metadata`), params: ["raceID"],
-    cache: "event-doc", event: { kind: "race", idParam: "raceID" } },
+  {
+    name: "race.leaderboard",
+    pattern: r(`/btd6/races/(${EVENT_ID})/leaderboard`),
+    params: ["raceID"],
+    cache: "leaderboard",
+    event: { kind: "race", idParam: "raceID" },
+    paging: { size: 50, maxPages: 20 },
+  },
+  {
+    name: "race.metadata",
+    pattern: r(`/btd6/races/(${EVENT_ID})/metadata`),
+    params: ["raceID"],
+    cache: "event-doc",
+    event: { kind: "race", idParam: "raceID" },
+  },
   // bosses
   { name: "bosses", pattern: r("/btd6/bosses"), params: [], cache: "list" },
-  { name: "boss.leaderboard", pattern: r(`/btd6/bosses/(${EVENT_ID})/leaderboard/(standard|elite)/([1-4])`),
-    params: ["bossID", "type", "teamSize"], cache: "leaderboard",
-    event: { kind: "boss", idParam: "bossID" }, paging: { size: 25, maxPages: 40 } },
-  { name: "boss.metadata", pattern: r(`/btd6/bosses/(${EVENT_ID})/metadata/(standard|elite)`),
-    params: ["bossID", "difficulty"], cache: "event-doc", event: { kind: "boss", idParam: "bossID" } },
+  {
+    name: "boss.leaderboard",
+    pattern: r(`/btd6/bosses/(${EVENT_ID})/leaderboard/(standard|elite)/([1-4])`),
+    params: ["bossID", "type", "teamSize"],
+    cache: "leaderboard",
+    event: { kind: "boss", idParam: "bossID" },
+    paging: { size: 25, maxPages: 40 },
+  },
+  {
+    name: "boss.metadata",
+    pattern: r(`/btd6/bosses/(${EVENT_ID})/metadata/(standard|elite)`),
+    params: ["bossID", "difficulty"],
+    cache: "event-doc",
+    event: { kind: "boss", idParam: "bossID" },
+  },
   // users & guilds — only the 48-hex encrypted ID form; anything else may be an OAK → private
   { name: "user", pattern: r(`/btd6/users/(${HEX48})`), params: ["userID"], cache: "profile" },
   { name: "guild", pattern: r(`/btd6/guild/(${HEX48})`), params: ["guildID"], cache: "profile" },
   // challenges
   { name: "challenges", pattern: r("/btd6/challenges"), params: [], cache: "static" },
-  { name: "challenges.filter", pattern: r("/btd6/challenges/filter/(newest|trending|daily)"),
-    params: ["challengeFilter"], cache: "feed", paging: { size: 25, maxPages: null } },
-  { name: "challenge", pattern: r(`/btd6/challenges/challenge/(${CHALLENGE_ID})`), params: ["challengeID"],
-    cache: "ugc-doc" },
+  {
+    name: "challenges.filter",
+    pattern: r("/btd6/challenges/filter/(newest|trending|daily)"),
+    params: ["challengeFilter"],
+    cache: "feed",
+    paging: { size: 25, maxPages: null },
+  },
+  { name: "challenge", pattern: r(`/btd6/challenges/challenge/(${CHALLENGE_ID})`), params: ["challengeID"], cache: "ugc-doc" },
   // CT
   { name: "ct", pattern: r("/btd6/ct"), params: [], cache: "list" },
-  { name: "ct.tiles", pattern: r(`/btd6/ct/(${EVENT_ID})/tiles`), params: ["ctID"], cache: "event-doc",
-    event: { kind: "ct", idParam: "ctID" } },
-  { name: "ct.leaderboard.player", pattern: r(`/btd6/ct/(${EVENT_ID})/leaderboard/player`), params: ["ctID"],
-    cache: "leaderboard", event: { kind: "ct", idParam: "ctID" }, paging: { size: 25, maxPages: 40 } },
-  { name: "ct.leaderboard.team", pattern: r(`/btd6/ct/(${EVENT_ID})/leaderboard/team`), params: ["ctID"],
-    cache: "leaderboard", event: { kind: "ct", idParam: "ctID" }, paging: { size: 25, maxPages: 40 } },
-  { name: "ct.leaderboard.group", pattern: r(`/btd6/ct/(${EVENT_ID})/leaderboard/group/(${GROUP_ID})`),
-    params: ["ctID", "groupID"], cache: "leaderboard", event: { kind: "ct", idParam: "ctID" } },
+  { name: "ct.tiles", pattern: r(`/btd6/ct/(${EVENT_ID})/tiles`), params: ["ctID"], cache: "event-doc", event: { kind: "ct", idParam: "ctID" } },
+  {
+    name: "ct.leaderboard.player",
+    pattern: r(`/btd6/ct/(${EVENT_ID})/leaderboard/player`),
+    params: ["ctID"],
+    cache: "leaderboard",
+    event: { kind: "ct", idParam: "ctID" },
+    paging: { size: 25, maxPages: 40 },
+  },
+  {
+    name: "ct.leaderboard.team",
+    pattern: r(`/btd6/ct/(${EVENT_ID})/leaderboard/team`),
+    params: ["ctID"],
+    cache: "leaderboard",
+    event: { kind: "ct", idParam: "ctID" },
+    paging: { size: 25, maxPages: 40 },
+  },
+  {
+    name: "ct.leaderboard.group",
+    pattern: r(`/btd6/ct/(${EVENT_ID})/leaderboard/group/(${GROUP_ID})`),
+    params: ["ctID", "groupID"],
+    cache: "leaderboard",
+    event: { kind: "ct", idParam: "ctID" },
+  },
   // odyssey
   { name: "odyssey", pattern: r("/btd6/odyssey"), params: [], cache: "list" },
-  { name: "odyssey.metadata", pattern: r(`/btd6/odyssey/(${EVENT_ID})/(easy|medium|hard)`),
-    params: ["odysseyID", "difficulty"], cache: "event-doc", event: { kind: "odyssey", idParam: "odysseyID" } },
-  { name: "odyssey.maps", pattern: r(`/btd6/odyssey/(${EVENT_ID})/(easy|medium|hard)/maps`),
-    params: ["odysseyID", "difficulty"], cache: "event-doc", event: { kind: "odyssey", idParam: "odysseyID" } },
+  {
+    name: "odyssey.metadata",
+    pattern: r(`/btd6/odyssey/(${EVENT_ID})/(easy|medium|hard)`),
+    params: ["odysseyID", "difficulty"],
+    cache: "event-doc",
+    event: { kind: "odyssey", idParam: "odysseyID" },
+  },
+  {
+    name: "odyssey.maps",
+    pattern: r(`/btd6/odyssey/(${EVENT_ID})/(easy|medium|hard)/maps`),
+    params: ["odysseyID", "difficulty"],
+    cache: "event-doc",
+    event: { kind: "odyssey", idParam: "odysseyID" },
+  },
   // maps
   { name: "maps", pattern: r("/btd6/maps"), params: [], cache: "static" },
-  { name: "maps.filter", pattern: r("/btd6/maps/filter/(newest|trending|mostLiked)"), params: ["mapFilter"],
-    cache: "feed", paging: { size: 25, maxPages: null } },
+  {
+    name: "maps.filter",
+    pattern: r("/btd6/maps/filter/(newest|trending|mostLiked)"),
+    params: ["mapFilter"],
+    cache: "feed",
+    paging: { size: 25, maxPages: null },
+  },
   { name: "map", pattern: r(`/btd6/maps/map/(${MAP_ID})`), params: ["mapID"], cache: "ugc-doc" },
   { name: "map.preview", pattern: r(`/btd6/maps/map/(${MAP_ID})/preview`), params: ["mapID"], cache: "image" },
   // events
@@ -110,7 +157,9 @@ export function matchRoute(pathname: string, search = ""): MatchResult {
     const m = route.pattern.exec(path);
     if (!m) continue;
     const params: Record<string, string> = {};
-    route.params.forEach((p, i) => { params[p] = m[i + 1]; });
+    route.params.forEach((p, i) => {
+      params[p] = m[i + 1];
+    });
 
     let page = 1;
     const raw = new URLSearchParams(search).get("page");
@@ -141,7 +190,10 @@ export const LEADERBOARD_FREEZE_GRACE_MS = DAY;
 /** Negative-cache TTL for "no such ID" errors. */
 export const NOT_FOUND_TTL_MS = HOUR;
 
-export interface EventTiming { start: number; end: number }
+export interface EventTiming {
+  start: number;
+  end: number;
+}
 
 export interface CachePolicy {
   /** Serve without revalidating while age < freshMs. */
@@ -161,15 +213,15 @@ export interface CachePolicy {
 }
 
 const BASE: Record<CacheClass, CachePolicy> = {
-  static:        { freshMs: 7 * DAY, staleMs: 365 * DAY, frozen: false },
-  list:          { freshMs: ORIGIN_MAX_AGE_MS, staleMs: 30 * DAY, frozen: false },
-  feed:          { freshMs: ORIGIN_MAX_AGE_MS, staleMs: 7 * DAY, frozen: false },
-  "event-doc":   { freshMs: HOUR, staleMs: 30 * DAY, frozen: false },
-  leaderboard:   { freshMs: ORIGIN_MAX_AGE_MS, staleMs: DAY, frozen: false },
-  "ugc-doc":     { freshMs: HOUR, staleMs: 30 * DAY, frozen: false },
-  profile:       { freshMs: 15 * MIN, staleMs: 30 * DAY, frozen: false },
-  image:         { freshMs: 30 * DAY, staleMs: 365 * DAY, frozen: false },
-  private:       { freshMs: 0, staleMs: 0, frozen: false },
+  static: { freshMs: 7 * DAY, staleMs: 365 * DAY, frozen: false },
+  list: { freshMs: ORIGIN_MAX_AGE_MS, staleMs: 30 * DAY, frozen: false },
+  feed: { freshMs: ORIGIN_MAX_AGE_MS, staleMs: 7 * DAY, frozen: false },
+  "event-doc": { freshMs: HOUR, staleMs: 30 * DAY, frozen: false },
+  leaderboard: { freshMs: ORIGIN_MAX_AGE_MS, staleMs: DAY, frozen: false },
+  "ugc-doc": { freshMs: HOUR, staleMs: 30 * DAY, frozen: false },
+  profile: { freshMs: 15 * MIN, staleMs: 30 * DAY, frozen: false },
+  image: { freshMs: 30 * DAY, staleMs: 365 * DAY, frozen: false },
+  private: { freshMs: 0, staleMs: 0, frozen: false },
 };
 
 const FROZEN: CachePolicy = { freshMs: 365 * DAY, staleMs: 0, frozen: true };

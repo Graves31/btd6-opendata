@@ -99,7 +99,13 @@ export function SuggestPage() {
 
   return (
     <div class="sug">
-      <ToolHero tone="violet" eyebrow="Feedback" art={<Spr family="ui" k="Quest" size={72} label />} title="Suggest" sub="Found a bug, a wrong number, or have an idea? Tell me!" />
+      <ToolHero
+        tone="violet"
+        eyebrow="Feedback"
+        art={<Spr family="ui" k="Quest" size={72} label />}
+        title="Suggest"
+        sub="Found a bug, a wrong number, or have an idea? Tell me!"
+      />
       <Section
         tone="violet"
         title={
@@ -138,7 +144,13 @@ export function SuggestPage() {
             <fieldset disabled={busy}>
               <div class="sug-chips" role="group" aria-label="What kind of suggestion (optional)">
                 {KINDS.map(([k, label]) => (
-                  <button key={k} type="button" class={kind === k ? "sug-chip gc on" : "sug-chip gc"} aria-pressed={kind === k} onClick={() => setKind(kind === k ? "" : k)}>
+                  <button
+                    key={k}
+                    type="button"
+                    class={kind === k ? "sug-chip gc on" : "sug-chip gc"}
+                    aria-pressed={kind === k}
+                    onClick={() => setKind(kind === k ? "" : k)}
+                  >
                     {label}
                   </button>
                 ))}
@@ -146,7 +158,14 @@ export function SuggestPage() {
               <div class="sug-row">
                 <label for="sug-text">Your suggestion</label>
                 <div class="sug-field">
-                  <textarea id="sug-text" maxLength={MAX} value={text} onInput={(e) => setText(e.currentTarget.value)} aria-invalid={tooShort} aria-describedby={tooShort ? "sug-text-h sug-status" : "sug-text-h"} />
+                  <textarea
+                    id="sug-text"
+                    maxLength={MAX}
+                    value={text}
+                    onInput={(e) => setText(e.currentTarget.value)}
+                    aria-invalid={tooShort}
+                    aria-describedby={tooShort ? "sug-text-h sug-status" : "sug-text-h"}
+                  />
                 </div>
                 <div class="sug-sub">
                   <span id="sug-text-h">A feature, a bug, a wrong number, anything</span>
@@ -175,13 +194,30 @@ export function SuggestPage() {
               <div class="sug-row">
                 <label for="sug-dc">Discord name, if you want a reply (optional)</label>
                 <div class="sug-field">
-                  <input id="sug-dc" type="text" maxLength={40} autocomplete="off" value={discord} onInput={(e) => setDiscord(e.currentTarget.value)} aria-describedby="sug-dc-h" />
+                  <input
+                    id="sug-dc"
+                    type="text"
+                    maxLength={40}
+                    autocomplete="off"
+                    value={discord}
+                    onInput={(e) => setDiscord(e.currentTarget.value)}
+                    aria-describedby="sug-dc-h"
+                  />
                 </div>
                 <div class="sug-sub">
                   <span id="sug-dc-h">Your Discord username (not the old name#1234 tag)</span>
                 </div>
               </div>
-              <input class="sug-hp" type="text" name="website" tabIndex={-1} autocomplete="off" aria-hidden="true" value={hp} onInput={(e) => setHp(e.currentTarget.value)} />
+              <input
+                class="sug-hp"
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autocomplete="off"
+                aria-hidden="true"
+                value={hp}
+                onInput={(e) => setHp(e.currentTarget.value)}
+              />
               <button type="submit" class="sug-send gbtn go">
                 {busy ? "Sending…" : "Send suggestion"}
               </button>

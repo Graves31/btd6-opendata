@@ -7,7 +7,9 @@ import { fileURLToPath } from "node:url";
 registerHooks({
   resolve(specifier, context, next) {
     if (!specifier.endsWith("?url")) return next(specifier, context);
-    const file = fileURLToPath(new URL(specifier.slice(0, -4), context.parentURL)).split("\\").join("/");
+    const file = fileURLToPath(new URL(specifier.slice(0, -4), context.parentURL))
+      .split("\\")
+      .join("/");
     const web = file.split("/web/").pop()!;
     return { url: `data:text/javascript,export default ${encodeURIComponent(JSON.stringify(`/${web}`))}`, shortCircuit: true };
   },

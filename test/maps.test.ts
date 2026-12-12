@@ -52,7 +52,10 @@ describe("map events", () => {
   const get = <T>(k: string) => data[k] as T | undefined;
   it("merges archive and race, no duplicates, newest first", () => {
     const e = mapEvents("InTheLoop", get);
-    assert.deepEqual(e.filter((x) => x.id).map((x) => x.id), ["b2", "b1", "r1"]); // real wiki rows on this map have no id
+    assert.deepEqual(
+      e.filter((x) => x.id).map((x) => x.id),
+      ["b2", "b1", "r1"],
+    ); // real wiki rows on this map have no id
     assert.ok(e.every((x, i) => !i || e[i - 1].start >= x.start));
     assert.equal(mapCounts(get).boss.get("InTheLoop"), e.filter((x) => x.kind === "boss").length);
     assert.equal(mapCounts(get).race.get("InTheLoop"), 1);
@@ -94,7 +97,10 @@ describe("wiki races and history", () => {
   });
   it("archive races suppress wiki rows from the same dates", () => {
     const start = Date.parse(a);
-    const data: Record<string, unknown> = { [historyKey("race")]: [{ id: "r0", name: "Archived", start, end: start + 1e6 }], [raceMetaKey("r0")]: { map: "InTheLoop" } };
+    const data: Record<string, unknown> = {
+      [historyKey("race")]: [{ id: "r0", name: "Archived", start, end: start + 1e6 }],
+      [raceMetaKey("r0")]: { map: "InTheLoop" },
+    };
     const got = eventHistory("race", <T>(k: string) => data[k] as T | undefined);
     assert.ok(got.some((x) => x.id === "r0" && x.map === "InTheLoop"));
     assert.ok(!got.some((x) => !x.id && x.kind === "race" && x.name === name));

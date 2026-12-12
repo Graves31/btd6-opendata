@@ -108,7 +108,9 @@ export function BloonSpr(p: { k: string; flags: number; size: number; count?: nu
       family = "bloonVariant";
       key = vk;
     } else {
-      flagText = flagWords(p.flags).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" · ");
+      flagText = flagWords(p.flags)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" · ");
     }
   }
   const s = <Spr family={family} k={key} size={p.size} name={name} count={p.count} label={p.label} class={p.dim ? "dim" : undefined} />;
@@ -232,7 +234,12 @@ export function RoundsPage(props: { r: RoundsRoute }) {
         <Visualizer r={r} info={info!} data={data} base={base} go={go} />
       ) : (
         <>
-          <ToolHero tone="blue" art={<img src={heroArt} width={96} height={96} alt="" />} title="Round visualizer" sub="The bloons, RBE and spawn timing of every round, from the game's own data.">
+          <ToolHero
+            tone="blue"
+            art={<img src={heroArt} width={96} height={96} alt="" />}
+            title="Round visualizer"
+            sub="The bloons, RBE and spawn timing of every round, from the game's own data."
+          >
             <BloonStrip />
           </ToolHero>
           <EditForm r={r} go={go} />
@@ -507,9 +514,7 @@ function SetBar(p: {
   const [fam, icon] = setIcon(info);
   const applied = chips.filter((c) => c.applied).map((c) => c.label);
   const na = chips.length - applied.length;
-  const summary = r.base
-    ? "Base rounds: the event's modifiers are off"
-    : [...applied, na ? `${na} not applied` : ""].filter(Boolean).join(" · ");
+  const summary = r.base ? "Base rounds: the event's modifiers are off" : [...applied, na ? `${na} not applied` : ""].filter(Boolean).join(" · ");
   const editBtn = useRef<HTMLButtonElement>(null);
   const close = () => {
     p.setEditOpen(false);
@@ -519,7 +524,13 @@ function SetBar(p: {
     <>
       <ToolHero
         tone="blue"
-        art={SET_ART[`../art/sets/${fam}-${icon.replace(":", "_")}.webp`] ? <img src={SET_ART[`../art/sets/${fam}-${icon.replace(":", "_")}.webp`]} width={96} height={96} alt="" /> : <Spr family={fam} k={icon} size={72} label />}
+        art={
+          SET_ART[`../art/sets/${fam}-${icon.replace(":", "_")}.webp`] ? (
+            <img src={SET_ART[`../art/sets/${fam}-${icon.replace(":", "_")}.webp`]} width={96} height={96} alt="" />
+          ) : (
+            <Spr family={fam} k={icon} size={72} label />
+          )
+        }
         eyebrow="Round visualizer"
         title={rangeTitle(info, p.from, p.to)}
         sub={
@@ -618,7 +629,14 @@ function SetPicker(p: { info?: RoundSetInfo; go: Go }) {
   const [fam, icon] = p.info ? setIcon(p.info) : ["ui", "CustomRounds"];
   return (
     <div class="rv-set-f" ref={ref}>
-      <button type="button" class={`rv-set-b${open ? " open" : ""}`} aria-expanded={open} aria-controls="rv-setmenu" aria-label="Round set" onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        class={`rv-set-b${open ? " open" : ""}`}
+        aria-expanded={open}
+        aria-controls="rv-setmenu"
+        aria-label="Round set"
+        onClick={() => setOpen(!open)}
+      >
         <Spr family={fam} k={icon} size={32} label optional />
         <span class="rv-set-n">{p.info ? setLabel(p.info) : "Choose a round set"}</span>
         <span aria-hidden="true">{open ? "▴" : "▾"}</span>
@@ -631,7 +649,16 @@ function SetPicker(p: { info?: RoundSetInfo; go: Go }) {
               const [f, k] = setIcon(s);
               const on = s.id === p.info?.id;
               return (
-                <button key={s.id} type="button" class={`rv-fchip${on ? " on" : ""}`} aria-pressed={on} onClick={() => { setOpen(false); p.go({ set: s.id }); }}>
+                <button
+                  key={s.id}
+                  type="button"
+                  class={`rv-fchip${on ? " on" : ""}`}
+                  aria-pressed={on}
+                  onClick={() => {
+                    setOpen(false);
+                    p.go({ set: s.id });
+                  }}
+                >
                   <Spr family={f} k={k} size={24} label optional />
                   {setLabel(s)}
                 </button>
@@ -683,7 +710,13 @@ function EditForm(p: { r: RoundsRoute; info?: RoundSetInfo; go: Go; onDone?: () 
               <li key={c.label} class={`rv-mod${c.applied && !r.base ? "" : " na"}`}>
                 <Spr family={c.fam} k={c.icon} size={24} label optional />
                 <span>{c.label}</span>
-                {r.base ? <span class="rv-na">off</span> : !c.applied ? <span class="rv-na">not applied{c.note ? ` · ${c.note}` : ""}</span> : c.note && <span class="rv-ok">{c.note}</span>}
+                {r.base ? (
+                  <span class="rv-na">off</span>
+                ) : !c.applied ? (
+                  <span class="rv-na">not applied{c.note ? ` · ${c.note}` : ""}</span>
+                ) : (
+                  c.note && <span class="rv-ok">{c.note}</span>
+                )}
               </li>
             ))}
           </ul>
@@ -720,9 +753,27 @@ function RangeControls(p: { r: RoundsRoute; info: RoundSetInfo; go: Go }) {
     <div class="rv-range">
       <fieldset class="rv-fromto">
         <legend class="label">Rounds</legend>
-        <input key={`f${from}`} type="number" inputMode="numeric" min={info.first} max={info.last} defaultValue={String(from)} aria-label="From round" onChange={commit("from")} />
+        <input
+          key={`f${from}`}
+          type="number"
+          inputMode="numeric"
+          min={info.first}
+          max={info.last}
+          defaultValue={String(from)}
+          aria-label="From round"
+          onChange={commit("from")}
+        />
         <span aria-hidden="true">–</span>
-        <input key={`t${to}`} type="number" inputMode="numeric" min={info.first} max={info.last} defaultValue={String(to)} aria-label="To round" onChange={commit("to")} />
+        <input
+          key={`t${to}`}
+          type="number"
+          inputMode="numeric"
+          min={info.first}
+          max={info.last}
+          defaultValue={String(to)}
+          aria-label="To round"
+          onChange={commit("to")}
+        />
       </fieldset>
       <div class="rv-presets" role="group" aria-label="Round range presets">
         {presets.map(([name, lo, hi]) => {
@@ -740,7 +791,15 @@ function RangeControls(p: { r: RoundsRoute; info: RoundSetInfo; go: Go }) {
               class={`rv-chip${on ? " on" : ""}${name === "Event" ? " ev" : ""}`}
               aria-pressed={on}
               title={`Rounds ${x.from}–${x.to}`}
-              onClick={() => go({ ...(chimps ? { set: "default" } : {}), ...(isChimps ? { mode: "Clicks" } : name === "Impoppable" && r.mode === "Clicks" ? { mode: undefined } : {}), from: x.from, to: x.to, r: r.r === undefined ? undefined : Math.min(x.to, Math.max(x.from, r.r)) })}
+              onClick={() =>
+                go({
+                  ...(chimps ? { set: "default" } : {}),
+                  ...(isChimps ? { mode: "Clicks" } : name === "Impoppable" && r.mode === "Clicks" ? { mode: undefined } : {}),
+                  from: x.from,
+                  to: x.to,
+                  r: r.r === undefined ? undefined : Math.min(x.to, Math.max(x.from, r.r)),
+                })
+              }
             >
               {name}
             </button>
@@ -765,7 +824,16 @@ const FIXED: { f: HasFilter | `bloon:${string}`; label: string; fam: string; k: 
 /** The event forces this variant on every bloon that has it: the chip says so and is inert. */
 const EVENT_ALL: Partial<Record<HasFilter, keyof RoundMods>> = { camo: "camo", regrow: "regrow", fort: "fort" };
 
-function FilterBar(p: { r: RoundsRoute; info: RoundSetInfo; data?: RoundSetData; from: number; to: number; mods: RoundMods; runs: [number, number][]; go: Go }) {
+function FilterBar(p: {
+  r: RoundsRoute;
+  info: RoundSetInfo;
+  data?: RoundSetData;
+  from: number;
+  to: number;
+  mods: RoundMods;
+  runs: [number, number][];
+  go: Go;
+}) {
   const { r, info, go } = p;
   const [menu, setMenu] = useState(false);
   const toggleHas = (h: HasFilter) => go({ has: r.has.includes(h) ? r.has.filter((x) => x !== h) : [...r.has, h] });
@@ -777,7 +845,13 @@ function FilterBar(p: { r: RoundsRoute; info: RoundSetInfo; data?: RoundSetData;
     <div class="rv-filters gp-blue">
       <div class="rv-fscroll" role="group" aria-label="Show only rounds with (any of)">
         {info.boss && p.runs.length > 0 && (
-          <button type="button" data-f="changed" class={`${pressedClass(r.has.includes("changed"))} boss`} aria-pressed={r.has.includes("changed")} onClick={() => toggleHas("changed")}>
+          <button
+            type="button"
+            data-f="changed"
+            class={`${pressedClass(r.has.includes("changed"))} boss`}
+            aria-pressed={r.has.includes("changed")}
+            onClick={() => toggleHas("changed")}
+          >
             <span class="rv-dia" aria-hidden="true">
               ◆
             </span>
@@ -796,7 +870,14 @@ function FilterBar(p: { r: RoundsRoute; info: RoundSetInfo; data?: RoundSetData;
               </span>
             );
           return (
-            <button key={c.f} type="button" data-f={bloon ?? c.f} class={pressedClass(on)} aria-pressed={on} onClick={() => (bloon ? toggleBloon(bloon) : toggleHas(c.f as HasFilter))}>
+            <button
+              key={c.f}
+              type="button"
+              data-f={bloon ?? c.f}
+              class={pressedClass(on)}
+              aria-pressed={on}
+              onClick={() => (bloon ? toggleBloon(bloon) : toggleHas(c.f as HasFilter))}
+            >
               <Spr family={c.fam} k={c.k} size={24} label />
               {c.label}
             </button>
@@ -892,10 +973,15 @@ function RoundList(p: {
         const isSel = x.n === p.sel;
         return (
           <li key={x.n} data-n={x.n} class={`rv-row${isSel ? " sel" : ""}${x.o && p.info.boss ? " ovr" : ""}`}>
-            <a class="rv-rb" href={p.hrefFor(x.n)} aria-current={isSel ? "true" : undefined} onClick={(e) => {
-              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-              p.onPick(x.n, e);
-            }}>
+            <a
+              class="rv-rb"
+              href={p.hrefFor(x.n)}
+              aria-current={isSel ? "true" : undefined}
+              onClick={(e) => {
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                p.onPick(x.n, e);
+              }}
+            >
               <span class="rv-n">
                 {x.n}
                 {x.o && p.info.boss ? (
@@ -1125,7 +1211,16 @@ function Strip(p: {
         onPointerUp={() => (drag.current = false)}
         onPointerCancel={() => (drag.current = false)}
         onKeyDown={(e) => {
-          const d = e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "PageDown" ? -10 : e.key === "PageUp" ? 10 : 0;
+          const d =
+            e.key === "ArrowLeft" || e.key === "ArrowDown"
+              ? -1
+              : e.key === "ArrowRight" || e.key === "ArrowUp"
+                ? 1
+                : e.key === "PageDown"
+                  ? -10
+                  : e.key === "PageUp"
+                    ? 10
+                    : 0;
           const k = e.key === "Home" ? p.from : e.key === "End" ? p.to : d ? Math.min(p.to, Math.max(p.from, cur + d)) : undefined;
           if (k === undefined) return;
           e.preventDefault();
@@ -1134,7 +1229,9 @@ function Strip(p: {
       >
         {p.matches && (
           <div class="rv-marks" aria-hidden="true">
-            {p.rounds.map((x, j) => (p.matches!.has(x.n) ? <span key={x.n} class="rv-mk" style={{ left: `${(j / n) * 100}%`, width: `${100 / n}%` }} /> : null))}
+            {p.rounds.map((x, j) =>
+              p.matches!.has(x.n) ? <span key={x.n} class="rv-mk" style={{ left: `${(j / n) * 100}%`, width: `${100 / n}%` }} /> : null,
+            )}
           </div>
         )}
         {bars}
@@ -1278,9 +1375,17 @@ function RoundCard(p: {
         </button>
       </header>
       <dl class="rv-stats">
-        {parts && <Stat k="RBE" v={fmtInt(Math.round(parts.total))} note={p.beforeHp ? "before bloon health modifier" : parts.moab > 0 ? `${fmtInt(Math.round(parts.moab))} in MOAB-class layers` : undefined} />}
+        {parts && (
+          <Stat
+            k="RBE"
+            v={fmtInt(Math.round(parts.total))}
+            note={p.beforeHp ? "before bloon health modifier" : parts.moab > 0 ? `${fmtInt(Math.round(parts.moab))} in MOAB-class layers` : undefined}
+          />
+        )}
         {soFar !== undefined && <Stat k="RBE so far" v={fmtInt(Math.round(soFar))} note={range + vsDefault(soFar, baseSoFar)} />}
-        {cash && <Stat k="Cash" v={`$${fmtInt(Math.round(cash.pops + cash.bonus))}`} note={`$${fmtInt(Math.round(cash.pops))} pops + $${cash.bonus} end of round`} />}
+        {cash && (
+          <Stat k="Cash" v={`$${fmtInt(Math.round(cash.pops + cash.bonus))}`} note={`$${fmtInt(Math.round(cash.pops))} pops + $${cash.bonus} end of round`} />
+        )}
         {cashSoFar !== undefined && <Stat k="Earned so far" v={`$${fmtInt(Math.round(cashSoFar))}`} note={range + vsDefault(cashSoFar, baseCash, "$")} />}
         <Stat k="Bloons" v={fmtInt(roundCount(round))} />
         <Stat k="Groups" v={fmtInt(round.g.length)} />
@@ -1306,7 +1411,10 @@ function RoundCard(p: {
                 {ticks.map((t) => (
                   <i key={t} class="rv-grid" style={{ left: `${pct(t)}%` }} />
                 ))}
-                <span class={`rv-span${g.count > 1 && g.count <= 40 && w > 0 ? " ticks" : ""}`} style={{ left: `${pct(g.start)}%`, width: `${w}%`, "--n": g.count }} />
+                <span
+                  class={`rv-span${g.count > 1 && g.count <= 40 && w > 0 ? " ticks" : ""}`}
+                  style={{ left: `${pct(g.start)}%`, width: `${w}%`, "--n": g.count }}
+                />
               </span>
             </div>
           );

@@ -82,9 +82,7 @@ export function featuredKeys(kind: EventKind, id: string, live: boolean): string
 export function pickFeatured(items: Pick<ListItem, "id" | "start" | "end">[], now: number): { id: string; live: boolean; end: number } | null {
   const live = items.find((x) => x.start <= now && now < x.end);
   if (live) return { id: live.id, live: true, end: live.end };
-  const recent = items
-    .filter((x) => x.end <= now && now < x.end + LEADERBOARD_FREEZE_GRACE_MS)
-    .sort((a, b) => b.end - a.end)[0];
+  const recent = items.filter((x) => x.end <= now && now < x.end + LEADERBOARD_FREEZE_GRACE_MS).sort((a, b) => b.end - a.end)[0];
   return recent ? { id: recent.id, live: false, end: recent.end } : null;
 }
 
@@ -287,8 +285,19 @@ export async function refreshHot(deps: Deps): Promise<HotResult> {
     }
     const t = next[LIST_PATH[kind]]?.d?.t ?? [];
     // Every run, not only when the list changed: a missed change can't leave a ghost behind (one cheap query).
-    if (t.length) stmts.push(dropPulledStmt(deps.db, kind, t.map(([id]) => id), now));
-    const f = pickFeatured(t.map(([id, start, end]) => ({ id, start, end })), now);
+    if (t.length)
+      stmts.push(
+        dropPulledStmt(
+          deps.db,
+          kind,
+          t.map(([id]) => id),
+          now,
+        ),
+      );
+    const f = pickFeatured(
+      t.map(([id, start, end]) => ({ id, start, end })),
+      now,
+    );
     result.featured[kind] = f?.id ?? null;
     if (!f) continue;
     if (kind === "ct") liveCt = f;

@@ -1,40 +1,13 @@
-import {
-  useEffect,
-  useState,
-} from "preact/hooks";
-import type {
-  CT,
-  CTTeamEntry,
-} from "../../../src/nk/types.ts";
-import {
-  fmtDay,
-  fmtInt,
-} from "../format.ts";
+import { useEffect, useState } from "preact/hooks";
+import type { CT, CTTeamEntry } from "../../../src/nk/types.ts";
+import { fmtDay, fmtInt } from "../format.ts";
 import { ordinal } from "../boards.ts";
 import { placings, type TeamHistoryEntry } from "../myTeam.ts";
 import { TeamEmblem } from "./ctOverview.tsx";
 import { Freshness } from "../fresh.tsx";
 import { backTo, store } from "../nav.ts";
-import {
-  CT_GROUP_PLACEHOLDER,
-  ctGroupKey,
-  guildKey,
-  href,
-  idFromUrl,
-  teamHistoryKey,
-} from "../routes.ts";
-import {
-  LinkRow,
-  A,
-  body,
-  Gate,
-  peek,
-  Rank,
-  Section,
-  Skeleton,
-  ToolHero,
-  EvIcon,
-} from "../ui.tsx";
+import { CT_GROUP_PLACEHOLDER, ctGroupKey, guildKey, href, idFromUrl, teamHistoryKey } from "../routes.ts";
+import { LinkRow, A, body, Gate, peek, Rank, Section, Skeleton, ToolHero, EvIcon } from "../ui.tsx";
 import { Spr } from "../sprite.tsx";
 import { NotFound } from "./errors.tsx";
 import { ended, findEvent, isMissing, lbMeta, CutRow, Medal, RankTh } from "./events.tsx";
@@ -42,10 +15,7 @@ export function CTGroupPage(props: { id: string; gid: string }) {
   const key = ctGroupKey(props.id, props.gid);
   const ev = findEvent<CT>("ct", props.id);
   const err = peek(key);
-  if (
-    props.gid === CT_GROUP_PLACEHOLDER ||
-    (err && !err.ok && String(err.data?.error ?? "") === "No Group Available")
-  ) {
+  if (props.gid === CT_GROUP_PLACEHOLDER || (err && !err.ok && String(err.data?.error ?? "") === "No Group Available")) {
     return (
       <NotFound
         what="CT group"
@@ -54,10 +24,7 @@ export function CTGroupPage(props: { id: string; gid: string }) {
           label: "CT team leaderboard",
         }}
       >
-        <p>
-          Ninja Kiwi stops publishing Contested Territory groups a few days
-          after a CT ends, so this group can't be shown any more.
-        </p>
+        <p>Ninja Kiwi stops publishing Contested Territory groups a few days after a CT ends, so this group can't be shown any more.</p>
       </NotFound>
     );
   }
@@ -98,8 +65,7 @@ export function CTGroupPage(props: { id: string; gid: string }) {
             {leader && (
               <>
                 {" "}
-                <A href={href.team(idFromUrl(leader.profile))}>{leader.displayName}</A> leads with{" "}
-                <b class="num">{fmtInt(leader.score)}</b> points.
+                <A href={href.team(idFromUrl(leader.profile))}>{leader.displayName}</A> leads with <b class="num">{fmtInt(leader.score)}</b> points.
               </>
             )}
           </>
@@ -120,62 +86,47 @@ export function CTGroupPage(props: { id: string; gid: string }) {
           }
           aside={`${rows.length} teams`}
         >
-        <div class="board-wrap narrow">
-          <table class="board lb" aria-label="Group leaderboard">
-            <thead>
-              <tr>
-                <RankTh />
-                <th>Team</th>
-                <th class="num">Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r, i) => [
-                <LinkRow
-                  key={r.profile}
-                  href={href.team(idFromUrl(r.profile))}
-                  class={lm[i].cls || undefined}
-                >
-                  <Rank n={i + 1} board="ctGroup" medal={lm[i].medal} />
-                  <td class="pl">
-                    <A href={href.team(idFromUrl(r.profile))}>
-                      {r.displayName}
-                    </A>
-                    <PastPlacings id={idFromUrl(r.profile)} skip={props.id} />
-                  </td>
-                  <td class="num lead hero">
-                    {fmtInt(r.score)}
-                    {rows[0].score > 0 && (
-                      <span class="grp-bar" aria-hidden="true">
-                        <i style={{ width: `${Math.max(2, Math.round((r.score / rows[0].score) * 100))}%` }} />
-                      </span>
-                    )}
-                    {/* In a group, the place (and its reward) is what counts: the gap to the group's first. */}
-                    {i > 0 && rows[0].score > r.score && (
-                      <span class="gap" title="Behind the group's first">
-                        <span class="vh">behind the group's first by </span>−
-                        {fmtInt(rows[0].score - r.score)}
-                      </span>
-                    )}
-                  </td>
-                </LinkRow>,
-                lm[i].cut && (
-                  <CutRow
-                    key={`cut-${i}`}
-                    board="ctGroup"
-                    cut={lm[i].cut!}
-                    cols={3}
-                    score={`${fmtInt(r.score)} pts`}
-                  />
-                ),
-              ])}
-            </tbody>
-          </table>
-        </div>
-        <p class="grp-note quiet">
-          The line under a medal row is the cut-off: the last place that still earns that group medal. A team
-          marked (disbanded) no longer exists; its points are still listed. Bars show points against the group's first.
-        </p>
+          <div class="board-wrap narrow">
+            <table class="board lb" aria-label="Group leaderboard">
+              <thead>
+                <tr>
+                  <RankTh />
+                  <th>Team</th>
+                  <th class="num">Points</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r, i) => [
+                  <LinkRow key={r.profile} href={href.team(idFromUrl(r.profile))} class={lm[i].cls || undefined}>
+                    <Rank n={i + 1} board="ctGroup" medal={lm[i].medal} />
+                    <td class="pl">
+                      <A href={href.team(idFromUrl(r.profile))}>{r.displayName}</A>
+                      <PastPlacings id={idFromUrl(r.profile)} skip={props.id} />
+                    </td>
+                    <td class="num lead hero">
+                      {fmtInt(r.score)}
+                      {rows[0].score > 0 && (
+                        <span class="grp-bar" aria-hidden="true">
+                          <i style={{ width: `${Math.max(2, Math.round((r.score / rows[0].score) * 100))}%` }} />
+                        </span>
+                      )}
+                      {/* In a group, the place (and its reward) is what counts: the gap to the group's first. */}
+                      {i > 0 && rows[0].score > r.score && (
+                        <span class="gap" title="Behind the group's first">
+                          <span class="vh">behind the group's first by </span>−{fmtInt(rows[0].score - r.score)}
+                        </span>
+                      )}
+                    </td>
+                  </LinkRow>,
+                  lm[i].cut && <CutRow key={`cut-${i}`} board="ctGroup" cut={lm[i].cut!} cols={3} score={`${fmtInt(r.score)} pts`} />,
+                ])}
+              </tbody>
+            </table>
+          </div>
+          <p class="grp-note quiet">
+            The line under a medal row is the cut-off: the last place that still earns that group medal. A team marked (disbanded) no longer exists; its points
+            are still listed. Bars show points against the group's first.
+          </p>
         </Section>
       )}
     </>
@@ -230,18 +181,10 @@ export function CTHistory(props: { guildId: string }) {
   }, [key]);
   const h = e?.ok ? (e.data as unknown as TeamHistory) : undefined; // the Worker answers with the bare TeamHistory
   const entries = Array.isArray(h?.entries) ? h.entries : undefined;
-  const aside = entries?.length
-    ? `${entries.length} CT${entries.length === 1 ? "" : "s"} archived`
-    : undefined;
+  const aside = entries?.length ? `${entries.length} CT${entries.length === 1 ? "" : "s"} archived` : undefined;
   // Nothing to list (empty archive or endpoint unavailable): one muted line, no empty section.
   if (entries ? !entries.length : settled || e?.ok === false) {
-    return (
-      <p class="quiet ct-hist-none">
-        {entries
-          ? "No archived CT placements for this team yet."
-          : "CT history isn't available right now."}
-      </p>
-    );
+    return <p class="quiet ct-hist-none">{entries ? "No archived CT placements for this team yet." : "CT history isn't available right now."}</p>;
   }
   return (
     <Section
@@ -276,23 +219,15 @@ export function CTHistory(props: { guildId: string }) {
                       {fmtDay(x.start)} – {fmtDay(x.end)}
                     </A>
                   </td>
-                  <Rank
-                    n={x.rank}
-                    board="ctTeam"
-                    total={x.total ?? undefined}
-                  />
-                  <td class="num lead">
-                    {x.score !== null ? fmtInt(x.score) : "–"}
-                  </td>
+                  <Rank n={x.rank} board="ctTeam" total={x.total ?? undefined} />
+                  <td class="num lead">{x.score !== null ? fmtInt(x.score) : "–"}</td>
                   <td class="num">
                     {x.group?.rank ? (
                       <span class="grp-in">
                         <Medal board="ctGroup" rank={x.group.rank} size={20} />
                         <span>
                           {ordinal(x.group.rank)}
-                          {x.group.of ? (
-                            <span class="grp-of"> of {x.group.of}</span>
-                          ) : null}
+                          {x.group.of ? <span class="grp-of"> of {x.group.of}</span> : null}
                         </span>
                       </span>
                     ) : (

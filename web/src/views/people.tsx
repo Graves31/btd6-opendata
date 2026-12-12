@@ -1,6 +1,21 @@
 import { useEffect, useState } from "preact/hooks";
 import type { ChallengeDocument, ChallengeSummary, Guild, UserProfile } from "../../../src/nk/types.ts";
-import { dailyIsOut, dailyStart, fmtWhen, abilityName, cap, dailyAuthor, dailyInfo, dailyTitle, fmtCompact, fmtDate, fmtInt, fmtPct, human, unitName } from "../format.ts";
+import {
+  dailyIsOut,
+  dailyStart,
+  fmtWhen,
+  abilityName,
+  cap,
+  dailyAuthor,
+  dailyInfo,
+  dailyTitle,
+  fmtCompact,
+  fmtDate,
+  fmtInt,
+  fmtPct,
+  human,
+  unitName,
+} from "../format.ts";
 import { dailyNeighbours } from "../challenges.ts";
 import { ctTierName } from "../medals.ts";
 import { Freshness } from "../fresh.tsx";
@@ -172,7 +187,10 @@ const NOT_BLOONS = ["bloonsPopped", "bloonsLeaked", "coopBloonsPopped", "transfo
 function BloonWall(props: { bp: Record<string, number> }) {
   const known = new Set([...WALL.map(([k]) => k), ...NOT_BLOONS]);
   const extra = Object.keys(props.bp).filter((k) => !known.has(k) && props.bp[k] > 0);
-  const cells: [string, string, string][] = [...WALL.filter(([k]) => props.bp[k] !== undefined), ...extra.map((k): [string, string, string] => [k, k, human(k.replace(/Popped$/, ""))])];
+  const cells: [string, string, string][] = [
+    ...WALL.filter(([k]) => props.bp[k] !== undefined),
+    ...extra.map((k): [string, string, string] => [k, k, human(k.replace(/Popped$/, ""))]),
+  ];
   return (
     <ul class="wall">
       {cells.map(([stat, key, name]) => (
@@ -223,7 +241,17 @@ function byAbilityName(m: Record<string, number>): Record<string, number> {
 const seasonName = (id: string) => human(id.replace(/^(SocialSeasons|Season)/, "").replace(/Medal$/, ""));
 
 /** Every Social Season badge the game has, in its order; each season's Ultimate is named after its theme. */
-const SEASON_BADGES = ["SeasonTier1", "SeasonTier2", "SeasonTier3", "SeasonTier4", "SeasonUltimate1", "SeasonUltimate2", "SeasonUltimate3", "SeasonUltimate4", "SeasonChampion"];
+const SEASON_BADGES = [
+  "SeasonTier1",
+  "SeasonTier2",
+  "SeasonTier3",
+  "SeasonTier4",
+  "SeasonUltimate1",
+  "SeasonUltimate2",
+  "SeasonUltimate3",
+  "SeasonUltimate4",
+  "SeasonChampion",
+];
 const SEASON_THEME: Record<string, string> = {
   SeasonUltimate1: "Season 1: Dr. Monkey Needs You!",
   SeasonUltimate2: "Season 2: Striker's Vacation!",
@@ -241,25 +269,29 @@ function SeasonBadges(props: { badges: Record<string, { id: string; url: string;
   if (!earned.length) return <p class="quiet">No season badges earned yet.</p>;
   return (
     <>
-    <ul class="seasons">
-      {earned.map((id) => {
-        const b = props.badges[id];
-        const n = b ? (b.count ?? 1) : 0;
-        const name = seasonName(id);
-        return (
-          <li key={id} class={n ? undefined : "nil"} title={`${SEASON_THEME[id] ? `${name} (${SEASON_THEME[id]})` : name}: ${n ? `×${fmtInt(n)}` : "not earned"}`}>
-            {hasArt("season", id) || !b ? (
-              <Spr family="season" k={id} size={48} name={name} />
-            ) : (
-              <Img src={b.url} w={48} h={48} alt="" fallback={<span class="badge-fb">{name}</span>} />
-            )}
-            <span class="ss-n">{name}</span>
-            <span class="num">{n ? `×${fmtInt(n)}` : "none"}</span>
-          </li>
-        );
-      })}
-    </ul>
-    {ids.length > earned.length && <p class="quiet cab-none">{ids.length - earned.length} not earned</p>}
+      <ul class="seasons">
+        {earned.map((id) => {
+          const b = props.badges[id];
+          const n = b ? (b.count ?? 1) : 0;
+          const name = seasonName(id);
+          return (
+            <li
+              key={id}
+              class={n ? undefined : "nil"}
+              title={`${SEASON_THEME[id] ? `${name} (${SEASON_THEME[id]})` : name}: ${n ? `×${fmtInt(n)}` : "not earned"}`}
+            >
+              {hasArt("season", id) || !b ? (
+                <Spr family="season" k={id} size={48} name={name} />
+              ) : (
+                <Img src={b.url} w={48} h={48} alt="" fallback={<span class="badge-fb">{name}</span>} />
+              )}
+              <span class="ss-n">{name}</span>
+              <span class="num">{n ? `×${fmtInt(n)}` : "none"}</span>
+            </li>
+          );
+        })}
+      </ul>
+      {ids.length > earned.length && <p class="quiet cab-none">{ids.length - earned.length} not earned</p>}
     </>
   );
 }
@@ -341,11 +373,21 @@ export function PlayerPage(props: { id: string }) {
 
       <Section tone="blue" title={lbl("Trophy", "Overview")}>
         <div class="pp-stats">
-          <GStat art={ic("GamesPlayed")} big={fmtInt(g.gamesWon)} small="Games won" note={won !== null ? `of ${fmtInt(g.gameCount)} · ${fmtPct(won)}` : undefined} />
+          <GStat
+            art={ic("GamesPlayed")}
+            big={fmtInt(g.gamesWon)}
+            small="Games won"
+            note={won !== null ? `of ${fmtInt(g.gameCount)} · ${fmtPct(won)}` : undefined}
+          />
           <GStat art={ic("HighestRound")} big={fmtInt(g.highestRound ?? u.highestRound)} small="Highest round" />
           <GStat art={<Spr family="modeMedal" k="CHIMPS-BLACK" size={36} />} big={fmtInt(g.highestRoundCHIMPS)} small="Best CHIMPS round" />
           <GStat art={ic("mode:Deflation")} big={fmtInt(g.highestRoundDeflation)} small="Best Deflation round" />
-          <GStat art={ic("Pops")} big={fmtCompact(bp.bloonsPopped)} small="Bloons popped" note={`${fmtCompact(bp.coopBloonsPopped)} in co-op · ${fmtCompact(bp.bloonsLeaked)} leaked`} />
+          <GStat
+            art={ic("Pops")}
+            big={fmtCompact(bp.bloonsPopped)}
+            small="Bloons popped"
+            note={`${fmtCompact(bp.coopBloonsPopped)} in co-op · ${fmtCompact(bp.bloonsLeaked)} leaked`}
+          />
           <GStat art={ic("BossTier")} big={fmtCompact(g.damageDoneToBosses)} small="Boss damage" />
           <GStat art={ic("Income")} big={`$${fmtCompact(g.cashEarned)}`} small="Cash earned" />
           <GStat art={ic("Towers")} big={fmtCompact(g.monkeysPlaced)} small="Monkeys placed" note={`${fmtCompact(u.stats.totalTowersSold)} sold`} />
@@ -401,7 +443,11 @@ export function PlayerPage(props: { id: string }) {
           </Section>
         </div>
         <div class="split even">
-          <Section tone="violet" title={lbl("ParagonPower", "Paragons bought")} aside={`${fmtInt(Object.values(u.stats.paragonsPurchasedByName ?? {}).reduce((a, b) => a + b, 0))} total`}>
+          <Section
+            tone="violet"
+            title={lbl("ParagonPower", "Paragons bought")}
+            aside={`${fmtInt(Object.values(u.stats.paragonsPurchasedByName ?? {}).reduce((a, b) => a + b, 0))} total`}
+          >
             <Bars m={u.stats.paragonsPurchasedByName ?? {}} n={10} family="tower" />
           </Section>
           <Section tone="amber" title={lbl("Powers", "Most used abilities")}>
@@ -433,7 +479,9 @@ function CtBadges(props: { badges: Record<string, { id: string; url: string }> }
       if (sc === scope && tier) owned[tier] = 1;
     }
     const tiers = eventTiers(prefix, owned);
-    tiers.forEach((t) => { known.add(`${scope}_${t}`); });
+    tiers.forEach((t) => {
+      known.add(`${scope}_${t}`);
+    });
     const earned = tiers.filter((t) => owned[t]);
     missing += tiers.length - earned.length;
     if (!earned.length) return null;
@@ -614,7 +662,13 @@ export function ChallengePage(props: { id: string }) {
   const rate = c.playsUnique ? c.winsUnique / c.playsUnique : null;
   const attemptRate = c.plays ? c.wins / c.plays : null;
   const author = isDaily ? dailyAuthor(c.name) : null;
-  const eyebrow = !isDaily ? "Player challenge" : daily?.kind === "advanced" ? "Advanced daily challenge" : daily?.kind === "coop" ? "Co-op daily challenge" : "Daily challenge";
+  const eyebrow = !isDaily
+    ? "Player challenge"
+    : daily?.kind === "advanced"
+      ? "Advanced daily challenge"
+      : daily?.kind === "coop"
+        ? "Co-op daily challenge"
+        : "Daily challenge";
   return (
     <>
       {daily && <DailyNav id={props.id} />}
@@ -642,11 +696,7 @@ export function ChallengePage(props: { id: string }) {
           <span>
             {isDaily ? "ID" : "Code"} <span class="mono code">{c.id}</span>
           </span>
-          {daily?.day != null ? (
-            <span>{fmtWhen(dailyStart(props.id)!)}</span>
-          ) : (
-            c.createdAt > 0 && <span>Created {fmtDate(c.createdAt)}</span>
-          )}
+          {daily?.day != null ? <span>{fmtWhen(dailyStart(props.id)!)}</span> : c.createdAt > 0 && <span>Created {fmtDate(c.createdAt)}</span>}
           {c.gameVersion && c.gameVersion !== "0" && <span>Game v{c.gameVersion}</span>}
         </p>
         <p class="fresh-line">

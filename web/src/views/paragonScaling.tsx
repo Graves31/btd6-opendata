@@ -159,7 +159,15 @@ function Chart(p: {
         {p.series
           .filter((s) => !s.main)
           .map((s) => (
-            <rect key={s.label} class="ps-end" x={x(MAX_DEGREE) - 3.5} y={y(s.v(MAX_DEGREE)) - 3.5} width={7} height={7} transform={`rotate(45 ${x(MAX_DEGREE)} ${y(s.v(MAX_DEGREE))})`} />
+            <rect
+              key={s.label}
+              class="ps-end"
+              x={x(MAX_DEGREE) - 3.5}
+              y={y(s.v(MAX_DEGREE)) - 3.5}
+              width={7}
+              height={7}
+              transform={`rotate(45 ${x(MAX_DEGREE)} ${y(s.v(MAX_DEGREE))})`}
+            />
           ))}
         {p.series.map((s) => (
           <circle key={s.label} class={s.main ? "ps-dot ps-main" : "ps-dot"} cx={x(p.d)} cy={y(s.v(p.d))} r={4} />
@@ -217,9 +225,27 @@ const sgn2 = (n: number) => {
 };
 /** The summary fields: the picked degree, and the compared degree in the same places. */
 const FIELDS: { k: string; icon: () => ComponentChildren; v: (s: Stats) => string; sub?: (s: Stats) => string; dv: (a: Stats, b: Stats) => string }[] = [
-  { k: "Damage", icon: ICON.damage, v: (s) => pct(s.damagePct), sub: (s) => `${flat(s.damageFlat)} flat`, dv: (a, b) => `${sgnF(b.damagePct - a.damagePct, "%")}, ${sgnF(b.damageFlat - a.damageFlat)} flat` },
-  { k: "Pierce", icon: ICON.pierce, v: (s) => pct(s.piercePct), sub: (s) => `${flat(s.pierceFlat)} flat`, dv: (a, b) => `${sgnF(b.piercePct - a.piercePct, "%")}, ${sgnF(b.pierceFlat - a.pierceFlat)} flat` },
-  { k: "Attack speed", icon: ICON.cooldown, v: (s) => spdTxt(s.speedPct), sub: (s) => `cooldowns ${cutTxt(s.speedPct)}`, dv: (a, b) => sgnF(b.speedPct - a.speedPct, " points") },
+  {
+    k: "Damage",
+    icon: ICON.damage,
+    v: (s) => pct(s.damagePct),
+    sub: (s) => `${flat(s.damageFlat)} flat`,
+    dv: (a, b) => `${sgnF(b.damagePct - a.damagePct, "%")}, ${sgnF(b.damageFlat - a.damageFlat)} flat`,
+  },
+  {
+    k: "Pierce",
+    icon: ICON.pierce,
+    v: (s) => pct(s.piercePct),
+    sub: (s) => `${flat(s.pierceFlat)} flat`,
+    dv: (a, b) => `${sgnF(b.piercePct - a.piercePct, "%")}, ${sgnF(b.pierceFlat - a.pierceFlat)} flat`,
+  },
+  {
+    k: "Attack speed",
+    icon: ICON.cooldown,
+    v: (s) => spdTxt(s.speedPct),
+    sub: (s) => `cooldowns ${cutTxt(s.speedPct)}`,
+    dv: (a, b) => sgnF(b.speedPct - a.speedPct, " points"),
+  },
   { k: "Boss damage", icon: ICON.boss, v: (s) => times(s.bossNormal), dv: (a, b) => sgn2(b.bossNormal - a.bossNormal) },
   { k: "Elite damage", icon: ICON.elite, v: (s) => times(s.bossElite), dv: (a, b) => sgn2(b.bossElite - a.bossElite) },
 ];
@@ -300,7 +326,12 @@ export function ParagonScalingPage(p: { d?: number; to?: number }) {
   return (
     <div class="pg ps">
       <ToolBack />
-      <ToolHero tone="violet" art={<img src={heroArt} width={96} height={96} alt="" />} title="Paragon scaling" sub="What every degree adds to a paragon, from degree 1 to 100.">
+      <ToolHero
+        tone="violet"
+        art={<img src={heroArt} width={96} height={96} alt="" />}
+        title="Paragon scaling"
+        sub="What every degree adds to a paragon, from degree 1 to 100."
+      >
         <nav class="ps-pgs" aria-label={`Open a paragon in the calculator at degree ${d}`}>
           {paragonTowers(VER).map((t) => (
             <A key={t} href={href.paragon({ tower: t, target: d >= 2 ? d : undefined }, true)} class="th-ic" title={`${paragonName(t, VER)}, degree ${d}`}>
@@ -325,7 +356,16 @@ export function ParagonScalingPage(p: { d?: number; to?: number }) {
           </button>
         </div>
         <div class="pg-num">
-          <input type="range" class="pg-range" min={1} max={MAX_DEGREE} step={1} value={d} aria-label="Degree, 1 to 100" onInput={(e) => setD(+e.currentTarget.value)} />
+          <input
+            type="range"
+            class="pg-range"
+            min={1}
+            max={MAX_DEGREE}
+            step={1}
+            value={d}
+            aria-label="Degree, 1 to 100"
+            onInput={(e) => setD(+e.currentTarget.value)}
+          />
         </div>
       </section>
       <section class="pg-panel ps-panel gp gp-blue" aria-labelledby="ps-sum">
@@ -366,11 +406,7 @@ export function ParagonScalingPage(p: { d?: number; to?: number }) {
                 ×
               </button>
             </div>
-            {cmp !== undefined && y ? (
-              fields(y, x)
-            ) : (
-              <p class="pg-hint">Pick a different degree to see what changes.</p>
-            )}
+            {cmp !== undefined && y ? fields(y, x) : <p class="pg-hint">Pick a different degree to see what changes.</p>}
           </div>
         )}
       </section>
@@ -385,7 +421,14 @@ export function ParagonScalingPage(p: { d?: number; to?: number }) {
               ? `At degree 100 damage and pierce are both *${pct(sc(MAX_DEGREE).damagePct)}*: +${one(sc(2).damagePct)}% per degree, and degree 100 adds one extra step. The pierce % is rounded down to whole pierce, so real pierce climbs in whole steps (base pierce 10: +1 every 10 degrees).`
               : `At degree 100 damage is *${pct(sc(MAX_DEGREE).damagePct)}* and pierce *${pct(sc(MAX_DEGREE).piercePct)}*, +${one(sc(2).damagePct)}% and +${one(sc(2).piercePct)}% per degree, and degree 100 adds one extra step.`
           }
-          series={same ? [{ label: "Damage & pierce", v: (n) => sc(n).damagePct, main: true }] : [{ label: "Damage", v: (n) => sc(n).damagePct, main: true }, { label: "Pierce", v: (n) => sc(n).piercePct }]}
+          series={
+            same
+              ? [{ label: "Damage & pierce", v: (n) => sc(n).damagePct, main: true }]
+              : [
+                  { label: "Damage", v: (n) => sc(n).damagePct, main: true },
+                  { label: "Pierce", v: (n) => sc(n).piercePct },
+                ]
+          }
           yFmt={(n) => `${+n.toFixed(0)}%`}
           vFmt={(n) => `${one(n)}%`}
         />
@@ -481,7 +524,9 @@ export function ParagonScalingPage(p: { d?: number; to?: number }) {
             </tbody>
           </table>
         </div>
-        <p class="pg-hint">Degrees where boss damage or flat damage step up, plus degree 1, 100 and the ones you picked (highlighted). Boss: bonus damage to normal bosses.</p>
+        <p class="pg-hint">
+          Degrees where boss damage or flat damage step up, plus degree 1, 100 and the ones you picked (highlighted). Boss: bonus damage to normal bosses.
+        </p>
       </section>
     </div>
   );
