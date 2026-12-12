@@ -45,7 +45,7 @@ architecture; this file is how to work on it.
 ## Commands
 
 - `npm run check` — typecheck + contract validation + unit tests with a coverage floor (lines 90 / branches 80 /
-  functions 75 %, raise it when coverage grows; must pass). `npm run lint` — Biome (biome.json; zero diagnostics).
+  functions 75 %, raise it when coverage grows; must pass). `npm run lint` — Biome lint + format check (biome.json, width 160; zero diagnostics); `npm run format` fixes formatting.
 - `npm run build` — Vite build to `dist/`.
 - `node scripts/e2e.ts` — offline browser test (own wrangler dev + fixture origin on 8787/8788); must end with
   "Every navigation opened from memory." Live: `E2E_BASE=<url> node scripts/e2e.ts`. It also guards the game UI:
@@ -57,7 +57,7 @@ architecture; this file is how to work on it.
   `npx wrangler deploy`, then smoke + live e2e.
 - Live logs / cron CPU: `npx wrangler tail btd6-opendata --format json`.
 
-Release routine: `npm run gates` (types, contracts, unit tests + coverage, lint, npm audit, Semgrep SAST + secrets,
+Release routine: `npm run gates` (types, contracts, unit tests + coverage, lint + format, npm audit, Semgrep SAST + secrets,
 build, offline e2e) → look at screenshots of the pages the change touched in `.wrangler/e2e-shots` (desktop 1280,
 mobile 390) → deploy → `npm run gates -- live https://btd6data.com` (smoke + live e2e). Show the owner the gates
 summary table from each run (that is the report: never commit it; full logs in `.wrangler/gates/`). Any FAIL = no

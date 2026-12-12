@@ -1,6 +1,6 @@
 // Release gates in one run, with a summary at the end (the report the owner reads; nothing is written to git).
 //
-//   node scripts/gates.ts              before deploy: types, contracts, unit tests + coverage, lint, dependency
+//   node scripts/gates.ts              before deploy: types, contracts, unit tests + coverage, lint + format, dependency
 //                                      audit, SAST + secrets (Semgrep), build, offline e2e (incl. the layout sweep)
 //   node scripts/gates.ts live <url>   after deploy: smoke + live e2e
 //
@@ -54,13 +54,23 @@ const steps: Step[] = LIVE
           const all = l.match(/all files\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)/);
           const cov = all ? `lines ${all[1]}% · branches ${all[2]}% · functions ${all[3]}%` : "no coverage table";
           const low = l.match(/coverage for \w+ \([\d.]+%\) does not meet[^\n]*/g);
-          return [c ? "FAIL" : "PASS", `${grab(l, /ℹ tests (\d+)/) ?? "?"} tests, ${grab(l, /ℹ fail (\d+)/) ?? "?"} failed · ${cov}${low ? ` · ${low.join("; ")}` : ""}`];
+          return [
+            c ? "FAIL" : "PASS",
+            `${grab(l, /ℹ tests (\d+)/) ?? "?"} tests, ${grab(l, /ℹ fail (\d+)/) ?? "?"} failed · ${cov}${low ? ` · ${low.join("; ")}` : ""}`,
+          ];
         },
       },
       {
-        name: "lint (Biome)",
-        cmd: "npx biome lint --error-on-warnings --max-diagnostics=30",
-        judge: (l, c) => [c ? "FAIL" : "PASS", [/Found (\d+ errors?)/, /Found (\d+ warnings?)/, /Found (\d+ infos?)/].map((re) => grab(l, re)).filter(Boolean).join(", ") || (grab(l, /(Checked \d+ files)/) ?? "")],
+        name: "lint + format (Biome)",
+        cmd: "npx biome ci --error-on-warnings --max-diagnostics=30",
+        judge: (l, c) => [
+          c ? "FAIL" : "PASS",
+          [/Found (\d+ errors?)/, /Found (\d+ warnings?)/, /Found (\d+ infos?)/]
+            .map((re) => grab(l, re))
+            .filter(Boolean)
+            .join(", ") ||
+            (grab(l, /(Checked \d+ files)/) ?? ""),
+        ],
       },
       { name: "deps shipped (npm audit)", cmd: "npm audit --omit=dev --audit-level=high", judge: audit("FAIL") },
       { name: "deps tooling (npm audit)", cmd: "npm audit --audit-level=high", judge: audit("WARN") },
@@ -68,11 +78,19 @@ const steps: Step[] = LIVE
         name: "SAST + secrets (Semgrep)",
         cmd: `"${SEMGREP}" scan --config p/typescript --config p/javascript --config p/xss --config p/secrets --metrics=off --error --exclude web/src/art --exclude web/src/data --exclude docs/api/fixtures src web/src scripts test migrations`,
         env: { PYTHONUTF8: "1" },
-        judge: (l, c) => [c ? "FAIL" : "PASS", `${grab(l, /Findings: (\d+)/) ?? "?"} findings · ${grab(l, /Rules run: (\d+)/) ?? "?"} rules · ${grab(l, /Targets scanned: (\d+)/) ?? "?"} files`],
+        judge: (l, c) => [
+          c ? "FAIL" : "PASS",
+          `${grab(l, /Findings: (\d+)/) ?? "?"} findings · ${grab(l, /Rules run: (\d+)/) ?? "?"} rules · ${grab(l, /Targets scanned: (\d+)/) ?? "?"} files`,
+        ],
         skip: () => !existsSync(SEMGREP) && "Semgrep not installed (setup in CLAUDE.md)",
       },
       { name: "build", cmd: "npm run build", judge: (l, c) => [c ? "FAIL" : "PASS", grab(l, /(built in [\d.]+\s*m?s)/) ?? ""] },
-      { name: "offline e2e", cmd: "node scripts/e2e.ts", judge: e2e, skip: () => rows.some((r) => r.step === "build" && r.status === "FAIL") && "build failed" },
+      {
+        name: "offline e2e",
+        cmd: "node scripts/e2e.ts",
+        judge: e2e,
+        skip: () => rows.some((r) => r.step === "build" && r.status === "FAIL") && "build failed",
+      },
     ];
 
 const rows: { step: string; status: Status; secs: string; detail: string }[] = [];
@@ -85,12 +103,34 @@ for (const s of steps) {
   console.log(`… ${s.name}`);
   const log = join(LOGS, `${s.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.log`);
   const t0 = Date.now();
-  const r = spawnSync(s.cmd, { cwd: root, shell: true, encoding: "utf8", env: { ...process.env, ...s.env, FORCE_COLOR: "0", NO_COLOR: "1" }, maxBuffer: 256 * 1024 * 1024 });
+  const r = spawnSync(s.cmd, {
+    cwd: root,
+    shell: true,
+    encoding: "utf8",
+    env: { ...process.env, ...s.env, FORCE_COLOR: "0", NO_COLOR: "1" },
+    maxBuffer: 256 * 1024 * 1024,
+  });
   const out = `${r.stdout ?? ""}${r.stderr ?? ""}`;
   writeFileSync(log, out);
   const code = r.status ?? 1;
-  const [status, detail]: [Status, string] = s.judge ? s.judge(out, code) : code ? ["FAIL", out.split("\n").find((x) => /error/i.test(x))?.trim().slice(0, 160) ?? ""] : ["PASS", ""];
-  rows.push({ step: s.name, status, secs: `${Math.round((Date.now() - t0) / 1000)}s`, detail: status === "PASS" ? detail : `${detail} → ${relative(root, log)}` });
+  const [status, detail]: [Status, string] = s.judge
+    ? s.judge(out, code)
+    : code
+      ? [
+          "FAIL",
+          out
+            .split("\n")
+            .find((x) => /error/i.test(x))
+            ?.trim()
+            .slice(0, 160) ?? "",
+        ]
+      : ["PASS", ""];
+  rows.push({
+    step: s.name,
+    status,
+    secs: `${Math.round((Date.now() - t0) / 1000)}s`,
+    detail: status === "PASS" ? detail : `${detail} → ${relative(root, log)}`,
+  });
 }
 
 const w = Math.max(...rows.map((r) => r.step.length));

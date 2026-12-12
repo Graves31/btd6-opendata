@@ -1,0 +1,2 @@
+# Formatting-only commits: git blame skips them (git config blame.ignoreRevsFile .git-blame-ignore-revs)
+857236b84731429f97e717761863ab9380f0ba90
