@@ -14,6 +14,11 @@ Status: **later** = agreed, not scheduled · **idea** = not yet approved · **de
   bar's More button pokes 7 px off screen. Fix (let the bug wrap or drop below the icon under ~380 px), then the live
   e2e passes again. Same family as the home cards fixed in v3.4.2.
 
+- **"Boss rules → See rounds" not instant on live** (live e2e, v3.4.1–v3.4.2). Opens from memory (`cached` true) but
+  paints in 66 ms (limit 50); on v3.4.1 the same step once rendered in 1.1 s. Live only (offline it passes), so not
+  the Silent power plan: check what the rounds page waits for on first open (round set chunk, sprites). The CT map
+  tab also missed once (80 ms). Offline "NOT INSTANT" misses on this PC are the Silent power plan.
+
 - **Game v58 leftovers** (site on v58.1 since 2026-12-04). Owner in game: compare the new paragon degree preview
   (Degrees of Insight MK) with the calculator; find a player challenge or odyssey on a custom map and check its rules
   panel. Refresh the game export once Mod Helper supports v58 (farm solver only).
