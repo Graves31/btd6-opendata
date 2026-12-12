@@ -954,9 +954,7 @@ function HistoryRow(props: { e: HistEvent }) {
               </span>
             </>
           ) : (
-            <>
-              {title}
-            </>
+            title
           )}
           {e.start <= now && now < e.end && <span class="hist-live">Live</span>}
         </span>

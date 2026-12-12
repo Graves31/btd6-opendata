@@ -59,6 +59,7 @@ function stickyHeader(): number {
  */
 export function JumpToRules() {
   return (
+    // biome-ignore lint/a11y/useValidAnchor: real #rules link; click only adds smooth in-page scroll
     <a
       href="#rules"
       class="jump-rules"
@@ -267,7 +268,7 @@ export function useTick(ms = 1000): number {
   useEffect(() => {
     const fn = () => set((x) => x + 1);
     let t = tickers.get(ms);
-    if (!t) tickers.set(ms, (t = { subs: new Set(), timer: setInterval(() => tickers.get(ms)?.subs.forEach((f) => f()), ms) }));
+    if (!t) tickers.set(ms, (t = { subs: new Set(), timer: setInterval(() => tickers.get(ms)?.subs.forEach((f) => { f(); }), ms) }));
     t.subs.add(fn);
     return () => {
       t.subs.delete(fn);

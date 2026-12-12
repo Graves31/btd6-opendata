@@ -23,7 +23,7 @@ import type { Deps } from "./deps.ts";
 import { errorBody } from "./errors.ts";
 import { CT_API, ctApi } from "./ct.ts";
 import { getTiming } from "./events.ts";
-import { OriginGate, originCooldownS, RateLimited } from "./limit.ts";
+import { type OriginGate, originCooldownS, RateLimited } from "./limit.ts";
 import { d1FreezeStmt, d1Get, d1PutStmt, getHot, hotEntry, mem } from "./store.ts";
 import { playerIndexStmts } from "./players.ts";
 import { GUILD_ID, teamHistory, teamIndexStmts, teamKeyKind } from "./teams.ts";

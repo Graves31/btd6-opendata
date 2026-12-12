@@ -433,7 +433,7 @@ function CtBadges(props: { badges: Record<string, { id: string; url: string }> }
       if (sc === scope && tier) owned[tier] = 1;
     }
     const tiers = eventTiers(prefix, owned);
-    tiers.forEach((t) => known.add(`${scope}_${t}`));
+    tiers.forEach((t) => { known.add(`${scope}_${t}`); });
     const earned = tiers.filter((t) => owned[t]);
     missing += tiers.length - earned.length;
     if (!earned.length) return null;

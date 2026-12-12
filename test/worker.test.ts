@@ -1181,7 +1181,7 @@ describe("link previews (og tags on page navigations)", () => {
       assert.ok(d.includes(`${fmtInt(rbe)} RBE, ${fmtInt(Math.round(cash.pops + cash.bonus))} cash.`), d);
       assert.ok(d.length <= 170, d);
       assert.equal(meta(html, "og:url"), `https://btd6data.com/tools/rounds/${n}`);
-      assert.match(html, new RegExp(`<link rel="canonical" href="https://btd6data\.com/tools/rounds/${n}" />`));
+      assert.match(html, new RegExp(`<link rel="canonical" href="https://btd6data.com/tools/rounds/${n}" />`));
       const pre = /<div class="pre">[\s\S]*?<\/div>/.exec(html)![0];
       assert.equal(pre.includes(`href="/tools/rounds/${n - 1}"`), n > def.first, "previous round link");
       assert.equal(pre.includes(`href="/tools/rounds/${n + 1}"`), n < def.last, "next round link");

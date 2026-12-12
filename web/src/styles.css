@@ -12874,7 +12874,7 @@ button.my-miss:hover {
   padding-top: 32px;
   padding-bottom: 20px;
   border-top-color: var(--accent);
-  background: linear-gradient(var(--top1), var(--s1));
+  background: linear-gradient(to bottom, var(--top1), var(--s1));
 }
 .ctpod-2 .ctpod-a {
   border-top-color: #d7dde8;

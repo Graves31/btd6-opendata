@@ -85,7 +85,7 @@ async function archiveRun(deps: Deps, budget: number, result: ArchiveResult): Pr
     try {
       const writes = [];
       if (!frozen.has(job.key)) {
-        let got;
+        let got: Awaited<ReturnType<typeof fetchUpstream>> | undefined;
         try {
           got = await fetchUpstream(deps, job.key, null);
           result.fetched++;

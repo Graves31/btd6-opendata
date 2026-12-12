@@ -23,7 +23,7 @@ export function profileKeysOf(entries: Record<string, HotMetaEntry>): string[] {
   const ranked: { rank: number; key: string }[] = [];
   for (const e of Object.values(entries)) {
     if (!e.ok) continue;
-    e.d?.p?.forEach((key, i) => ranked.push({ rank: i, key }));
+    e.d?.p?.forEach((key, i) => { ranked.push({ rank: i, key }); });
   }
   ranked.sort((a, b) => a.rank - b.rank);
   return [...new Set(ranked.map((r) => r.key))];

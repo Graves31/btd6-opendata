@@ -58,7 +58,7 @@ function SheetImg(p: Art & { y: number; s: number }) {
   if (!sheet || i === undefined) return null;
   const c = sheet.cell;
   return (
-    <svg x={-p.s / 2} y={p.y - p.s / 2} width={p.s} height={p.s} viewBox={`${(i % sheet.cols) * c} ${Math.floor(i / sheet.cols) * c} ${c} ${c}`}>
+    <svg aria-hidden="true" x={-p.s / 2} y={p.y - p.s / 2} width={p.s} height={p.s} viewBox={`${(i % sheet.cols) * c} ${Math.floor(i / sheet.cols) * c} ${c} ${c}`}>
       <image href={sheet.url} width={sheet.cols * c} height={sheet.rows * c} />
     </svg>
   );

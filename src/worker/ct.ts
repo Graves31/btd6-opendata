@@ -79,7 +79,7 @@ export async function ctCutoffStep(deps: Deps, ctId: string, day: number, since:
         let at: number;
         let requests = 0;
         const m = mem.get(key);
-        if (m && m.ok && m.fetchedAt >= since) {
+        if (m?.ok && m.fetchedAt >= since) {
           ({ body, fetchedAt: at } = m);
         } else {
           if (originCooldownS(deps.now())) return 0;

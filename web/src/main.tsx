@@ -88,7 +88,6 @@ function Page(props: { r: Route }) {
       return <MapPage id={r.id} />;
     case "challenges":
       return <ChallengesPage filter={r.filter} p={r.p} />;
-    case "notfound":
     default: {
       return (
         <NotFound what="page">
@@ -240,6 +239,7 @@ type Menu = "" | "more" | "tools";
 const ICON: Record<string, string> = { boss: "boss", race: "race", ct: "ct", odyssey: "odyssey", challenges: "daily" };
 const svg = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": true } as const;
 const MoreIcon = () => (
+  // biome-ignore lint/a11y/noSvgWithoutTitle: decorative, aria-hidden comes from the shared props
   <svg {...svg}>
     <path d="M4 7h16M4 12h16M4 17h16" />
   </svg>
@@ -444,6 +444,8 @@ function App() {
           More
         </button>
       </nav>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click only duplicates Escape */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: backdrop, hidden from keyboard and AT */}
       <div class="scrim" hidden={!more} onClick={() => (shown(`[data-menu-btn="${more}"]`)?.focus(), setMore(""))} />
       <div class="sheet" id="tools-sheet" role="group" aria-label="Tools" data-menu="tools" data-open={more === "tools" ? "" : undefined}>
         {toolLinks(r)}

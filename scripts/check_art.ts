@@ -76,7 +76,7 @@ function walk(node: unknown, file: string): void {
   for (const k of Object.keys(obj("towersPlaced") ?? {})) note("tower", k, file);
   for (const k of Object.keys(obj("heroesPlaced") ?? {})) note("hero", k, file);
   const stats = obj("stats");
-  if (stats && stats.paragonsPurchasedByName && typeof stats.paragonsPurchasedByName === "object") {
+  if (stats?.paragonsPurchasedByName && typeof stats.paragonsPurchasedByName === "object") {
     for (const k of Object.keys(stats.paragonsPurchasedByName)) note("tower", k, file);
   }
   for (const k of Object.keys(obj("bossBadgesNormal") ?? {})) note("boss", k, file);

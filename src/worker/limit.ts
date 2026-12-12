@@ -157,7 +157,7 @@ export class OriginGate {
   /** A background revalidation (serving a cached copy either way): only the per-request cap applies. */
   admitBackground(): boolean {
     if (this.used >= this.limits.perRequest || originCooldownS(this.now())) return false;
-    if (this.limits.global && this.limits.global.take("*", this.now())) return false;
+    if (this.limits.global?.take("*", this.now())) return false;
     this.used++;
     return true;
   }

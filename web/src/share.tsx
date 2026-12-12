@@ -154,7 +154,7 @@ export async function drawCard(s: CardSpec): Promise<Blob | null> {
   text(s.utc ? `${utcWhen(s.start)} → ${utcWhen(s.end)} UTC` : `${fmtWhen(s.start)} → ${fmtWhen(s.end)}`, tx, ty, `600 19px ${BODY}`, C.ink2, tw);
   if (s.banner) {
     // map row under the banner
-    let my = 222;
+    const my = 222;
     const [mw, mh] = [120, 80];
     rr(c, PAD, my, mw, mh, 5);
     c.fillStyle = "#070a12";
@@ -248,7 +248,7 @@ export async function drawCard(s: CardSpec): Promise<Blob | null> {
   const hx = PAD + 13 * (T + 8) + 22;
   text("HERO", hx, ry + 14, `800 22px ${DISPLAY}`, C.ink3);
   const hs = heroCells(towers);
-  hs.slice(0, 6).forEach((h, i) => (hs.length === 1 ? sprite("hero", h.id, hx, ry + 26, 64) : tile("hero", h.id, hx + (i % 3) * 56, ry + 26 + Math.floor(i / 3) * 56, 99)));
+  hs.slice(0, 6).forEach((h, i) => { if (hs.length === 1) sprite("hero", h.id, hx, ry + 26, 64); else tile("hero", h.id, hx + (i % 3) * 56, ry + 26 + Math.floor(i / 3) * 56, 99); });
   if (hs.length === 1) text(hs[0].name, hx + 74, ry + 66, `800 28px ${DISPLAY}`, "#fff", W - PAD - hx - 74);
 
   // footer
@@ -314,6 +314,7 @@ export function ShareButton(p: { spec: CardSpec | undefined }) {
         Share
       </button>
       {open && (
+        // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click duplicates the native Escape/close path
         <dialog
           ref={ref}
           class="share-dlg"

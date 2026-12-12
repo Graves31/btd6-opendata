@@ -313,7 +313,7 @@ export function StatsPage() {
     };
   }, []);
 
-  let content;
+  let content: import("preact").ComponentChildren;
   if (st.kind === "loading")
     content = (
       <p class="quiet" role="status">

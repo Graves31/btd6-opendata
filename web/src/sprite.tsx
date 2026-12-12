@@ -265,6 +265,7 @@ export function Spr(p: SprProps) {
     );
   }
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: role="img" is set exactly when aria-label is
     <span
       class={cls}
       style={{ "--s0": `${p.size}px` }}
@@ -283,6 +284,7 @@ export function Spr(p: SprProps) {
 export function AnyHero(p: { size: number; banned?: boolean; label?: boolean }) {
   const name = p.banned ? "No heroes" : "Any hero";
   return (
+    // biome-ignore lint/a11y/useAriaPropsSupportedByRole: role="img" is set exactly when aria-label is
     <span
       class={`spr any-hero${p.banned ? " ban" : ""}`}
       style={{ "--s0": `${p.size}px` }}

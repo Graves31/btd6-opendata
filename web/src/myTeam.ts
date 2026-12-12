@@ -40,7 +40,7 @@ export function onMyTeam(fn: () => void): () => void {
 }
 export function followTeam(t: MyTeam | null): void {
   setMyTeam(t);
-  subs.forEach((f) => f());
+  subs.forEach((f) => { f(); });
 }
 
 export interface TeamHistoryEntry {

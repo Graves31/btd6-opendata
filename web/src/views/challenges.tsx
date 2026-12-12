@@ -189,6 +189,7 @@ export function ChallengesPage(props: { filter: ChallengeFilter; p: number }) {
               else if (e.key === "Enter" && sugg[0]) navigate(sugg[0].href);
             }}
           />
+          {/* biome-ignore lint/a11y/noAriaHiddenOnFocusable: false positive, kbd is a static hint inside the label */}
           <kbd aria-hidden="true">/</kbd>
         </label>
       </div>

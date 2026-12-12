@@ -71,7 +71,7 @@ export function discordChannel(fetchFn: typeof fetch, url: string): Channel {
         if (files?.length) {
           const form = new FormData(); // fetch adds the multipart content-type and boundary
           form.set("payload_json", JSON.stringify(json));
-          files.forEach((f, i) => form.set(`files[${i}]`, f.blob, f.name));
+          files.forEach((f, i) => { form.set(`files[${i}]`, f.blob, f.name); });
           res = await fetchFn(url, { method: "POST", body: form });
         } else {
           res = await fetchFn(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(json) });

@@ -110,7 +110,7 @@ export function matchRoute(pathname: string, search = ""): MatchResult {
     const m = route.pattern.exec(path);
     if (!m) continue;
     const params: Record<string, string> = {};
-    route.params.forEach((p, i) => (params[p] = m[i + 1]));
+    route.params.forEach((p, i) => { params[p] = m[i + 1]; });
 
     let page = 1;
     const raw = new URLSearchParams(search).get("page");

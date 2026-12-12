@@ -354,14 +354,12 @@ function Collect(p: { r: BankRoute; P: number; cap: number }) {
                 game ends (selling pays out the balance too).
               </p>
             ) : h.raw > cap ? (
-              <>
                 <p>
                   The bank fills up during round {h.r}:{" "}
                   <span class="bk-loss">
                     {money(h.raw - cap)} over the cap is lost.
                   </span>
                 </p>
-              </>
             ) : end ? (
               <p>
                 Timed around your last round ({end}): collecting here leaves

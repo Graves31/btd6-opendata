@@ -121,6 +121,7 @@ export function Tile(p: { family: "tower" | "hero" | "power"; cell: Cell; tabSto
           {cap}
         </span>
       )}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: focusable tile; click only focuses (touch), keyboard focuses natively */}
       <span
         class="ttile-f"
         role="img"

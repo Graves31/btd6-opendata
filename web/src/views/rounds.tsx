@@ -307,7 +307,7 @@ function Visualizer(p: { r: RoundsRoute; info: RoundSetInfo; data?: RoundSetData
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
       // interaction#21: leave keys alone while focus is on a link, button, field or the scrubber slider
       const t = e.target as HTMLElement | null;
-      if (t && t.closest("a, button, input, select, textarea, [contenteditable], dialog, [role=slider]")) return;
+      if (t?.closest("a, button, input, select, textarea, [contenteditable], dialog, [role=slider]")) return;
       // a11y#19 (WCAG 2.1.4): "/" only fires when nothing is focused (Ctrl/Alt/Meta variants are ignored above)
       if (e.key === "/" && jumpRef.current && (!t || t === document.body || t === document.documentElement)) {
         e.preventDefault();
@@ -576,6 +576,7 @@ function Sheet(p: { onClose: () => void; children: ComponentChildren }) {
     };
   }, []);
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click duplicates the native Escape/close path
     <dialog
       ref={ref}
       class="rv-sheet"
@@ -938,6 +939,7 @@ function ListSkeleton(p: { n: number; url: string }) {
           </p>
         </div>
       ) : (
+        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: loading placeholder label
         <div class="skeleton" aria-busy="true" aria-label="Loading rounds">
           {Array.from({ length: p.n }, (_, i) => (
             <div key={i} class="sk-row rv-sk-row" />
@@ -1038,7 +1040,7 @@ function Strip(p: {
       raf = 0;
       const rows = p.listRef.current?.children;
       const bar = ref.current?.closest(".rv-sticky");
-      if (!rows || !rows.length || !bar) return;
+      if (!rows?.length || !bar) return;
       const line = bar.getBoundingClientRect().bottom + 2;
       let lo = 0;
       let hi = rows.length - 1;
