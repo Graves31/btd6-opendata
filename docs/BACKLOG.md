@@ -9,6 +9,11 @@ Status: **later** = agreed, not scheduled · **idea** = not yet approved · **de
   end-user agents), then: front page rework, missing icons, better map picture integration, layout optimisation.
   The layout sweep (e2e, 1280/390/360 px) guards whatever comes out of it.
 
+- **Event header clock too wide at 360 px** (live e2e, v3.4.2). On a live race page the big "LIVE | ENDS IN …" bug
+  (`.ev-hero .bugline .bug.big`, next to the event icon) spans 148..370 px, so the phone zooms out and the bottom
+  bar's More button pokes 7 px off screen. Fix (let the bug wrap or drop below the icon under ~380 px), then the live
+  e2e passes again. Same family as the home cards fixed in v3.4.2.
+
 - **Game v58 leftovers** (site on v58.1 since 2026-12-04). Owner in game: compare the new paragon degree preview
   (Degrees of Insight MK) with the calculator; find a player challenge or odyssey on a custom map and check its rules
   panel. Refresh the game export once Mod Helper supports v58 (farm solver only).
