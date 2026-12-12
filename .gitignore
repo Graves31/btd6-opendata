@@ -3,6 +3,7 @@ node_modules/
 dist/
 __pycache__/
 .venv-art/
+.venv-tools/
 dist-*/
 .dev.vars
 

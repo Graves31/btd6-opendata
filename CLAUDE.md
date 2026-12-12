@@ -44,19 +44,26 @@ architecture; this file is how to work on it.
 
 ## Commands
 
-- `npm run check` — typecheck + contract validation + unit tests (must pass).
+- `npm run check` — typecheck + contract validation + unit tests with a coverage floor (lines 90 / branches 80 /
+  functions 75 %, raise it when coverage grows; must pass). `npm run lint` — Biome (biome.json; zero diagnostics).
 - `npm run build` — Vite build to `dist/`.
 - `node scripts/e2e.ts` — offline browser test (own wrangler dev + fixture origin on 8787/8788); must end with
   "Every navigation opened from memory." Live: `E2E_BASE=<url> node scripts/e2e.ts`. It also guards the game UI:
   every section a game panel, no text under 3:1 in a light-theme panel, back links on pages opened from a list.
+  Layout sweep: one page per route (it fails when a route has none: add it to `pages`) at 1280, 390 and 360 px; no
+  sideways scroll and no text/image/control past the screen edge, even when a box clips it.
 - `node scripts/smoke.ts <url>` — live smoke test (9 checks).
 - Deploy: new D1 migrations first (`npx wrangler d1 migrations apply btd6-opendata --remote`), then
   `npx wrangler deploy`, then smoke + live e2e.
 - Live logs / cron CPU: `npx wrangler tail btd6-opendata --format json`.
 
-Release routine: check → build → offline e2e → look at screenshots in `.wrangler/e2e-shots` (desktop 1280 and
-mobile 390) → deploy → smoke → live e2e. Check each step's exit code on its own — **never pipe a gate through
-`tail`** (it hides failures).
+Release routine: `npm run gates` (types, contracts, unit tests + coverage, lint, npm audit, Semgrep SAST + secrets,
+build, offline e2e) → look at screenshots of the pages the change touched in `.wrangler/e2e-shots` (desktop 1280,
+mobile 390) → deploy → `npm run gates -- live https://btd6data.com` (smoke + live e2e). Show the owner the gates
+summary table from each run (that is the report: never commit it; full logs in `.wrangler/gates/`). Any FAIL = no
+deploy; WARN (dev-tool vulnerabilities) is reported, not blocking. Judge by exit codes — **never pipe a gate through
+`tail`** (it hides failures). Semgrep, once per machine: `python -m venv .venv-tools && .venv-tools/Scripts/pip
+install semgrep` (rules come from the Semgrep registry each run, metrics off).
 
 ## Git
 
