@@ -839,6 +839,7 @@ async function main() {
     };
     pages.odyssey ||= await firstLink("/odyssey", "main a[href^='/odyssey/']");
     if (pages["ct-fixture-teams"]) pages.team ||= await firstLink(pages["ct-fixture-teams"], "main a[href^='/team/']");
+    if (pages["ct-teams"]) pages["ct-group"] ||= await firstLink(pages["ct-teams"], "main a[href*='/group/']");
     for (const k of Object.keys(pages)) if (!pages[k]) delete pages[k];
     // Every route has a page in the sweep (stats is offline only: live it needs Cloudflare's API).
     {
@@ -864,8 +865,8 @@ async function main() {
       }
     }
     // The sweep's own check: a timestamp in a clipping box wider than the phone must be caught; an ellipsis inside
-    // the screen must not be.
-    await load("/");
+    // the screen must not be. On the not-found page: static, so live data can't add hits of its own.
+    await load("/no-such-page");
     const planted = async (html: string) => {
       await page.evaluate((h) => document.querySelector("main")!.insertAdjacentHTML("afterbegin", `<div id="e2e-plant">${h}</div>`), html);
       const bad = await offscreen(page);
