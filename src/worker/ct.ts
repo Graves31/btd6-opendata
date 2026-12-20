@@ -183,43 +183,39 @@ export interface CtRelics {
 let relicsMemo: { at: number; json: string } | null = null;
 const RELICS_TTL_MS = 10 * 60_000;
 
-const TILES_FROM = "FROM responses r JOIN events e ON e.kind = 'ct' AND r.key = '/btd6/ct/' || e.id || '/tiles'";
-const TILES_OK = "r.frozen = 1 AND r.ok = 1";
+/**
+ * Summarise every archived CT not yet in ct_relics (json_each over its frozen tiles, once per CT: a frozen
+ * document never changes). Each call costs one index lookup per CT; the json_each work only runs for a CT
+ * that froze since the last call.
+ */
+const FILL_SQL = `INSERT OR IGNORE INTO ct_relics (ct_id, relics, banners, games)
+  SELECT e.id,
+    (SELECT json_group_array(substr(json_extract(j.value,'$.type'), 9)) FROM json_each(r.body,'$.body.tiles') j
+      WHERE json_extract(j.value,'$.type') LIKE 'Relic - %'),
+    (SELECT COUNT(*) FROM json_each(r.body,'$.body.tiles') j WHERE json_extract(j.value,'$.type') = 'Banner'),
+    (SELECT json_group_object(g, n) FROM
+      (SELECT json_extract(j.value,'$.gameType') AS g, COUNT(*) AS n FROM json_each(r.body,'$.body.tiles') j
+        WHERE g IS NOT NULL AND g <> 'TeamStart' GROUP BY g))
+  FROM events e JOIN responses r ON r.key = '/btd6/ct/' || e.id || '/tiles'
+  WHERE e.kind = 'ct' AND r.frozen = 1 AND r.ok = 1 AND NOT EXISTS (SELECT 1 FROM ct_relics c WHERE c.ct_id = e.id)`;
 
-/** Archived CTs' relic tiles, newest first, aggregated by D1 (json_each) so the Worker parses little. Memoised 10 min. */
+/** Archived CTs' relic tiles, newest first, from the ct_relics summaries. Memoised 10 min. */
 export async function ctRelicsJson(db: D1Like, now: number): Promise<string> {
   if (relicsMemo && now - relicsMemo.at < RELICS_TTL_MS) return relicsMemo.json;
-  const [a, b] = await Promise.all([
-    db
-      .prepare(
-        `SELECT e.id, e.start_at AS start, e.end_at AS end,
-           (SELECT json_group_array(substr(json_extract(j.value,'$.type'), 9)) FROM json_each(r.body,'$.body.tiles') j
-             WHERE json_extract(j.value,'$.type') LIKE 'Relic - %') AS relics,
-           (SELECT COUNT(*) FROM json_each(r.body,'$.body.tiles') j WHERE json_extract(j.value,'$.type') = 'Banner') AS banners
-         ${TILES_FROM} WHERE ${TILES_OK} ORDER BY e.start_at DESC`,
-      )
-      .all<{ id: string; start: number; end: number; relics: string; banners: number }>(),
-    db
-      .prepare(
-        `SELECT e.id, json_extract(j.value,'$.gameType') AS g, COUNT(*) AS n
-         ${TILES_FROM}, json_each(r.body,'$.body.tiles') j
-         WHERE ${TILES_OK} AND json_extract(j.value,'$.gameType') IS NOT NULL AND json_extract(j.value,'$.gameType') <> 'TeamStart'
-         GROUP BY e.id, g`,
-      )
-      .all<{ id: string; g: string; n: number }>(),
-  ]);
-  const games = new Map<string, Record<string, number>>();
-  for (const r of b.results) {
-    if (!games.has(r.id)) games.set(r.id, {});
-    games.get(r.id)![r.g] = r.n;
-  }
-  const cts: CtRelics[] = a.results.map((r) => ({
+  await db.prepare(FILL_SQL).run();
+  const { results } = await db
+    .prepare(
+      `SELECT e.id, e.start_at AS start, e.end_at AS end, c.relics, c.banners, c.games
+       FROM ct_relics c JOIN events e ON e.kind = 'ct' AND e.id = c.ct_id ORDER BY e.start_at DESC`,
+    )
+    .all<{ id: string; start: number; end: number; relics: string; banners: number; games: string }>();
+  const cts: CtRelics[] = results.map((r) => ({
     id: r.id,
     start: r.start,
     end: r.end,
     relics: JSON.parse(r.relics) as string[],
     banners: r.banners,
-    games: games.get(r.id) ?? {},
+    games: JSON.parse(r.games) as Record<string, number>,
   }));
   const json = JSON.stringify({ cts });
   relicsMemo = { at: now, json };
