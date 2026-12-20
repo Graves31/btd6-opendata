@@ -153,6 +153,14 @@ describe("GET /api/ct/:id/cutoffs and /api/ct/relics", () => {
     });
     const b = await handleApi(t.deps, get(`/api/batch?k=${encodeURIComponent("/api/ct/relics")}`));
     assert.equal(JSON.parse((await b.text()).trim()).b.cts.length, 2);
+    // Each archived map is summarised once into ct_relics; the live (unfrozen) CT is not.
+    assert.deepEqual(
+      t.db.raw
+        .prepare("SELECT ct_id FROM ct_relics ORDER BY ct_id")
+        .all()
+        .map((r) => r.ct_id),
+      ["newct001", "oldct001"],
+    );
     assert.equal(t.origin.calls.length, 0);
   });
 });
